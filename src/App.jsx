@@ -1,0 +1,70 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { Toaster } from 'react-hot-toast';
+import { LayoutProvider } from './context/LayoutContext';
+import ProtectedRoute from './routes/ProtectedRoute';
+import DashboardLayout from './layout/DashboardLayout';
+
+import Home from './pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+
+import Dashboard from './pages/Dashboard';
+import Clients from './pages/clients/Clients';
+import Packages from './pages/packages/Packages';
+import Subscriptions from './pages/subscriptions/Subscriptions';
+import Transactions from './pages/transactions/Transactions';
+import Mikrotik from './pages/mikrotik/Mikrotik';
+
+function App() {
+  return (
+    <AuthProvider>
+        <LayoutProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public routes */}
+              <Route path="/" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+
+              {/* Protected routes with dashboard layout */}
+              <Route element={<ProtectedRoute />}>
+                <Route element={<DashboardLayout />}>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/clients" element={<Clients />} />
+                  <Route path="/packages" element={<Packages />} />
+                  <Route path="/subscriptions" element={<Subscriptions />} />
+                  <Route path="/transactions" element={<Transactions />} />
+                  <Route path="/mikrotik" element={<Mikrotik />} />
+                </Route>
+              </Route>
+
+              {/* Redirect all other routes */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+
+            <Toaster
+              position="top-right"
+              containerStyle={{ top: 70 }}
+              toastOptions={{
+                duration: 4000,
+                className: 'bg-white text-gray-700 text-sm px-4 py-3 rounded-lg border border-gray-200 shadow-lg',
+                success: {
+                  className: 'bg-green-50 border-green-200 text-green-800 [&>div>svg]:text-green-500',
+                },
+                error: {
+                  className: 'bg-red-50 border-red-200 text-red-800 [&>div>svg]:text-red-500',
+                },
+                loading: { 
+                  className: 'bg-blue-50 border-blue-200 text-blue-800 [&>div>svg]:text-blue-500'
+                },
+              }}
+            />
+
+          </BrowserRouter>
+        </LayoutProvider>
+    </AuthProvider>
+  );
+}
+
+export default App;
