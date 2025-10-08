@@ -1,18 +1,24 @@
 import { useState, useEffect } from 'react';
-import { Plus, AlertCircle, Loader2, Search, Filter } from 'lucide-react';
+import { RefreshCw, Loader2, Search, Filter } from 'lucide-react';
+import toast from 'react-hot-toast';
 import PackageService from '../../services/package.service';
+import SyncService from '../../services/sync.service';
 import PackageCard from './components/PackageCard';
 import PackageForm from './components/PackageForm';
+import SyncPreviewModal from './components/SyncPreviewModal';
 
 export default function Packages() {
   const [packages, setPackages] = useState([]);
   const [filteredPackages, setFilteredPackages] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [filterActive, setFilterActive] = useState('all');
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedPackage, setSelectedPackage] = useState(null);
+  const [syncPreviewOpen, setSyncPreviewOpen] = useState(false);
+  const [previewProfiles, setPreviewProfiles] = useState([]);
+  const [syncing, setSyncing] = useState(false);
+  const [testingProfiles, setTestingProfiles] = useState(false);
 
   useEffect(() => {
     fetchPackages();
@@ -27,10 +33,9 @@ export default function Packages() {
       setLoading(true);
       const data = await PackageService.getAll();
       setPackages(data);
-      setError('');
     } catch (err) {
       console.error('Package fetch error:', err);
-      setError('Failed to load packages. Please try again.');
+      toast.error('Failed to load packages');
     } finally {
       setLoading(false);
     }
@@ -57,35 +62,12 @@ export default function Packages() {
     setFilteredPackages(filtered);
   };
 
-  const handleDelete = async (id) => {
-    if (!id) {
-      console.error('Delete failed: No ID provided');
-      return;
-    }
-
-    if (window.confirm('Are you sure you want to delete this package?')) {
-      try {
-        await PackageService.delete(id);
-        console.log('Package deleted successfully');
-        await fetchPackages();
-      } catch (err) {
-        console.error('Delete error:', err);
-        setError('Failed to delete package. Please try again.');
-      }
-    }
-  };
-
   const handleEditClick = (pkg) => {
     if (!pkg?.id) {
       console.error('Invalid package data for editing:', pkg);
       return;
     }
     setSelectedPackage(pkg);
-    setOpenDialog(true);
-  };
-
-  const handleAddClick = () => {
-    setSelectedPackage(null);
     setOpenDialog(true);
   };
 
@@ -97,6 +79,61 @@ export default function Packages() {
   const handleSuccess = () => {
     fetchPackages();
     setSelectedPackage(null);
+    toast.success('Package updated successfully');
+  };
+
+  const handleSyncClick = async () => {
+    setTestingProfiles(true);
+    
+    const toastId = toast.loading('Checking router for profiles...');
+    
+    try {
+      console.log('[Sync] Testing profiles from router...');
+      const result = await SyncService.testProfiles();
+      
+      if (result.success && result.profiles) {
+        setPreviewProfiles(result.profiles);
+        setSyncPreviewOpen(true);
+        console.log(`[Sync] Found ${result.profiles.length} profiles`);
+        toast.success(`Found ${result.profiles.length} profile(s)`, { id: toastId });
+      } else {
+        toast.error('No profiles found on router', { id: toastId });
+      }
+    } catch (err) {
+      console.error('[Sync] Profile test failed:', err);
+      toast.error('Failed to connect to router', { id: toastId });
+    } finally {
+      setTestingProfiles(false);
+    }
+  };
+
+  const handleConfirmSync = async () => {
+    setSyncing(true);
+    
+    const toastId = toast.loading('Syncing profiles from router...');
+    
+    try {
+      console.log('[Sync] Syncing profiles...');
+      const result = await SyncService.syncProfiles();
+      
+      if (result.success) {
+        console.log(`[Sync] Successfully synced ${result.count} profiles`);
+        toast.success(`Successfully imported ${result.count} package(s)`, { id: toastId });
+        setSyncPreviewOpen(false);
+        setPreviewProfiles([]);
+        await fetchPackages();
+      }
+    } catch (err) {
+      console.error('[Sync] Sync failed:', err);
+      toast.error('Failed to sync profiles', { id: toastId });
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleCloseSyncPreview = () => {
+    setSyncPreviewOpen(false);
+    setPreviewProfiles([]);
   };
 
   return (
@@ -111,11 +148,12 @@ export default function Packages() {
             </p>
           </div>
           <button
-            onClick={handleAddClick}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
+            onClick={handleSyncClick}
+            disabled={testingProfiles}
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus className="w-5 h-5" />
-            Add Package
+            <RefreshCw className={`w-5 h-5 ${testingProfiles ? 'animate-spin' : ''}`} />
+            {testingProfiles ? 'Checking Router...' : 'Sync from Router'}
           </button>
         </div>
 
@@ -170,23 +208,6 @@ export default function Packages() {
           </div>
         </div>
 
-        {/* Error Message */}
-        {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h3 className="text-sm font-medium text-red-800">Error</h3>
-              <p className="text-sm text-red-700 mt-1">{error}</p>
-            </div>
-            <button
-              onClick={() => setError('')}
-              className="text-red-400 hover:text-red-600"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
         {/* Loading State */}
         {loading ? (
           <div className="flex flex-col items-center justify-center py-12">
@@ -198,18 +219,28 @@ export default function Packages() {
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
             <div className="max-w-sm mx-auto">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Search className="w-8 h-8 text-gray-400" />
+                <RefreshCw className="w-8 h-8 text-gray-400" />
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
                 {searchTerm || filterActive !== 'all' 
                   ? 'No packages found' 
-                  : 'No packages yet'}
+                  : 'No packages synced yet'}
               </h3>
-              <p className="text-gray-600">
+              <p className="text-gray-600 mb-4">
                 {searchTerm || filterActive !== 'all'
                   ? 'Try adjusting your search or filter criteria'
-                  : 'Get started by adding your first package'}
+                  : 'Sync profiles from your router to get started'}
               </p>
+              {!searchTerm && filterActive === 'all' && (
+                <button
+                  onClick={handleSyncClick}
+                  disabled={testingProfiles}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50"
+                >
+                  <RefreshCw className={`w-4 h-4 ${testingProfiles ? 'animate-spin' : ''}`} />
+                  Sync from Router
+                </button>
+              )}
             </div>
           </div>
         ) : (
@@ -220,16 +251,15 @@ export default function Packages() {
                 key={pkg.id}
                 pkg={pkg}
                 onEdit={() => handleEditClick(pkg)}
-                onDelete={() => handleDelete(pkg.id)}
               />
             ))}
           </div>
         )}
       </div>
 
-      {/* Dialog/Modal */}
+      {/* Edit Package Dialog */}
       {openDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="w-full max-w-2xl">
             <PackageForm
               key={selectedPackage?.id || 'create'}
@@ -239,6 +269,16 @@ export default function Packages() {
             />
           </div>
         </div>
+      )}
+
+      {/* Sync Preview Modal */}
+      {syncPreviewOpen && (
+        <SyncPreviewModal
+          profiles={previewProfiles}
+          onClose={handleCloseSyncPreview}
+          onConfirm={handleConfirmSync}
+          loading={syncing}
+        />
       )}
     </div>
   );

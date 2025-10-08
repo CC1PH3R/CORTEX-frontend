@@ -1,6 +1,6 @@
-import { Edit2, Trash2, Wifi, Calendar, DollarSign, Users, FileText } from 'lucide-react';
+import { Edit2, Wifi, Calendar, DollarSign, Users, FileText } from 'lucide-react';
 
-export default function PackageCard({ pkg, onEdit, onDelete }) {
+export default function PackageCard({ pkg, onEdit }) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-all duration-300 overflow-hidden group">
       <div className="p-6 space-y-4">
@@ -47,23 +47,23 @@ export default function PackageCard({ pkg, onEdit, onDelete }) {
         </div>
 
         {/* Usage Stats */}
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100">
-          <div className="bg-blue-50 rounded-lg p-3">
-            <div className="flex items-center gap-2 text-blue-600 mb-1">
+        <div className="grid grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-gray-600">
               <Users className="w-4 h-4" />
               <span className="text-xs font-medium">Clients</span>
             </div>
-            <p className="text-xl font-bold text-blue-700">
+            <p className="text-2xl font-bold text-gray-900">
               {pkg.clientCount || 0}
             </p>
           </div>
 
-          <div className="bg-purple-50 rounded-lg p-3">
-            <div className="flex items-center gap-2 text-purple-600 mb-1">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-gray-600">
               <FileText className="w-4 h-4" />
               <span className="text-xs font-medium">Subscriptions</span>
             </div>
-            <p className="text-xl font-bold text-purple-700">
+            <p className="text-2xl font-bold text-gray-900">
               {pkg.subscriptionCount || 0}
             </p>
           </div>
@@ -79,20 +79,13 @@ export default function PackageCard({ pkg, onEdit, onDelete }) {
         </div>
 
         {/* Actions */}
-        <div className="flex gap-2 pt-2">
+        <div className="pt-2">
           <button
             onClick={() => onEdit(pkg)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
           >
             <Edit2 className="w-4 h-4" />
             Edit
-          </button>
-          <button
-            onClick={() => onDelete(pkg.id)}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-red-700 bg-red-50 rounded-lg hover:bg-red-100 transition-colors"
-          >
-            <Trash2 className="w-4 h-4" />
-            Delete
           </button>
         </div>
       </div>
