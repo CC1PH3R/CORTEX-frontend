@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Edit, Trash2, Plus, Search, Filter } from 'lucide-react';
+import { Search, Filter, AlertCircle, CheckCircle, Plus } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import ClientService from '../../services/client.service';
 import ClientForm from './components/ClientForm';
 
@@ -7,10 +8,10 @@ export default function Clients() {
   const [clients, setClients] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [openDialog, setOpenDialog] = useState(false);
-  const [selectedClient, setSelectedClient] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage] = useState(10);
+  const [itemsPerPage] = useState(50);
+  const [loading, setLoading] = useState(true);
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     fetchClients();
@@ -18,28 +19,33 @@ export default function Clients() {
 
   const fetchClients = async () => {
     try {
+      setLoading(true);
       const data = await ClientService.getAll();
       setClients(data);
+      toast.success(`Loaded ${data.length} clients successfully`);
     } catch (error) {
       console.error('Error fetching clients:', error);
+      toast.error('Failed to load clients');
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Are you sure you want to delete this client?')) {
-      try {
-        await ClientService.delete(id);
-        fetchClients();
-      } catch (error) {
-        console.error('Error deleting client:', error);
-      }
-    }
+  const getPackageDisplayName = (pkg) => {
+    if (!pkg) return 'No Package';
+    return pkg.profileName || 'Unknown Package';
   };
 
   const filteredClients = clients.filter(client => {
-    const matchesSearch = client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      client.phone.includes(searchTerm);
-    const matchesStatus = statusFilter === 'all' || client.mikrotikstatus === statusFilter;
+    const matchesSearch = 
+      client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (client.phone && client.phone.includes(searchTerm));
+    
+    let matchesStatus = true;
+    if (statusFilter !== 'all') {
+      matchesStatus = client.routerStatus.toLowerCase() === statusFilter.toLowerCase();
+    }
+    
     return matchesSearch && matchesStatus;
   });
 
@@ -48,32 +54,68 @@ export default function Clients() {
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedClients = filteredClients.slice(startIndex, startIndex + itemsPerPage);
 
-  const handleEditClient = (client) => {
-    setSelectedClient(client);
-    setOpenDialog(true);
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter]);
+
+  const getStatusBadge = (status) => {
+    const statusLower = status.toLowerCase();
+    
+    if (statusLower === 'enabled') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+          <CheckCircle size={12} />
+          Enabled
+        </span>
+      );
+    } else if (statusLower === 'disabled') {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+          <AlertCircle size={12} />
+          Disabled
+        </span>
+      );
+    } else {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+          <AlertCircle size={12} />
+          Unknown
+        </span>
+      );
+    }
   };
 
-  const handleAddClient = () => {
-    setSelectedClient(null);
-    setOpenDialog(true);
+  const formatDate = (date) => {
+    if (!date) return 'N/A';
+    return new Date(date).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
   };
 
-  const closeDialog = () => {
-    setOpenDialog(false);
-    setSelectedClient(null);
+  const handleModalSuccess = () => {
+    fetchClients();
+    setShowModal(false);
   };
 
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 className="text-2xl font-bold text-gray-900">Client Management</h1>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Client Management</h1>
+          <p className="text-sm text-gray-600 mt-1">
+            Manage and monitor client subscriptions and profiles
+          </p>
+        </div>
         <button
-          onClick={handleAddClient}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          onClick={() => setShowModal(true)}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus size={18} />
-          Add New Client
+          Add Client
         </button>
       </div>
 
@@ -97,8 +139,8 @@ export default function Clients() {
             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
           >
             <option value="all">All Statuses</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="enabled">Enabled</option>
+            <option value="disabled">Disabled</option>
           </select>
         </div>
       </div>
@@ -121,20 +163,32 @@ export default function Clients() {
                   Phone
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  MikroTik Status
+                  Package
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
+                  Router Status
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Last Sync
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedClients.length === 0 ? (
+              {loading ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                      Loading clients...
+                    </div>
+                  </td>
+                </tr>
+              ) : paginatedClients.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
                     {filteredClients.length === 0 && searchTerm ? 
                       'No clients found matching your search.' : 
-                      'No clients found. Add your first client to get started.'
+                      'No clients found. Add a client to get started.'
                     }
                   </td>
                 </tr>
@@ -145,33 +199,24 @@ export default function Clients() {
                       <div className="text-sm font-medium text-gray-900">{client.name}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{client.phone}</div>
+                      <div className="text-sm text-gray-900">{client.phone || 'N/A'}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                        client.mikrotikstatus === 'active' 
-                          ? 'bg-green-100 text-green-800' 
-                          : 'bg-red-100 text-red-800'
-                      }`}>
-                        {client.mikrotikstatus}
-                      </span>
+                      <div className="text-sm text-gray-900">
+                        {getPackageDisplayName(client.package)}
+                      </div>
+                      {client.package && client.package.price > 0 && (
+                        <div className="text-xs text-gray-500">
+                          KSH {client.package.price.toLocaleString()}
+                        </div>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex gap-2">
-                        <button
-                          onClick={() => handleEditClient(client)}
-                          className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-md transition-colors"
-                          title="Edit client"
-                        >
-                          <Edit size={16} />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(client.id)}
-                          className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-md transition-colors"
-                          title="Delete client"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                      {getStatusBadge(client.routerStatus)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-500">
+                        {formatDate(client.lastSync)}
                       </div>
                     </td>
                   </tr>
@@ -196,19 +241,35 @@ export default function Clients() {
                 >
                   Previous
                 </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                  <button
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-1 text-sm border rounded-md transition-colors ${
-                      currentPage === page
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'border-gray-300 hover:bg-gray-50'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ))}
+                
+                {/* Page numbers */}
+                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                  let pageNum;
+                  if (totalPages <= 5) {
+                    pageNum = i + 1;
+                  } else if (currentPage <= 3) {
+                    pageNum = i + 1;
+                  } else if (currentPage >= totalPages - 2) {
+                    pageNum = totalPages - 4 + i;
+                  } else {
+                    pageNum = currentPage - 2 + i;
+                  }
+                  
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`px-3 py-1 text-sm border rounded-md transition-colors ${
+                        currentPage === pageNum
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'border-gray-300 hover:bg-gray-50'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+                
                 <button
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
@@ -222,17 +283,19 @@ export default function Clients() {
         )}
       </div>
 
-      {/* Modal Dialog */}
-      {openDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <ClientForm
-              onClose={closeDialog}
-              onSuccess={() => {
-                fetchClients();
-                closeDialog();
-              }}
-              initialData={selectedClient}
+      {/* Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop with blur */}
+          <div 
+            className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
+          />
+          
+          {/* Modal content */}
+          <div className="relative bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <ClientForm 
+              onClose={() => setShowModal(false)}
+              onSuccess={handleModalSuccess}
             />
           </div>
         </div>

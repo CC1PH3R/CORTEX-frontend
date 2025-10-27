@@ -8,6 +8,13 @@ const ClientService = {
     return response.data;
   },
 
+  getById: async (id) => {
+    const response = await api.get(`/clients/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
+  },
+
   create: async (clientData) => {
     const response = await api.post('/clients', clientData, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
