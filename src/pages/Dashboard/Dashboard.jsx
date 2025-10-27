@@ -6,20 +6,13 @@ import MetricCard from './components/MetricCard';
 import FinancialTable from './components/FinancialTable';
 import SystemHealthCard from './components/SystemHealthCard';
 import StatsSummary from './components/StatsSummary';
-<<<<<<< HEAD
 import toast from 'react-hot-toast';
-=======
->>>>>>> f2f2dd6f5e7fc815a80e0aecc2ad15a65b0c20ee
 
 const Dashboard = () => {
   const [metrics, setMetrics] = useState(null);
   const [financials, setFinancials] = useState(null);
   const [systemHealth, setSystemHealth] = useState(null);
   const [loading, setLoading] = useState(true);
-<<<<<<< HEAD
-=======
-  const [error, setError] = useState(null);
->>>>>>> f2f2dd6f5e7fc815a80e0aecc2ad15a65b0c20ee
 
   useEffect(() => {
     fetchDashboardData();
@@ -28,10 +21,6 @@ const Dashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-<<<<<<< HEAD
-=======
-      setError(null);
->>>>>>> f2f2dd6f5e7fc815a80e0aecc2ad15a65b0c20ee
 
       // Fetch all data in parallel
       const [metricsData, financialsData, healthData] = await Promise.all([
@@ -45,11 +34,7 @@ const Dashboard = () => {
       setSystemHealth(healthData);
     } catch (err) {
       console.error('Failed to fetch dashboard data:', err);
-<<<<<<< HEAD
       toast.error('Failed to load dashboard data. Please try again.');
-=======
-      setError('Failed to load dashboard data. Please try again.');
->>>>>>> f2f2dd6f5e7fc815a80e0aecc2ad15a65b0c20ee
     } finally {
       setLoading(false);
     }
@@ -64,28 +49,6 @@ const Dashboard = () => {
     );
   }
 
-<<<<<<< HEAD
-=======
-  // Error state
-  if (error) {
-    return (
-      <div className="flex justify-center items-center min-h-screen bg-gray-50">
-        <div className="text-center max-w-md">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6">
-            <p className="text-red-600 font-semibold mb-4">{error}</p>
-            <button
-              onClick={fetchDashboardData}
-              className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition-colors"
-            >
-              Retry
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
->>>>>>> f2f2dd6f5e7fc815a80e0aecc2ad15a65b0c20ee
   // Format currency for display
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat('en-KE', {
