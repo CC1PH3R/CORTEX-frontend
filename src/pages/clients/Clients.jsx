@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, AlertCircle, CheckCircle, Plus } from 'lucide-react';
+import { Search, Filter, AlertCircle, CheckCircle, Plus, Wallet } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import ClientService from '../../services/client.service';
 import ClientForm from './components/ClientForm';
 
@@ -12,6 +13,7 @@ export default function Clients() {
   const [itemsPerPage] = useState(50);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchClients();
@@ -95,9 +97,18 @@ export default function Clients() {
     });
   };
 
+  const formatBalance = (balance) => {
+    if (balance === undefined || balance === null) return '0.00';
+    return parseFloat(balance).toFixed(2);
+  };
+
   const handleModalSuccess = () => {
     fetchClients();
     setShowModal(false);
+  };
+
+  const handleViewBalance = (clientId) => {
+    navigate(`/credit-ledger?clientId=${clientId}`);
   };
 
   return (
@@ -166,17 +177,23 @@ export default function Clients() {
                   Package
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Credit Balance
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Router Status
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Last Sync
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
                     <div className="flex items-center justify-center gap-2">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
                       Loading clients...
@@ -185,7 +202,7 @@ export default function Clients() {
                 </tr>
               ) : paginatedClients.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
                     {filteredClients.length === 0 && searchTerm ? 
                       'No clients found matching your search.' : 
                       'No clients found. Add a client to get started.'
@@ -212,12 +229,32 @@ export default function Clients() {
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-sm font-semibold ${
+                          client.creditBalance > 0 ? 'text-green-600' : 'text-gray-500'
+                        }`}>
+                          KSH {formatBalance(client.creditBalance)}
+                        </span>
+                        {client.creditBalance > 0 && (
+                          <Wallet size={14} className="text-green-600" />
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
                       {getStatusBadge(client.routerStatus)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-500">
                         {formatDate(client.lastSync)}
                       </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <button
+                        onClick={() => handleViewBalance(client.id)}
+                        className="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                      >
+                        View Balance
+                      </button>
                     </td>
                   </tr>
                 ))

@@ -4,13 +4,15 @@ import { toast } from 'react-hot-toast';
 import ClientService from '../../../services/client.service';
 import PackageService from '../../../services/package.service';
 
-export default function ClientForm({ onClose }) {
+export default function ClientForm({ client = null, onClose, onSuccess }) {
+  const isEditMode = !!client;
+
   const [formData, setFormData] = useState({
-    name: '',
+    name: client?.name || '',
     password: '',
-    phone: '254',
-    packageId: '',
-    service: 'pppoe'
+    phone: client?.phone || '254',
+    packageId: client?.packageId?.toString() || '',
+    service: client?.service || 'pppoe'
   });
 
   const [packages, setPackages] = useState([]);
@@ -35,26 +37,35 @@ export default function ClientForm({ onClose }) {
   const validateForm = () => {
     const errors = {};
 
-    // Validate name
-    if (!formData.name.trim()) {
-      errors.name = 'Client name is required';
-    } else if (formData.name.length < 3) {
-      errors.name = 'Name must be at least 3 characters';
-    } else if (!/^[a-zA-Z0-9_-]+$/.test(formData.name)) {
-      errors.name = 'Name can only contain letters, numbers, hyphens and underscores';
+    // Validate name (only for create mode)
+    if (!isEditMode) {
+      if (!formData.name.trim()) {
+        errors.name = 'Client name is required';
+      } else if (formData.name.length < 3) {
+        errors.name = 'Name must be at least 3 characters';
+      } else if (!/^[a-zA-Z0-9_-]+$/.test(formData.name)) {
+        errors.name = 'Name can only contain letters, numbers, hyphens and underscores';
+      }
     }
 
-    // Validate password
-    if (!formData.password.trim()) {
-      errors.password = 'Password is required';
-    } else if (formData.password.length < 6) {
-      errors.password = 'Password must be at least 6 characters';
+    // Validate password (only required for create mode)
+    if (!isEditMode) {
+      if (!formData.password.trim()) {
+        errors.password = 'Password is required';
+      } else if (formData.password.length < 6) {
+        errors.password = 'Password must be at least 6 characters';
+      }
+    } else {
+      // In edit mode, password is optional but must be valid if provided
+      if (formData.password && formData.password.length < 6) {
+        errors.password = 'Password must be at least 6 characters';
+      }
     }
 
     // Validate phone
-    if (formData.phone.length !== 12 || !formData.phone.startsWith('254')) {
+    if (formData.phone && formData.phone.length !== 12) {
       errors.phone = 'Phone must be in format 254XXXXXXXXX (12 digits)';
-    } else if (!/^254[17]\d{8}$/.test(formData.phone)) {
+    } else if (formData.phone && !/^254[17]\d{8}$/.test(formData.phone)) {
       errors.phone = 'Invalid Kenyan phone number (must start with 2547 or 2541)';
     }
 
@@ -78,17 +89,30 @@ export default function ClientForm({ onClose }) {
     setIsSubmitting(true);
     
     try {
-      await ClientService.create({
-        name: formData.name.trim(),
-        password: formData.password,
-        phone: formData.phone,
-        packageId: parseInt(formData.packageId),
-        service: formData.service
-      });
-      toast.success('Client created successfully');
-      onClose();
+      if (isEditMode) {
+        // Update existing client
+        const updateData = {
+          phone: formData.phone || null,
+          packageId: parseInt(formData.packageId)
+        };
+
+        await ClientService.update(client.id, updateData);
+        toast.success('Client updated successfully');
+      } else {
+        // Create new client
+        await ClientService.create({
+          name: formData.name.trim(),
+          password: formData.password,
+          phone: formData.phone || null,
+          packageId: parseInt(formData.packageId),
+          service: formData.service
+        });
+        toast.success('Client created successfully');
+      }
+      
+      onSuccess();
     } catch (error) {
-      console.error('Error creating client:', error);
+      console.error(`Error ${isEditMode ? 'updating' : 'creating'} client:`, error);
       
       // Handle specific error messages from backend
       if (error.response?.data?.error) {
@@ -98,7 +122,7 @@ export default function ClientForm({ onClose }) {
       } else if (error.response?.status === 404) {
         setError('Package not found. Please select a different package.');
       } else {
-        setError('Failed to create client. Please try again.');
+        setError(`Failed to ${isEditMode ? 'update' : 'create'} client. Please try again.`);
       }
     } finally {
       setIsSubmitting(false);
@@ -156,7 +180,7 @@ export default function ClientForm({ onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between p-6 border-b border-gray-200">
         <h2 className="text-lg font-semibold text-gray-900">
-          Add New Client
+          {isEditMode ? 'Edit Client' : 'Add New Client'}
         </h2>
         <button
           onClick={onClose}
@@ -178,68 +202,81 @@ export default function ClientForm({ onClose }) {
         {/* Name Field */}
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-            Client Name <span className="text-red-500">*</span>
+            Client Name {!isEditMode && <span className="text-red-500">*</span>}
           </label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
             <input
               id="name"
               type="text"
-              required
+              required={!isEditMode}
               value={formData.name}
               onChange={handleNameChange}
               placeholder="e.g. client-123"
+              disabled={isEditMode}
               className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
-                fieldErrors.name ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                isEditMode 
+                  ? 'bg-gray-100 text-gray-600 cursor-not-allowed' 
+                  : fieldErrors.name 
+                    ? 'border-red-300 bg-red-50' 
+                    : 'border-gray-300'
               }`}
             />
           </div>
           {fieldErrors.name && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
           )}
-          <p className="mt-1 text-xs text-gray-500">
-            Username for MikroTik PPPoE (letters, numbers, hyphens, underscores only)
-          </p>
+          {!isEditMode && (
+            <p className="mt-1 text-xs text-gray-500">
+              Username for MikroTik PPPoE (letters, numbers, hyphens, underscores only)
+            </p>
+          )}
+          {isEditMode && (
+            <p className="mt-1 text-xs text-gray-500">
+              Username cannot be changed after creation
+            </p>
+          )}
         </div>
 
-        {/* Password Field */}
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-            Password <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-            <input
-              id="password"
-              type="text"
-              required
-              value={formData.password}
-              onChange={handlePasswordChange}
-              placeholder="Enter secure password"
-              className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
-                fieldErrors.password ? 'border-red-300 bg-red-50' : 'border-gray-300'
-              }`}
-            />
+        {/* Password Field - Hidden in edit mode */}
+        {!isEditMode && (
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+              Password <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+              <input
+                id="password"
+                type="text"
+                required
+                value={formData.password}
+                onChange={handlePasswordChange}
+                placeholder="Enter secure password"
+                className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
+                  fieldErrors.password ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                }`}
+              />
+            </div>
+            {fieldErrors.password && (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
+            )}
+            <p className="mt-1 text-xs text-gray-500">
+              Minimum 6 characters
+            </p>
           </div>
-          {fieldErrors.password && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
-          )}
-          <p className="mt-1 text-xs text-gray-500">
-            Minimum 6 characters
-          </p>
-        </div>
+        )}
 
         {/* Phone Field */}
         <div>
           <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-            Phone Number <span className="text-red-500">*</span>
+            Phone Number
           </label>
           <div className="relative">
             <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
             <input
               id="phone"
               type="tel"
-              required
               value={formData.phone}
               onChange={handlePhoneChange}
               placeholder="254712345678"
@@ -287,21 +324,23 @@ export default function ClientForm({ onClose }) {
         </div>
 
         {/* Service Field (Read-only) */}
-        <div>
-          <label htmlFor="service" className="block text-sm font-medium text-gray-700 mb-2">
-            Service Type
-          </label>
-          <input
-            id="service"
-            type="text"
-            value="PPPoE"
-            readOnly
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed"
-          />
-          <p className="mt-1 text-xs text-gray-500">
-            Default service type for all clients
-          </p>
-        </div>
+        {!isEditMode && (
+          <div>
+            <label htmlFor="service" className="block text-sm font-medium text-gray-700 mb-2">
+              Service Type
+            </label>
+            <input
+              id="service"
+              type="text"
+              value="PPPoE"
+              readOnly
+              className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed"
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Default service type for all clients
+            </p>
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
@@ -321,10 +360,10 @@ export default function ClientForm({ onClose }) {
             {isSubmitting ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                Creating...
+                {isEditMode ? 'Updating...' : 'Creating...'}
               </>
             ) : (
-              'Create Client'
+              isEditMode ? 'Update Client' : 'Create Client'
             )}
           </button>
         </div>
