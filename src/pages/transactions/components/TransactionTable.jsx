@@ -101,13 +101,6 @@ export default function TransactionTable({ transactions }) {
             Pending
           </span>
         );
-      case 'PARTIAL_PAYMENT':
-        return (
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
-            <Clock size={14} />
-            Partial Payment
-          </span>
-        );
       default:
         return (
           <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
