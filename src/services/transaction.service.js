@@ -1,10 +1,12 @@
 import api from '../api/axios';
 
 const TransactionService = {
-  getAll: async () => api.get('/payments'),
-  createManual: async (data) => api.post('/transactions/manual', data),
-  confirmMpesa: async (data) => api.post('/transactions/mpesa', data),
-  getClients: async () => api.get('/clients')
+  getAll: async () => {
+    const response = await api.get('/payments', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
+  },
 };
 
 export default TransactionService;
