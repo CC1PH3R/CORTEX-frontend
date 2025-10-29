@@ -19,10 +19,12 @@ export default function SMS() {
     try {
       setLoading(true);
       const data = await SMSService.getHistory();
-      setMessages(data);
+      // Fix: API returns { sms: [], total, limit, offset }
+      setMessages(data.sms || data || []);
     } catch (error) {
       console.error('Error fetching SMS history:', error);
       toast.error('Failed to load SMS history');
+      setMessages([]); // Ensure messages is always an array
     } finally {
       setLoading(false);
     }
@@ -73,8 +75,8 @@ export default function SMS() {
         </button>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Stats Cards - Only SENT and FAILED */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-4 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
@@ -87,19 +89,10 @@ export default function SMS() {
         <div className="bg-white p-4 rounded-lg border border-gray-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Delivered</p>
-              <p className="text-2xl font-bold text-green-600">{statusCounts.DELIVERED || 0}</p>
+              <p className="text-sm text-gray-500">Sent</p>
+              <p className="text-2xl font-bold text-green-600">{statusCounts.SENT || 0}</p>
             </div>
             <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-          </div>
-        </div>
-        <div className="bg-white p-4 rounded-lg border border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Sent</p>
-              <p className="text-2xl font-bold text-blue-600">{statusCounts.SENT || 0}</p>
-            </div>
-            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
           </div>
         </div>
         <div className="bg-white p-4 rounded-lg border border-gray-200">
@@ -131,9 +124,7 @@ export default function SMS() {
           className="w-full sm:w-48 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
         >
           <option value="all">All Statuses</option>
-          <option value="PENDING">Pending</option>
           <option value="SENT">Sent</option>
-          <option value="DELIVERED">Delivered</option>
           <option value="FAILED">Failed</option>
         </select>
       </div>
