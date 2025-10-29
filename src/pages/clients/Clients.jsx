@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet } from 'lucide-react';
+import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet, Download, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import ClientService from '../../services/client.service';
@@ -15,6 +15,12 @@ export default function Clients() {
   const [showModal, setShowModal] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
   const [loadingEdit, setLoadingEdit] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [exportFields, setExportFields] = useState({
+    name: true,
+    phone: true,
+    package: true
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -138,6 +144,61 @@ export default function Clients() {
     setEditingClient(null);
   };
 
+  const handleExportFieldToggle = (field) => {
+    setExportFields(prev => ({
+      ...prev,
+      [field]: !prev[field]
+    }));
+  };
+
+  const handleExport = () => {
+    // Check if at least one field is selected
+    const selectedFields = Object.values(exportFields).filter(Boolean).length;
+    if (selectedFields === 0) {
+      toast.error('Please select at least one field to export');
+      return;
+    }
+
+    try {
+      // Build CSV headers
+      const headers = [];
+      if (exportFields.name) headers.push('Name');
+      if (exportFields.phone) headers.push('Phone');
+      if (exportFields.package) headers.push('Package');
+
+      // Build CSV rows
+      const rows = filteredClients.map(client => {
+        const row = [];
+        if (exportFields.name) row.push(`"${client.name}"`);
+        if (exportFields.phone) row.push(`"${client.phone || 'N/A'}"`);
+        if (exportFields.package) row.push(`"${getPackageDisplayName(client.package)}"`);
+        return row.join(',');
+      });
+
+      // Combine headers and rows
+      const csvContent = [headers.join(','), ...rows].join('\n');
+
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      
+      link.setAttribute('href', url);
+      link.setAttribute('download', `clients_export_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast.success(`Exported ${filteredClients.length} clients successfully`);
+      setShowExportModal(false);
+    } catch (error) {
+      console.error('Export error:', error);
+      toast.error('Failed to export clients');
+    }
+  };
+
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
@@ -148,13 +209,22 @@ export default function Clients() {
             Manage and monitor client subscriptions and profiles
           </p>
         </div>
-        <button
-          onClick={handleAddClient}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          <Plus size={18} />
-          Add Client
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowExportModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          >
+            <Download size={18} />
+            Export
+          </button>
+          <button
+            onClick={handleAddClient}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <Plus size={18} />
+            Add Client
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -357,22 +427,122 @@ export default function Clients() {
         )}
       </div>
 
-      {/* Modal */}
+      {/* Client Form Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop with blur */}
           <div 
             className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
             onClick={handleCloseModal}
           />
-          
-          {/* Modal content */}
           <div className="relative bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <ClientForm 
               client={editingClient}
               onClose={handleCloseModal}
               onSuccess={handleModalSuccess}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Export Modal */}
+      {showExportModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div 
+            className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
+            onClick={() => setShowExportModal(false)}
+          />
+          <div className="relative bg-white rounded-xl shadow-2xl max-w-md w-full">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Export Clients</h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  Select fields to include in export
+                </p>
+              </div>
+              <button
+                onClick={() => setShowExportModal(false)}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-md transition-colors"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-6 space-y-4">
+              {/* Info */}
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  Exporting {filteredClients.length} client{filteredClients.length !== 1 ? 's' : ''} 
+                  {(searchTerm || statusFilter !== 'all') && ' (filtered)'}
+                </p>
+              </div>
+
+              {/* Field Selection */}
+              <div className="space-y-3">
+                <label className="text-sm font-medium text-gray-700">
+                  Select Fields to Export:
+                </label>
+                
+                <div className="space-y-2">
+                  <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={exportFields.name}
+                      onChange={() => handleExportFieldToggle('name')}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-gray-900">Name</div>
+                      <div className="text-xs text-gray-500">Client username</div>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={exportFields.phone}
+                      onChange={() => handleExportFieldToggle('phone')}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-gray-900">Phone</div>
+                      <div className="text-xs text-gray-500">Contact number</div>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={exportFields.package}
+                      onChange={() => handleExportFieldToggle('package')}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-gray-900">Package</div>
+                      <div className="text-xs text-gray-500">Assigned package name</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="flex justify-end gap-3 p-6 border-t border-gray-200">
+              <button
+                onClick={() => setShowExportModal(false)}
+                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleExport}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              >
+                <Download size={18} />
+                Export CSV
+              </button>
+            </div>
           </div>
         </div>
       )}
