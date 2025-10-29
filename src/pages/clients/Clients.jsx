@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, AlertCircle, CheckCircle, Plus, Wallet } from 'lucide-react';
+import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import ClientService from '../../services/client.service';
@@ -13,6 +13,8 @@ export default function Clients() {
   const [itemsPerPage] = useState(50);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [editingClient, setEditingClient] = useState(null);
+  const [loadingEdit, setLoadingEdit] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -105,10 +107,35 @@ export default function Clients() {
   const handleModalSuccess = () => {
     fetchClients();
     setShowModal(false);
+    setEditingClient(null);
   };
 
   const handleViewBalance = (clientId) => {
     navigate(`/credit-ledger?clientId=${clientId}`);
+  };
+
+  const handleAddClient = () => {
+    setEditingClient(null);
+    setShowModal(true);
+  };
+
+  const handleEditClient = async (clientId) => {
+    try {
+      setLoadingEdit(true);
+      const clientData = await ClientService.getById(clientId);
+      setEditingClient(clientData);
+      setShowModal(true);
+    } catch (error) {
+      console.error('Error fetching client details:', error);
+      toast.error('Failed to load client details');
+    } finally {
+      setLoadingEdit(false);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setEditingClient(null);
   };
 
   return (
@@ -122,7 +149,7 @@ export default function Clients() {
           </p>
         </div>
         <button
-          onClick={() => setShowModal(true)}
+          onClick={handleAddClient}
           className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
           <Plus size={18} />
@@ -249,12 +276,22 @@ export default function Clients() {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <button
-                        onClick={() => handleViewBalance(client.id)}
-                        className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-                      >
-                        View Balance
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => handleEditClient(client.id)}
+                          disabled={loadingEdit}
+                          className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium disabled:opacity-50"
+                        >
+                          <Edit2 size={14} />
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleViewBalance(client.id)}
+                          className="text-sm text-green-600 hover:text-green-800 font-medium"
+                        >
+                          Balance
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -326,12 +363,14 @@ export default function Clients() {
           {/* Backdrop with blur */}
           <div 
             className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
+            onClick={handleCloseModal}
           />
           
           {/* Modal content */}
           <div className="relative bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <ClientForm 
-              onClose={() => setShowModal(false)}
+              client={editingClient}
+              onClose={handleCloseModal}
               onSuccess={handleModalSuccess}
             />
           </div>
