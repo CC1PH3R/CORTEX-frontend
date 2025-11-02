@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet, Download, X } from 'lucide-react';
+import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet, Download, X, Upload, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import ClientService from '../../services/client.service';
+import SyncService from '../../services/sync.service';
 import ClientForm from './components/ClientForm';
 
 export default function Clients() {
@@ -21,6 +22,15 @@ export default function Clients() {
     phone: true,
     package: true
   });
+
+  // Bulk Import States
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [routerClients, setRouterClients] = useState([]);
+  const [selectedClients, setSelectedClients] = useState(new Set());
+  const [loadingRouterClients, setLoadingRouterClients] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importSearchTerm, setImportSearchTerm] = useState('');
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -199,6 +209,120 @@ export default function Clients() {
     }
   };
 
+  // ========== BULK IMPORT FUNCTIONS ==========
+
+  const handleOpenImportModal = async () => {
+    setShowImportModal(true);
+    setLoadingRouterClients(true);
+    setRouterClients([]);
+    setSelectedClients(new Set());
+    setImportSearchTerm('');
+
+    try {
+      const response = await SyncService.testClients();
+      
+      if (response.success && response.clients) {
+        // Get existing client names for comparison
+        const existingNames = new Set(clients.map(c => c.name));
+        
+        // Mark which clients already exist
+        const clientsWithStatus = response.clients.map(client => ({
+          ...client,
+          alreadyExists: existingNames.has(client.name)
+        }));
+        
+        setRouterClients(clientsWithStatus);
+        toast.success(`Found ${clientsWithStatus.length} clients on router`);
+      } else {
+        toast.error('Failed to fetch clients from router');
+      }
+    } catch (error) {
+      console.error('Error fetching router clients:', error);
+      toast.error('Failed to connect to router');
+    } finally {
+      setLoadingRouterClients(false);
+    }
+  };
+
+  const handleCloseImportModal = () => {
+    setShowImportModal(false);
+    setRouterClients([]);
+    setSelectedClients(new Set());
+    setImportSearchTerm('');
+  };
+
+  const handleSelectClient = (clientName) => {
+    const newSelected = new Set(selectedClients);
+    if (newSelected.has(clientName)) {
+      newSelected.delete(clientName);
+    } else {
+      newSelected.add(clientName);
+    }
+    setSelectedClients(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    const availableClients = routerClients.filter(c => !c.alreadyExists);
+    if (selectedClients.size === availableClients.length) {
+      // Deselect all
+      setSelectedClients(new Set());
+    } else {
+      // Select all available
+      setSelectedClients(new Set(availableClients.map(c => c.name)));
+    }
+  };
+
+  const handleImportSelected = async () => {
+    if (selectedClients.size === 0) {
+      toast.error('Please select at least one client to import');
+      return;
+    }
+
+    setImporting(true);
+
+    try {
+      const clientNames = Array.from(selectedClients);
+      const response = await SyncService.syncClients(clientNames);
+
+      if (response.success) {
+        toast.success(
+          `Successfully imported ${response.imported} client(s). ` +
+          (response.skipped > 0 ? `${response.skipped} skipped. ` : '') +
+          (response.errors > 0 ? `${response.errors} failed.` : '')
+        );
+
+        // Show detailed results if any skips or errors
+        if (response.skippedDetails && response.skippedDetails.length > 0) {
+          console.log('Skipped clients:', response.skippedDetails);
+        }
+        if (response.errorDetails && response.errorDetails.length > 0) {
+          console.error('Failed clients:', response.errorDetails);
+        }
+
+        // Refresh client list
+        await fetchClients();
+        
+        // Close modal
+        handleCloseImportModal();
+      } else {
+        toast.error('Import failed');
+      }
+    } catch (error) {
+      console.error('Import error:', error);
+      toast.error(error.response?.data?.error || 'Failed to import clients');
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  // Filter router clients for search
+  const filteredRouterClients = routerClients.filter(client =>
+    client.name.toLowerCase().includes(importSearchTerm.toLowerCase()) ||
+    (client.profile && client.profile.toLowerCase().includes(importSearchTerm.toLowerCase()))
+  );
+
+  const availableToImport = routerClients.filter(c => !c.alreadyExists).length;
+
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
@@ -210,6 +334,13 @@ export default function Clients() {
           </p>
         </div>
         <div className="flex gap-2">
+          <button
+            onClick={handleOpenImportModal}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            <Upload size={18} />
+            Bulk Import
+          </button>
           <button
             onClick={() => setShowExportModal(true)}
             className="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
@@ -440,6 +571,213 @@ export default function Clients() {
               onClose={handleCloseModal}
               onSuccess={handleModalSuccess}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Bulk Import Modal */}
+      {showImportModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div 
+            className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
+            onClick={handleCloseImportModal}
+          />
+          <div className="relative bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between p-6 border-b border-gray-200">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">Bulk Import Clients</h2>
+                <p className="text-sm text-gray-500 mt-1">
+                  Import clients from MikroTik router
+                </p>
+              </div>
+              <button
+                onClick={handleCloseImportModal}
+                disabled={importing}
+                className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-md transition-colors disabled:opacity-50"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {/* Loading State */}
+              {loadingRouterClients && (
+                <div className="flex flex-col items-center justify-center py-12 space-y-3">
+                  <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
+                  <p className="text-sm text-gray-600">Fetching clients from router...</p>
+                </div>
+              )}
+
+              {/* Info Banner */}
+              {!loadingRouterClients && routerClients.length > 0 && (
+                <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <Upload className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-purple-900">
+                        Found {routerClients.length} client{routerClients.length !== 1 ? 's' : ''} on router
+                      </p>
+                      <p className="text-xs text-purple-700 mt-1">
+                        {availableToImport} available to import • {routerClients.length - availableToImport} already in database
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Search and Select All */}
+              {!loadingRouterClients && routerClients.length > 0 && (
+                <div className="flex gap-3">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                    <input
+                      type="text"
+                      placeholder="Search clients..."
+                      value={importSearchTerm}
+                      onChange={(e) => setImportSearchTerm(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none"
+                    />
+                  </div>
+                  <button
+                    onClick={handleSelectAll}
+                    disabled={availableToImport === 0}
+                    className="px-4 py-2 text-sm font-medium text-purple-600 border border-purple-300 rounded-lg hover:bg-purple-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {selectedClients.size === availableToImport && availableToImport > 0 
+                      ? 'Deselect All' 
+                      : 'Select All'
+                    }
+                  </button>
+                </div>
+              )}
+
+              {/* Client List */}
+              {!loadingRouterClients && routerClients.length > 0 && (
+                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                  <div className="max-h-96 overflow-y-auto">
+                    <table className="w-full">
+                      <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+                        <tr>
+                          <th className="w-12 px-4 py-3"></th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Name
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Profile
+                          </th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Status
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {filteredRouterClients.length === 0 ? (
+                          <tr>
+                            <td colSpan="4" className="px-4 py-8 text-center text-sm text-gray-500">
+                              No clients found matching your search
+                            </td>
+                          </tr>
+                        ) : (
+                          filteredRouterClients.map((client) => (
+                            <tr 
+                              key={client.name} 
+                              className={`hover:bg-gray-50 transition-colors ${
+                                client.alreadyExists ? 'opacity-50' : ''
+                              }`}
+                            >
+                              <td className="px-4 py-3">
+                                {!client.alreadyExists && (
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedClients.has(client.name)}
+                                    onChange={() => handleSelectClient(client.name)}
+                                    className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-2 focus:ring-purple-500"
+                                  />
+                                )}
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="text-sm font-medium text-gray-900">
+                                  {client.name}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="text-sm text-gray-600">
+                                  {client.profile || 'N/A'}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3">
+                                {client.alreadyExists ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-600">
+                                    Already Imported
+                                  </span>
+                                ) : client.disabled ? (
+                                  <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">
+                                    <AlertCircle size={12} />
+                                    Disabled
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                                    <CheckCircle size={12} />
+                                    Enabled
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Empty State */}
+              {!loadingRouterClients && routerClients.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-12 space-y-3">
+                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                    <Upload className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <p className="text-sm text-gray-600">No clients found on router</p>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            {!loadingRouterClients && routerClients.length > 0 && (
+              <div className="flex items-center justify-between p-6 border-t border-gray-200 bg-gray-50">
+                <div className="text-sm text-gray-600">
+                  {selectedClients.size} client{selectedClients.size !== 1 ? 's' : ''} selected
+                </div>
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleCloseImportModal}
+                    disabled={importing}
+                    className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleImportSelected}
+                    disabled={importing || selectedClients.size === 0}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {importing ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Importing...
+                      </>
+                    ) : (
+                      <>
+                        <Upload size={18} />
+                        Import Selected
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
