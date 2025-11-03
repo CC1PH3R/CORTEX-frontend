@@ -8,13 +8,13 @@ const Sidebar = () => {
 
   const menuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { path: '/clients', icon: Users, label: 'Clients' },
-    { path: '/packages', icon: Package, label: 'Packages' },
-    { path: '/subscriptions', icon: CreditCard, label: 'Subscriptions' },
-    { path: '/transactions', icon: DollarSign, label: 'Payments' },
     { path: '/mikrotik', icon: Router, label: 'MikroTik' },
-    { path: '/sms', icon: MessageSquareMore, label: 'SMS' },
+    { path: '/packages', icon: Package, label: 'Packages' },
+    { path: '/clients', icon: Users, label: 'Clients' },
+    { path: '/transactions', icon: DollarSign, label: 'Payments' },
+    { path: '/subscriptions', icon: CreditCard, label: 'Subscriptions' },
     { path: '/credit-ledger', icon: Wallet, label: 'Credit Ledger' },
+    { path: '/sms', icon: MessageSquareMore, label: 'SMS' },
   ];
 
   const isActiveRoute = (path) => {
