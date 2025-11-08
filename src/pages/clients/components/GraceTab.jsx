@@ -27,14 +27,6 @@ const GraceTab = ({ client, onUpdate }) => {
 
   const canGrantGrace = !hasActiveGrace && !graceGrantedThisMonth();
 
-  // Calculate days remaining
-  const getDaysRemaining = () => {
-    if (!hasActiveGrace) return 0;
-    const now = new Date();
-    const expiry = new Date(client.graceUntil);
-    const diff = expiry - now;
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
-  };
 
   // Fetch grace history
   useEffect(() => {
@@ -120,7 +112,7 @@ const GraceTab = ({ client, onUpdate }) => {
                 <h3 className="font-semibold text-green-900">Active Grace Period</h3>
               </div>
               <p className="text-sm text-green-800 mb-1">
-                <strong>{getDaysRemaining()} day(s) remaining</strong>
+                <strong>{client.graceDaysGranted} day(s)</strong>
               </p>
               <p className="text-xs text-green-700">
                 Expires: {new Date(client.graceUntil).toLocaleString()}

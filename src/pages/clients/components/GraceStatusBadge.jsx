@@ -13,23 +13,13 @@ const GraceStatusBadge = ({ client }) => {
            grantDate.getFullYear() === now.getFullYear();
   };
 
-  // Calculate days remaining
-  const getDaysRemaining = () => {
-    if (!hasActiveGrace) return 0;
-    const now = new Date();
-    const expiry = new Date(client.graceUntil);
-    const diff = expiry - now;
-    return Math.ceil(diff / (1000 * 60 * 60 * 24));
-  };
-
   // Active grace period
   if (hasActiveGrace) {
-    const daysLeft = getDaysRemaining();
     return (
       <div className="flex items-center gap-1.5">
         <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
         <span className="text-xs font-medium text-green-700">
-          Grace: {daysLeft}d left
+          Grace: {client.graceDaysGranted}d left
         </span>
       </div>
     );
