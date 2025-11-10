@@ -8,7 +8,8 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
   const isEditMode = !!client;
 
   const [formData, setFormData] = useState({
-    name: client?.name || '',
+    account: client?.account || '',
+    username: client?.username || '',
     password: '',
     phone: client?.phone || '254',
     packageId: client?.packageId?.toString() || '',
@@ -37,15 +38,26 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
   const validateForm = () => {
     const errors = {};
 
-    // Validate name (only for create mode)
+    // Validate account (only for create mode)
     if (!isEditMode) {
-      if (!formData.name.trim()) {
-        errors.name = 'Client name is required';
-      } else if (formData.name.length < 3) {
-        errors.name = 'Name must be at least 3 characters';
-      } else if (!/^[a-zA-Z0-9_-]+$/.test(formData.name)) {
-        errors.name = 'Name can only contain letters, numbers, hyphens and underscores';
+      if (!formData.account.trim()) {
+        errors.account = 'Account ID is required';
+      } else if (formData.account.length < 3) {
+        errors.account = 'Account must be at least 3 characters';
+      } else if (!/^[a-zA-Z0-9_-]+$/.test(formData.account)) {
+        errors.account = 'Account can only contain letters, numbers, hyphens and underscores';
       }
+    }
+
+    // Validate username
+    if (formData.username && formData.username.length < 3) {
+      errors.username = 'Username must be at least 3 characters';
+    } else if (formData.username && formData.username.length > 50) {
+      errors.username = 'Username cannot exceed 50 characters';
+    } else if (formData.username && !/^[a-zA-Z0-9 _-]+$/.test(formData.username)) {
+      errors.username = 'Username can only contain letters, numbers, spaces, hyphens and underscores';
+    } else if (!formData.username) {
+      errors.username = 'Username cannot be empty';
     }
 
     // Validate password (only required for create mode)
@@ -92,6 +104,7 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
       if (isEditMode) {
         // Update existing client
         const updateData = {
+          username: formData.username || null,
           phone: formData.phone || null,
           packageId: parseInt(formData.packageId)
         };
@@ -101,7 +114,8 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
       } else {
         // Create new client
         await ClientService.create({
-          name: formData.name.trim(),
+          account: formData.account.trim(),
+          username: formData.username.trim(),
           password: formData.password,
           phone: formData.phone || null,
           packageId: parseInt(formData.packageId),
@@ -129,13 +143,20 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
     }
   };
 
-  const handleNameChange = (e) => {
+  const handleAccountChange = (e) => {
     const value = e.target.value;
     // Allow only alphanumeric, hyphens, and underscores
     const sanitized = value.replace(/[^a-zA-Z0-9_-]/g, '');
-    setFormData({ ...formData, name: sanitized });
-    if (fieldErrors.name) {
-      setFieldErrors({ ...fieldErrors, name: '' });
+    setFormData({ ...formData, account: sanitized });
+    if (fieldErrors.account) {
+      setFieldErrors({ ...fieldErrors, account: '' });
+    }
+  };
+
+  const handleUsernameChange = (e) => {
+    setFormData({ ...formData, username: e.target.value });
+    if (fieldErrors.username) {
+      setFieldErrors({ ...fieldErrors, username: '' });
     }
   };
 
@@ -199,10 +220,10 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
           </div>
         )}
 
-        {/* Name Field */}
+        {/* Account ID Field */}
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-            Client Name {!isEditMode && <span className="text-red-500">*</span>}
+            Account ID {!isEditMode && <span className="text-red-500">*</span>}
           </label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
@@ -210,32 +231,58 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
               id="name"
               type="text"
               required={!isEditMode}
-              value={formData.name}
-              onChange={handleNameChange}
-              placeholder="e.g. client-123"
+              value={formData.account}
+              onChange={handleAccountChange}
+              placeholder="e.g. NET001"
               disabled={isEditMode}
               className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
-                isEditMode 
-                  ? 'bg-gray-100 text-gray-600 cursor-not-allowed' 
-                  : fieldErrors.name 
+                isEditMode
+                  ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                  : fieldErrors.account
                     ? 'border-red-300 bg-red-50' 
                     : 'border-gray-300'
               }`}
             />
           </div>
-          {fieldErrors.name && (
-            <p className="mt-1 text-xs text-red-600">{fieldErrors.name}</p>
+          {fieldErrors.account && (
+            <p className="mt-1 text-xs text-red-600">{fieldErrors.account}</p>
           )}
           {!isEditMode && (
             <p className="mt-1 text-xs text-gray-500">
-              Username for MikroTik PPPoE (letters, numbers, hyphens, underscores only)
+              MikroTik PPPoE Account ID (e.g, NET001, PPP-001)
             </p>
           )}
           {isEditMode && (
             <p className="mt-1 text-xs text-gray-500">
-              Username cannot be changed after creation
+              Account ID cannot be changed after creation
             </p>
           )}
+        </div>
+
+        {/* Username Field */}
+        <div>
+          <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
+            Username {<span className="text-red-500">*</span>}
+          </label>
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+            <input
+              id="username"
+              type="text"
+              value={formData.username}
+              onChange={handleUsernameChange}
+              placeholder="e.g. John Doe"
+              className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
+                fieldErrors.username ? 'border-red-300 bg-red-50' : 'border-gray-300'
+              }`}
+            />
+          </div>
+          {fieldErrors.username && (
+            <p className="mt-1 text-xs text-red-600">{fieldErrors.username}</p>
+          )}
+          <p className="mt-1 text-xs text-gray-500">
+            Client username
+          </p>
         </div>
 
         {/* Password Field - Hidden in edit mode */}

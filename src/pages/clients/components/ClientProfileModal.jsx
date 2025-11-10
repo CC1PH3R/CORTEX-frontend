@@ -37,7 +37,8 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
               <User className="text-blue-600" size={24} />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-gray-900">{client.name}</h2>
+              <h2 className="text-xl font-bold text-gray-900">{client.username || client.account}</h2>
+              <p className="text-sm text-gray-600">{client.account}</p>
               <p className="text-sm text-gray-500">{client.phone || 'No phone number'}</p>
             </div>
           </div>

@@ -135,12 +135,23 @@ export default function SubscriptionTable({ subscriptions }) {
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
+               <th 
+                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                onClick={() => handleSort('account')}
+              >
+                <div className="flex items-center gap-1">
+                  Account 
+                  {sortField === 'clientName' && (
+                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
+                  )}
+                </div>
+              </th>
               <th 
                 className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
                 onClick={() => handleSort('clientName')}
               >
                 <div className="flex items-center gap-1">
-                  Client 
+                  Username 
                   {sortField === 'clientName' && (
                     <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
                   )}
@@ -204,7 +215,12 @@ export default function SubscriptionTable({ subscriptions }) {
                 <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">
-                      {sub.client?.name || 'N/A'}
+                      {sub.client?.account || 'N/A'}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-gray-900">
+                      {sub.client?.username || 'N/A'}
                     </div>
                     {sub.client?.phone && (
                       <div className="text-xs text-gray-500">{sub.client.phone}</div>

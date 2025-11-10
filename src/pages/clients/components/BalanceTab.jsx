@@ -51,8 +51,12 @@ const BalanceTab = ({ client }) => {
         <h3 className="font-semibold text-gray-900 mb-3">Balance Info</h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-600">Client Name:</span>
-            <span className="font-medium text-gray-900">{client.name}</span>
+            <span className="text-gray-600">Account:</span>
+            <span className="font-medium text-gray-900">{client.account}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-600">Username:</span>
+            <span className="font-medium text-gray-900">{client.username || client.account}</span>
           </div>
           {client.package && (
             <>

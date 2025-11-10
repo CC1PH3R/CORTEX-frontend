@@ -184,7 +184,8 @@ export default function CreditLedger() {
                   >
                     <div className="flex justify-between items-start">
                       <div>
-                        <p className="font-medium text-gray-900">{client.name}</p>
+                        <p className="font-medium text-gray-900">{client.username || client.account}</p>
+                        <p className="text-xs text-gray-500">{client.account}</p>
                         <p className="text-sm text-gray-600">{client.phone || 'No phone'}</p>
                         {client.package && (
                           <p className="text-xs text-gray-500 mt-1">{client.package.profileName}</p>
@@ -229,7 +230,8 @@ export default function CreditLedger() {
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{balanceData.client.name}</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">{balanceData.client.username || balanceData.client.account}</h3>
+                    <p className="text-sm text-gray-600">{balanceData.client.account}</p> 
                     {balanceData.client.package && (
                       <p className="text-sm text-gray-600 mt-1">
                         Package: {balanceData.client.package.profileName} (KES {balanceData.client.package.price})
