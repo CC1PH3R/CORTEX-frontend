@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { RefreshCw, Loader2, Search, Filter } from 'lucide-react';
+import { RefreshCw, Loader2, Search, Filter, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import PackageService from '../../services/package.service';
 import SyncService from '../../services/sync.service';
@@ -62,6 +62,11 @@ export default function Packages() {
     setFilteredPackages(filtered);
   };
 
+  const handleCreateClick = () => {
+    setSelectedPackage(null); // null indicates create mode
+    setOpenDialog(true);
+  };
+
   const handleEditClick = (pkg) => {
     if (!pkg?.id) {
       console.error('Invalid package data for editing:', pkg);
@@ -79,7 +84,8 @@ export default function Packages() {
   const handleSuccess = () => {
     fetchPackages();
     setSelectedPackage(null);
-    toast.success('Package updated successfully');
+    setOpenDialog(false);
+    toast.success(selectedPackage ? 'Package updated successfully' : 'Package created successfully');
   };
 
   const handleSyncClick = async () => {
@@ -147,14 +153,26 @@ export default function Packages() {
               Manage your internet packages and router profiles
             </p>
           </div>
-          <button
-            onClick={handleSyncClick}
-            disabled={testingProfiles}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RefreshCw className={`w-5 h-5 ${testingProfiles ? 'animate-spin' : ''}`} />
-            {testingProfiles ? 'Checking Router...' : 'Sync from Router'}
-          </button>
+          
+          {/* Action Buttons */}
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={handleCreateClick}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 active:bg-green-800 transition-colors"
+            >
+              <Plus className="w-5 h-5" />
+              Create Package
+            </button>
+            
+            <button
+              onClick={handleSyncClick}
+              disabled={testingProfiles}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <RefreshCw className={`w-5 h-5 ${testingProfiles ? 'animate-spin' : ''}`} />
+              {testingProfiles ? 'Checking Router...' : 'Sync from Router'}
+            </button>
+          </div>
         </div>
 
         {/* Filters and Search */}
@@ -224,22 +242,31 @@ export default function Packages() {
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
                 {searchTerm || filterActive !== 'all' 
                   ? 'No packages found' 
-                  : 'No packages synced yet'}
+                  : 'No packages yet'}
               </h3>
               <p className="text-gray-600 mb-4">
                 {searchTerm || filterActive !== 'all'
                   ? 'Try adjusting your search or filter criteria'
-                  : 'Sync profiles from your router to get started'}
+                  : 'Create a package manually or sync from your router to get started'}
               </p>
               {!searchTerm && filterActive === 'all' && (
-                <button
-                  onClick={handleSyncClick}
-                  disabled={testingProfiles}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50"
-                >
-                  <RefreshCw className={`w-4 h-4 ${testingProfiles ? 'animate-spin' : ''}`} />
-                  Sync from Router
-                </button>
+                <div className="flex justify-center gap-3">
+                  <button
+                    onClick={handleCreateClick}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 active:bg-green-800 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Create Package
+                  </button>
+                  <button
+                    onClick={handleSyncClick}
+                    disabled={testingProfiles}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-4 h-4 ${testingProfiles ? 'animate-spin' : ''}`} />
+                    Sync from Router
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -257,7 +284,7 @@ export default function Packages() {
         )}
       </div>
 
-      {/* Edit Package Dialog */}
+      {/* Create/Edit Package Dialog */}
       {openDialog && (
         <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="w-full max-w-2xl">
