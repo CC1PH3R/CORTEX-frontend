@@ -5,6 +5,7 @@ import PackageService from '../../../services/package.service';
 export default function PackageForm({ pkg, onClose, onSuccess }) {
   const [formData, setFormData] = useState({
     name: pkg?.name || '',
+    displayName: pkg?.displayName || '',
     price: pkg?.price || ''
   });
   const [loading, setLoading] = useState(false);
@@ -16,9 +17,10 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
     setError('');
 
     try {
-      // Only update name and price - never touch router-synced fields
+      // Prepare data for update
       const updateData = {
         name: formData.name || null,
+        displayName: formData.displayName || null,
         price: parseInt(formData.price, 10) || 0
       };
 
@@ -115,17 +117,35 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
             <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
               Billing Information (Editable)
             </h3>
-            
+
+            {/* Display Name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Package Name
+                Display Name (Customer-Facing) <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={formData.displayName}
+                onChange={(e) => handleChange('displayName', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                placeholder="e.g., 5 Mbps"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Friendly name shown to customers in SMS and invoices. Keep it simple and clear.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Internal Name (Router-Facing)
               </label>
               <input
                 type="text"
                 value={formData.name}
                 onChange={(e) => handleChange('name', e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                placeholder="e.g., Premium Home Package"
+                placeholder="e.g., LAN1-5Mbps (Admin note)"
               />
               <p className="text-xs text-gray-500 mt-1">
                 Friendly name Leave empty to use profile name.

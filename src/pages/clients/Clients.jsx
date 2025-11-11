@@ -60,7 +60,7 @@ export default function Clients() {
 
   const getPackageDisplayName = (pkg) => {
     if (!pkg) return 'No Package';
-    return pkg.profileName || 'Unknown Package';
+    return pkg.displayName || pkg.profileName || 'Unknown Package';
   };
 
   const filteredClients = clients.filter(client => {

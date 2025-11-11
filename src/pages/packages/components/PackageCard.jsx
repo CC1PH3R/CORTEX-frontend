@@ -8,9 +8,9 @@ export default function PackageCard({ pkg, onEdit }) {
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              {pkg.name || pkg.profileName || 'Unnamed Package'}
+              {pkg.displayName || pkg.profileName || 'Unnamed Package'}
             </h3>
-            <p className="text-sm text-gray-500 font-mono">{pkg.profileName}</p>
+            <p className="text-sm text-gray-500 font-mono">Router: {pkg.profileName}</p>
           </div>
           <div className={`px-3 py-1 rounded-full text-xs font-medium ${
             pkg.isActive 

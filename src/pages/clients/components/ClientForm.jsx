@@ -360,13 +360,19 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
               <option value="">Select a package</option>
               {packages.map((pkg) => (
                 <option key={pkg.id} value={pkg.id}>
-                  {pkg.profileName} - {pkg.speed}Mbps - KSH {pkg.price}
+                  {pkg.displayName || pkg.profileName || 'Unknown Package'} | {pkg.speed}Mbps - Ksh {pkg.price}
                 </option>
               ))}
             </select>
           </div>
           {fieldErrors.packageId && (
             <p className="mt-1 text-xs text-red-600">{fieldErrors.packageId}</p>
+          )}
+           {/* Show selected package's router profile as technical detail */}
+          {formData.packageId && (
+            <p className="mt-1 text-xs text-gray-400">
+              Router Profile: {packages.find(p => p.id === parseInt(formData.packageId))?.profileName}
+            </p>
           )}
         </div>
 
