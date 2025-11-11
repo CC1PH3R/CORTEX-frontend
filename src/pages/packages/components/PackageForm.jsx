@@ -1,13 +1,19 @@
 import { useState } from 'react';
-import { X, Save, Loader2, AlertCircle } from 'lucide-react';
+import { X, Save, Loader2, AlertCircle, Plus } from 'lucide-react';
 import PackageService from '../../../services/package.service';
 
 export default function PackageForm({ pkg, onClose, onSuccess }) {
+  // Determine if we're in create or edit mode
+  const isEditMode = pkg !== null && pkg !== undefined;
+  
   const [formData, setFormData] = useState({
-    name: pkg?.name || '',
     displayName: pkg?.displayName || '',
-    price: pkg?.price || ''
+    profileName: pkg?.profileName || '',
+    rateLimit: pkg?.rateLimit || '',
+    price: pkg?.price || '',
+    duration: pkg?.duration || 31
   });
+  
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -17,26 +23,50 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
     setError('');
 
     try {
-      // Prepare data for update
-      const updateData = {
-        name: formData.name || null,
-        displayName: formData.displayName || null,
-        price: parseInt(formData.price, 10) || 0
+      // Extract speed from rateLimit (same logic as backend)
+      const extractSpeed = (rateLimit) => {
+        if (!rateLimit) return 0;
+        const match = rateLimit.match(/\/(\d+)([KMG])?/i);
+        if (!match) return 0;
+        const speed = parseInt(match[1]);
+        const unit = match[2]?.toUpperCase();
+        if (unit === 'K') return Math.round(speed / 1024);
+        if (unit === 'G') return speed * 1024;
+        return speed;
       };
 
-      if (pkg?.id) {
+      const speed = extractSpeed(formData.rateLimit);
+
+      if (isEditMode) {
+        // Edit mode - update package
+        const updateData = {
+          displayName: formData.displayName.trim() || null,
+          price: parseFloat(formData.price),
+          speed: speed,
+          duration: parseInt(formData.duration, 10),
+          rateLimit: formData.rateLimit.trim() || null
+        };
+
         await PackageService.update(pkg.id, updateData);
       } else {
-        setError('Cannot create packages manually. Packages are synced from the router.');
-        setLoading(false);
-        return;
+        // Create mode - create new package
+        const createData = {
+          displayName: formData.displayName.trim() || null,
+          profileName: formData.profileName.trim(),
+          speed: speed,
+          price: parseFloat(formData.price),
+          duration: parseInt(formData.duration, 10),
+          rateLimit: formData.rateLimit.trim() || null
+        };
+
+        await PackageService.create(createData);
       }
       
       onSuccess();
       onClose();
     } catch (err) {
       console.error('Error saving package:', err);
-      setError(err.response?.data?.message || 'Failed to save package. Please try again.');
+      setError(err.response?.data?.error || err.response?.data?.message || 'Failed to save package. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -51,7 +81,7 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
       {/* Header */}
       <div className="flex items-center justify-between p-6 border-b border-gray-200">
         <h2 className="text-xl font-semibold text-gray-900">
-          Edit Package
+          {isEditMode ? 'Edit Package' : 'Create New Package'}
         </h2>
         <button
           onClick={onClose}
@@ -66,16 +96,21 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
       <form onSubmit={handleSubmit} className="p-6">
         <div className="space-y-6">
           {/* Info Banner */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
-            <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-blue-700">
-              <p className="font-medium mb-1">Router-Synced Package</p>
-              <p className="text-blue-600">
-                Profile settings (speed, duration, network configurations) are managed by your ISP router. 
-                Only the package name and price can be edited here.
-              </p>
+          {isEditMode ? (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-blue-700">
+                <p className="font-medium">Note: Profile Name cannot be changed after creation</p>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-green-700">
+                <p className="font-medium">This will create a package on both the billing system and MikroTik router</p>
+              </div>
+            </div>
+          )}
 
           {/* Error Message */}
           {error && (
@@ -84,89 +119,112 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
             </div>
           )}
 
-          {/* Read-only Router Info */}
-          <div className="space-y-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-              Router Configuration (Read-Only)
-            </h3>
-            
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <span className="text-gray-600">Profile Name:</span>
-                <p className="font-mono font-medium text-gray-900 mt-1">{pkg?.profileName || 'N/A'}</p>
-              </div>
-              <div>
-                <span className="text-gray-600">Speed:</span>
-                <p className="font-medium text-gray-900 mt-1">{pkg?.speed || 0} Mbps</p>
-              </div>
-              <div>
-                <span className="text-gray-600">Duration:</span>
-                <p className="font-medium text-gray-900 mt-1">{pkg?.duration || 0} days</p>
-              </div>
-              <div>
-                <span className="text-gray-600">Status:</span>
-                <p className="font-medium text-gray-900 mt-1">
-                  {pkg?.isActive ? 'Active' : 'Inactive'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Editable Fields */}
+          {/* Form Fields - Same 5 fields for both modes */}
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-              Billing Information (Editable)
-            </h3>
-
-            {/* Display Name */}
+            {/* 1. Display Name */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Display Name (Customer-Facing) <span className="text-red-500">*</span>
+                Display Name
+              </label>
+              <input
+                type="text"
+                value={formData.displayName}
+                onChange={(e) => handleChange('displayName', e.target.value)}
+                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                } focus:border-transparent outline-none`}
+                placeholder="e.g., 5Mbps Home"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Friendly name shown to customers (optional)
+              </p>
+            </div>
+
+            {/* 2. Profile Name - Read-only in edit mode */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Profile Name <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 required
-                value={formData.displayName}
-                onChange={(e) => handleChange('displayName', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                placeholder="e.g., 5 Mbps"
+                value={formData.profileName}
+                onChange={(e) => handleChange('profileName', e.target.value)}
+                disabled={isEditMode}
+                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  isEditMode 
+                    ? 'bg-gray-100 text-gray-600 cursor-not-allowed' 
+                    : 'focus:ring-green-500 focus:border-transparent'
+                } outline-none`}
+                placeholder="e.g., LAN1-5Mbps"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Friendly name shown to customers in SMS and invoices. Keep it simple and clear.
+                {isEditMode 
+                  ? 'Profile name cannot be changed after creation'
+                  : 'MikroTik profile name (letters, numbers, hyphens, underscores only)'
+                }
               </p>
             </div>
 
+            {/* 3. Rate Limit */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Internal Name (Router-Facing)
+                Rate Limit <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
-                value={formData.name}
-                onChange={(e) => handleChange('name', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                placeholder="e.g., LAN1-5Mbps (Admin note)"
+                value={formData.rateLimit}
+                onChange={(e) => handleChange('rateLimit', e.target.value)}
+                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                } focus:border-transparent outline-none`}
+                placeholder="e.g., 5M/5M"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Friendly name Leave empty to use profile name.
+                MikroTik rate limit format (upload/download). Leave empty for no limit.
               </p>
             </div>
 
+            {/* 4. Price */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Monthly Price (KSh) <span className="text-red-500">*</span>
+                Price (KSh) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
                 required
                 min="0"
+                step="0.01"
                 value={formData.price}
                 onChange={(e) => handleChange('price', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                } focus:border-transparent outline-none`}
                 placeholder="e.g., 2000"
               />
               <p className="text-xs text-gray-500 mt-1">
-                The amount customers will be charged for this package.
+                Monthly subscription price
+              </p>
+            </div>
+
+            {/* 5. Validity (Duration) */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Validity (Days) <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min="1"
+                value={formData.duration}
+                onChange={(e) => handleChange('duration', e.target.value)}
+                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                } focus:border-transparent outline-none`}
+                placeholder="e.g., 31"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Number of days the package is valid after activation
               </p>
             </div>
           </div>
@@ -187,17 +245,30 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
           type="submit"
           onClick={handleSubmit}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            isEditMode 
+              ? 'bg-blue-600 hover:bg-blue-700' 
+              : 'bg-green-600 hover:bg-green-700'
+          }`}
         >
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Updating...
+              {isEditMode ? 'Updating...' : 'Creating...'}
             </>
           ) : (
             <>
-              <Save className="w-4 h-4" />
-              Save Changes
+              {isEditMode ? (
+                <>
+                  <Save className="w-4 h-4" />
+                  Save Changes
+                </>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4" />
+                  Create Package
+                </>
+              )}
             </>
           )}
         </button>
