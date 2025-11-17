@@ -245,10 +245,10 @@ export default function Clients() {
       const response = await SyncService.testClients();
       
       if (response.success && response.clients) {
-        const existingNames = new Set(clients.map(c => c.name));
+        const existingAccounts = new Set(clients.map(c => c.account));
         const clientsWithStatus = response.clients.map(client => ({
           ...client,
-          alreadyExists: existingNames.has(client.name)
+          alreadyExists: existingAccounts.has(client.name)
         }));
         
         setRouterClients(clientsWithStatus);
@@ -334,7 +334,7 @@ export default function Clients() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Client Management</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Clients</h1>
           <p className="text-sm text-gray-600 mt-1">
             Manage and monitor client subscriptions and profiles
           </p>
@@ -751,6 +751,21 @@ export default function Clients() {
                         </p>
                         <p className="text-xs text-purple-700 mt-1">
                           {availableToImport} available to import • {routerClients.length - availableToImport} already in database
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-amber-900">
+                          All imported clients will be disabled
+                        </p>
+                        <p className="text-xs text-amber-700 mt-1">
+                          Imported clients are disabled by default to ensure subscription integrity. 
+                          They will be automatically enabled when a payment is received and subscription is created.
                         </p>
                       </div>
                     </div>
