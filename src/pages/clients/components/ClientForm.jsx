@@ -128,6 +128,12 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
     } catch (error) {
       console.error(`Error ${isEditMode ? 'updating' : 'creating'} client:`, error);
       
+      // Handle 403 Forbidden - Active subcription block
+      if (error.response?.status === 403) {
+        const message = error.response.data?.message || 'Cannot change package while client has an active subscription';
+        setError(message);
+        return;
+      }
       // Handle specific error messages from backend
       if (error.response?.data?.error) {
         setError(error.response.data.error);
