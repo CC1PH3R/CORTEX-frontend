@@ -9,6 +9,14 @@ const PackageService = {
     return response.data;
   },
 
+  // Get package by ID
+  getById: async (id) => {
+    const response = await api.get(`/packages/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
+  },
+
   // Create a new package
   create: async (pkg) => {
     const response = await api.post('/packages', pkg,{
