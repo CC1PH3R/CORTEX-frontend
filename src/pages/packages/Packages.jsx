@@ -48,15 +48,17 @@ export default function Packages() {
     if (searchTerm) {
       filtered = filtered.filter(pkg =>
         (pkg.name?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (pkg.profileName?.toLowerCase().includes(searchTerm.toLowerCase()))
+        (pkg.profileName?.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (pkg.displayName?.toLowerCase().includes(searchTerm.toLowerCase()))
       );
     }
 
-    // Filter by active status
+    // Filter by active status (based on subscription count)
     if (filterActive !== 'all') {
-      filtered = filtered.filter(pkg =>
-        filterActive === 'active' ? pkg.isActive : !pkg.isActive
-      );
+      filtered = filtered.filter(pkg => {
+        const isActive = (pkg.subscriptionCount || 0) > 0;
+        return filterActive === 'active' ? isActive : !isActive;
+      });
     }
 
     setFilteredPackages(filtered);

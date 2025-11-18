@@ -51,7 +51,6 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
       } else {
         // Create mode - create new package
         const createData = {
-          displayName: formData.displayName.trim() || null,
           profileName: formData.profileName.trim(),
           speed: speed,
           price: parseFloat(formData.price),
@@ -119,113 +118,116 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
             </div>
           )}
 
-          {/* Form Fields - Same 5 fields for both modes */}
+          {/* Form Fields - 2 Rows Layout */}
           <div className="space-y-4">
-            {/* 1. Display Name */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Display Name
-              </label>
-              <input
-                type="text"
-                value={formData.displayName}
-                onChange={(e) => handleChange('displayName', e.target.value)}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
-                } focus:border-transparent outline-none`}
-                placeholder="e.g., 5Mbps Home"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Friendly name shown to customers (optional)
-              </p>
+            {/* Row 1: Display Name & Profile Name */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* 1. Display Name */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Display Name
+                </label>
+                <input
+                  type="text"
+                  value={formData.displayName}
+                  onChange={(e) => handleChange('displayName', e.target.value)}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                    isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                  } focus:border-transparent outline-none`}
+                  placeholder="e.g., 5 Mbps"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Customer-facing name
+                </p>
+              </div>
+
+              {/* 2. Profile Name - Read-only in edit mode */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Profile Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.profileName}
+                  onChange={(e) => handleChange('profileName', e.target.value)}
+                  disabled={isEditMode}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                    isEditMode 
+                      ? 'bg-gray-100 text-gray-600 cursor-not-allowed' 
+                      : 'focus:ring-green-500 focus:border-transparent'
+                  } outline-none`}
+                  placeholder="e.g., LAN1_5Mbps"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  {isEditMode ? 'Cannot be changed' : 'MikroTik profile'}
+                </p>
+              </div>
             </div>
 
-            {/* 2. Profile Name - Read-only in edit mode */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Profile Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.profileName}
-                onChange={(e) => handleChange('profileName', e.target.value)}
-                disabled={isEditMode}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                  isEditMode 
-                    ? 'bg-gray-100 text-gray-600 cursor-not-allowed' 
-                    : 'focus:ring-green-500 focus:border-transparent'
-                } outline-none`}
-                placeholder="e.g., LAN1-5Mbps"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                {isEditMode 
-                  ? 'Profile name cannot be changed after creation'
-                  : 'MikroTik profile name (letters, numbers, hyphens, underscores only)'
-                }
-              </p>
-            </div>
+            {/* Row 2: Rate Limit, Price & Validity */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* 3. Rate Limit */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Rate Limit
+                </label>
+                <input
+                  type="text"
+                  value={formData.rateLimit}
+                  onChange={(e) => handleChange('rateLimit', e.target.value)}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                    isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                  } focus:border-transparent outline-none`}
+                  placeholder="e.g., 5M/5M"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Upload/Download
+                </p>
+              </div>
 
-            {/* 3. Rate Limit */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Rate Limit <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                value={formData.rateLimit}
-                onChange={(e) => handleChange('rateLimit', e.target.value)}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
-                } focus:border-transparent outline-none`}
-                placeholder="e.g., 5M/5M"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                MikroTik rate limit format (upload/download). Leave empty for no limit.
-              </p>
-            </div>
+              {/* 4. Price */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Price (KSh) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  step="0.01"
+                  value={formData.price}
+                  onChange={(e) => handleChange('price', e.target.value)}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                    isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                  } focus:border-transparent outline-none`}
+                  placeholder="e.g., 2000"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Monthly price
+                </p>
+              </div>
 
-            {/* 4. Price */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Price (KSh) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                required
-                min="0"
-                step="0.01"
-                value={formData.price}
-                onChange={(e) => handleChange('price', e.target.value)}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
-                } focus:border-transparent outline-none`}
-                placeholder="e.g., 2000"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Monthly subscription price
-              </p>
-            </div>
-
-            {/* 5. Validity (Duration) */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Validity (Days) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                required
-                min="1"
-                value={formData.duration}
-                onChange={(e) => handleChange('duration', e.target.value)}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                  isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
-                } focus:border-transparent outline-none`}
-                placeholder="e.g., 31"
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Number of days the package is valid after activation
-              </p>
+              {/* 5. Validity (Duration) */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Validity (Days) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  value={formData.duration}
+                  onChange={(e) => handleChange('duration', e.target.value)}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                    isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                  } focus:border-transparent outline-none`}
+                  placeholder="e.g., 31"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Days valid
+                </p>
+              </div>
             </div>
           </div>
         </div>

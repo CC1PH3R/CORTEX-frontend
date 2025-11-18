@@ -1,6 +1,9 @@
 import { Edit2, Wifi, Calendar, DollarSign, Users, FileText } from 'lucide-react';
 
 export default function PackageCard({ pkg, onEdit }) {
+  // Determine if package is active based on active subscriptions
+  const isActive = (pkg.subscriptionCount || 0) > 0;
+  
   return (
     <div className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-all duration-300 overflow-hidden group">
       <div className="p-6 space-y-4">
@@ -13,11 +16,11 @@ export default function PackageCard({ pkg, onEdit }) {
             <p className="text-sm text-gray-500 font-mono">Router: {pkg.profileName}</p>
           </div>
           <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-            pkg.isActive 
+            isActive 
               ? 'bg-green-100 text-green-700' 
               : 'bg-gray-100 text-gray-600'
           }`}>
-            {pkg.isActive ? 'Active' : 'Inactive'}
+            {isActive ? 'Active' : 'Inactive'}
           </div>
         </div>
 
