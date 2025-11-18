@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useLayout } from '../context/LayoutContext';
-import { LayoutDashboard, Users, Package, CreditCard, DollarSign, Router, MessageSquareMore, Wallet } from 'lucide-react';
+import { LayoutDashboard, Users, Package, CreditCard, DollarSign, Router, MessageSquareMore, Wallet, Shield } from 'lucide-react';
 
 const Sidebar = () => {
   const { sidebarCollapsed } = useLayout();
@@ -15,6 +15,7 @@ const Sidebar = () => {
     { path: '/subscriptions', icon: CreditCard, label: 'Subscriptions' },
     { path: '/credit-ledger', icon: Wallet, label: 'Credit Ledger' },
     { path: '/sms', icon: MessageSquareMore, label: 'SMS' },
+    { path: '/activity-logs', icon: Shield, label: 'Activity Logs'}
   ];
 
   const isActiveRoute = (path) => {
