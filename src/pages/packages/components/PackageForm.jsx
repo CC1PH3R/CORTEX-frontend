@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { X, Save, Loader2, AlertCircle, Plus } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, Save, Loader2, AlertCircle, Plus, Lock } from 'lucide-react';
 import PackageService from '../../../services/package.service';
 
 export default function PackageForm({ pkg, onClose, onSuccess }) {
-  // Determine if we're in create or edit mode
   const isEditMode = pkg !== null && pkg !== undefined;
+  const isLocked = isEditMode && (pkg?.subscriptionCount > 0);
   
   const [formData, setFormData] = useState({
     displayName: pkg?.displayName || '',
@@ -23,7 +23,6 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
     setError('');
 
     try {
-      // Extract speed from rateLimit (same logic as backend)
       const extractSpeed = (rateLimit) => {
         if (!rateLimit) return 0;
         const match = rateLimit.match(/\/(\d+)([KMG])?/i);
@@ -38,18 +37,20 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
       const speed = extractSpeed(formData.rateLimit);
 
       if (isEditMode) {
-        // Edit mode - update package
         const updateData = {
           displayName: formData.displayName.trim() || null,
-          price: parseFloat(formData.price),
           speed: speed,
-          duration: parseInt(formData.duration, 10),
           rateLimit: formData.rateLimit.trim() || null
         };
 
+        // Only include price/duration if package is NOT locked
+        if (!isLocked) {
+          updateData.price = parseFloat(formData.price);
+          updateData.duration = parseInt(formData.duration, 10);
+        }
+
         await PackageService.update(pkg.id, updateData);
       } else {
-        // Create mode - create new package
         const createData = {
           profileName: formData.profileName.trim(),
           speed: speed,
@@ -65,7 +66,13 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
       onClose();
     } catch (err) {
       console.error('Error saving package:', err);
-      setError(err.response?.data?.error || err.response?.data?.message || 'Failed to save package. Please try again.');
+      
+      // Handle locked field error specifically
+      if (err.response?.status === 409 && err.response?.data?.lockedFields) {
+        setError(err.response.data.message);
+      } else {
+        setError(err.response?.data?.error || err.response?.data?.message || 'Failed to save package. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -76,12 +83,22 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-xl max-w-lg w-full overflow-hidden">
+    <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between p-6 border-b border-gray-200">
-        <h2 className="text-xl font-semibold text-gray-900">
-          {isEditMode ? 'Edit Package' : 'Create New Package'}
-        </h2>
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900">
+            {isEditMode ? 'Edit Package' : 'Create New Package'}
+          </h2>
+          {isLocked && (
+            <div className="flex items-center gap-2 mt-1">
+              <Lock size={14} className="text-amber-600" />
+              <span className="text-xs text-amber-600 font-medium">
+                Price & Duration locked ({pkg.subscriptionCount} subscription{pkg.subscriptionCount !== 1 ? 's' : ''})
+              </span>
+            </div>
+          )}
+        </div>
         <button
           onClick={onClose}
           className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -96,12 +113,24 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
         <div className="space-y-6">
           {/* Info Banner */}
           {isEditMode ? (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-blue-700">
-                <p className="font-medium">Note: Profile Name cannot be changed after creation</p>
-              </div>
-            </div>
+            <>
+              {isLocked ? (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3">
+                  <Lock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <div className="text-sm text-amber-700">
+                    <p className="font-medium">Package Locked for Data Integrity</p>
+                    <p className="mt-1">This package has {pkg.subscriptionCount} active subscription{pkg.subscriptionCount !== 1 ? 's' : ''}. Price and Duration cannot be changed. You can still modify Display Name, Profile Name, and Rate Limit.</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
+                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <div className="text-sm text-blue-700">
+                    <p className="font-medium">Note: Profile Name cannot be changed after creation</p>
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex gap-3">
               <AlertCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
@@ -118,11 +147,11 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
             </div>
           )}
 
-          {/* Form Fields - 2 Rows Layout */}
+          {/* Form Fields */}
           <div className="space-y-4">
             {/* Row 1: Display Name & Profile Name */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 1. Display Name */}
+              {/* Display Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Display Name
@@ -136,12 +165,10 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 5 Mbps"
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Customer-facing name
-                </p>
+                <p className="text-xs text-gray-500 mt-1">Customer-facing name</p>
               </div>
 
-              {/* 2. Profile Name - Read-only in edit mode */}
+              {/* Profile Name */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Profile Name <span className="text-red-500">*</span>
@@ -167,7 +194,7 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
 
             {/* Row 2: Rate Limit, Price & Validity */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* 3. Rate Limit */}
+              {/* Rate Limit */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Rate Limit
@@ -181,15 +208,16 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 5M/5M"
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  Upload/Download
-                </p>
+                <p className="text-xs text-gray-500 mt-1">Upload/Download</p>
               </div>
 
-              {/* 4. Price */}
-              <div>
+              {/* Price - LOCKED if has subscriptions */}
+              <div className="relative">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Price (KSh) <span className="text-red-500">*</span>
+                  {isLocked && (
+                    <Lock size={12} className="inline ml-1 text-amber-600" />
+                  )}
                 </label>
                 <input
                   type="number"
@@ -198,20 +226,28 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
                   step="0.01"
                   value={formData.price}
                   onChange={(e) => handleChange('price', e.target.value)}
+                  disabled={isLocked}
                   className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                    isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                    isLocked
+                      ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                      : isEditMode 
+                        ? 'focus:ring-blue-500' 
+                        : 'focus:ring-green-500'
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 2000"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Monthly price
+                  {isLocked ? 'Locked' : 'Monthly price'}
                 </p>
               </div>
 
-              {/* 5. Validity (Duration) */}
-              <div>
+              {/* Duration - LOCKED if has subscriptions */}
+              <div className="relative">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Validity (Days) <span className="text-red-500">*</span>
+                  Duration (Days) <span className="text-red-500">*</span>
+                  {isLocked && (
+                    <Lock size={12} className="inline ml-1 text-amber-600" />
+                  )}
                 </label>
                 <input
                   type="number"
@@ -219,13 +255,18 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
                   min="1"
                   value={formData.duration}
                   onChange={(e) => handleChange('duration', e.target.value)}
+                  disabled={isLocked}
                   className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
-                    isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
+                    isLocked
+                      ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                      : isEditMode 
+                        ? 'focus:ring-blue-500' 
+                        : 'focus:ring-green-500'
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 31"
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Days valid
+                  {isLocked ? 'Locked' : 'Days valid'}
                 </p>
               </div>
             </div>

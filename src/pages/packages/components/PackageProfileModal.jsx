@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Package as PackageIcon, Users, CheckCircle, AlertCircle, Wifi, DollarSign, Calendar, Edit2, Trash2 } from 'lucide-react';
+import { X, Package as PackageIcon, Users, CheckCircle, AlertCircle, Wifi, DollarSign, Calendar, Edit2, Trash2, Lock } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import PackageService from '../../../services/package.service';
 import ClientService from '../../../services/client.service';
@@ -99,6 +99,7 @@ export default function PackageProfileModal({ packageId, onClose, onUpdate, onDe
 
   const enabledCount = clients.filter(c => c.routerStatus === 'ENABLED').length;
   const disabledCount = clients.filter(c => c.routerStatus === 'DISABLED').length;
+  const isLocked = (packageData?.subscriptionCount || 0) > 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/20 backdrop-blur-sm">
@@ -110,9 +111,17 @@ export default function PackageProfileModal({ packageId, onClose, onUpdate, onDe
               <PackageIcon className="w-6 h-6 text-blue-600" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold text-gray-900">
-                {packageData.displayName || packageData.profileName}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xl font-semibold text-gray-900">
+                  {packageData.displayName || packageData.profileName}
+                </h2>
+                {isLocked && (
+                  <div className="flex items-center gap-1 px-2 py-1 bg-amber-100 rounded-md">
+                    <Lock size={12} className="text-amber-700" />
+                    <span className="text-xs font-medium text-amber-700">Locked</span>
+                  </div>
+                )}
+              </div>
               <p className="text-sm text-gray-500 font-mono">{packageData.profileName}</p>
             </div>
           </div>
