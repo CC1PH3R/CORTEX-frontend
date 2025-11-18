@@ -17,6 +17,7 @@ import Transactions from './pages/transactions/Transactions';
 import Mikrotik from './pages/mikrotik/Mikrotik';
 import SMS from './pages/sms/SMS';
 import CreditLedger from './pages/creditLedger/CreditLedger';
+import ActivityLogs from './pages/activityLogs/ActivityLogs';
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
                   <Route path="/mikrotik" element={<Mikrotik />} />
                   <Route path="/sms" element={<SMS />} />
                   <Route path="/credit-ledger" element={<CreditLedger />} />
+                  <Route path="/activity-logs" element={<ActivityLogs/>} />
                 </Route>
               </Route>
 
