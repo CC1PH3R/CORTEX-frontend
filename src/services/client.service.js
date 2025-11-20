@@ -15,6 +15,15 @@ const ClientService = {
     return response.data;
   },
 
+  // Search client by account number
+  searchByAccount: async (account) => {
+    const response = await api.get(`/clients?search=${encodeURIComponent(account)}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    // Backend returns array directly, so return response.data which is already the array
+    return { data: response.data };
+  },
+
   create: async (clientData) => {
     const response = await api.post('/clients', clientData, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
