@@ -7,7 +7,6 @@ import DashboardLayout from './layout/DashboardLayout';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
-import Register from './pages/Register';
 
 import Dashboard from './pages/Dashboard/Dashboard';
 import Clients from './pages/clients/Clients';
@@ -28,7 +27,6 @@ function App() {
               {/* Public routes */}
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
 
               {/* Protected routes with dashboard layout */}
               <Route element={<ProtectedRoute />}>
