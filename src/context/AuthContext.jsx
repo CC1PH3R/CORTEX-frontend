@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from 'react';
-import api from './../api/axios';
+import api from '../api/axios';
 
 const AuthContext = createContext();
 
@@ -16,8 +16,6 @@ export const AuthProvider = ({ children }) => {
       const token = localStorage.getItem('token');
       if (token) {
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        // In a prod app, validate the token with  ackend
-        // For now, use stored user data or token info
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         setUser({ ...userData, token });
       }
@@ -31,36 +29,75 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const login = async (email, password) => {
+  /**
+   * Step 1: Request OTP code
+   * Validates credentials and sends OTP to email
+   */
+  const requestOTP = async (email, password) => {
     try {
-      setLoading(true);
-      const response = await api.post('/auth/login', { email, password });
+      const response = await api.post('/auth/login/request-otp', { 
+        email, 
+        password 
+      });
       
-      const { accessToken, token, user: userData } = response.data;
-      const authToken = accessToken || token;
+      return { 
+        success: true, 
+        message: response.data.message,
+        requiresOTP: response.data.requiresOTP 
+      };
       
-      if (!authToken) {
+    } catch (error) {
+      console.error('OTP request failed:', error);
+      
+      // Handle rate limiting
+      if (error.response?.status === 429) {
+        return { 
+          success: false, 
+          message: error.response.data.error 
+        };
+      }
+      
+      return { 
+        success: false, 
+        message: error.response?.data?.error || 'Failed to send verification code. Please check your credentials.' 
+      };
+    }
+  };
+
+  /**
+   * Step 2: Verify OTP and complete login
+   * Validates OTP code and returns auth tokens
+   */
+  const verifyOTP = async (email, otp) => {
+    try {
+      const response = await api.post('/auth/login/verify-otp', { 
+        email, 
+        otp 
+      });
+      
+      const { accessToken, user: userData } = response.data;
+      
+      if (!accessToken) {
         throw new Error('Authentication token missing from response');
       }
 
       // Store auth data
-      localStorage.setItem('token', authToken);
-      localStorage.setItem('userData', JSON.stringify(userData || { email }));
+      localStorage.setItem('token', accessToken);
+      localStorage.setItem('userData', JSON.stringify(userData));
       
       // Set axios defaults
-      api.defaults.headers.common['Authorization'] = `Bearer ${authToken}`;
+      api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
       
-      setUser({ ...userData, token: authToken, email });
+      setUser({ ...userData, token: accessToken });
+      
       return { success: true };
       
     } catch (error) {
-      console.error('Login failed:', error);
+      console.error('OTP verification failed:', error);
       return { 
         success: false, 
-        message: error.response?.data?.message || 'Login failed' 
+        message: error.response?.data?.error || 'Invalid or expired verification code. Please try again.' 
       };
-    } finally {
-      setLoading(false);
     }
   };
  
@@ -96,7 +133,15 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  const value = { user, loading, login, register, logout, checkAuth };
+  const value = { 
+    user,
+    loading,
+    requestOTP,
+    verifyOTP,
+    register,
+    logout,
+    checkAuth
+  };
 
   return (
     <AuthContext.Provider value={value}>
