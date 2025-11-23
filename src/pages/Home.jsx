@@ -149,8 +149,11 @@ const Home = () => {
             <h3 className="text-3xl font-bold text-neutral-900 mb-2">
               Simple, Transparent Pricing
             </h3>
-            <p className="text-lg text-neutral-600">
-              Pay only for what you use - Ksh 15 per client per month
+            <h3 className="text-2xl font-bold text-neutral-900 mb-2">
+              One time setup fee: Ksh 3000
+            </h3>
+            <p className="text-lg font-semibold text-neutral-600">
+              Monthly fee of Ksh 15 per client
             </p>
           </div>
 
@@ -217,7 +220,7 @@ const Home = () => {
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div className="flex items-center text-neutral-700">
                 <CheckCircle2 className="w-5 h-5 text-orange-600 mr-2 flex-shrink-0" />
-                <span className="text-sm">No setup fees</span>
+                <span className="text-sm">Free updates</span>
               </div>
               <div className="flex items-center text-neutral-700">
                 <CheckCircle2 className="w-5 h-5 text-orange-600 mr-2 flex-shrink-0" />
@@ -229,7 +232,7 @@ const Home = () => {
               </div>
               <div className="flex items-center text-neutral-700">
                 <CheckCircle2 className="w-5 h-5 text-orange-600 mr-2 flex-shrink-0" />
-                <span className="text-sm">Free updates</span>
+                <span className="text-sm">Free security patches</span>
               </div>
             </div>
 
