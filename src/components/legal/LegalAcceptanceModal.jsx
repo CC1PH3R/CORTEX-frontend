@@ -257,6 +257,9 @@ const TermsOfService = () => (
       Service fees are based on the number of active clients (Ksh 15 per client per month). 
       Pricing may be adjusted with 30 days notice. You will be billed monthly in arrears.
     </p>
+    <p>
+      Billing date is the 10th of each month. We encourage timely payments to avoid service interruptions.
+    </p>
 
     <h2>8. Limitation of Liability</h2>
     <p>
