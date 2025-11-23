@@ -1,11 +1,13 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import api from '../api/axios';
+import legalService from '../services/legal.service';
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [requiresLegalAcceptance, setRequiresLegalAcceptance] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -18,6 +20,9 @@ export const AuthProvider = ({ children }) => {
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         setUser({ ...userData, token });
+
+        // Check legal acceptance status
+        await checkLegalAcceptance();
       }
     } catch (error) {
       console.error('Auth check failed:', error);
@@ -26,6 +31,21 @@ export const AuthProvider = ({ children }) => {
       delete api.defaults.headers.common['Authorization'];
     } finally {
       setLoading(false);
+    }
+  };
+
+  /**
+   * Check if user needs to accept legal documents
+   */
+  const checkLegalAcceptance = async () => {
+    try {
+      const result = await legalService.checkAcceptance();
+      setRequiresLegalAcceptance(result.requiresAcceptance);
+      return result;
+    } catch (error) {
+      console.error('Failed to check legal acceptance:', error);
+      // Don't block login on error, just log it
+      return { requiresAcceptance: false };
     }
   };
 
@@ -89,8 +109,14 @@ export const AuthProvider = ({ children }) => {
       api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
       
       setUser({ ...userData, token: accessToken });
+
+      // Check legal acceptance after successful login
+      const legalCheck = await checkLegalAcceptance();
       
-      return { success: true };
+      return { 
+        success: true,
+        requiresLegalAcceptance: legalCheck.requiresAcceptance 
+      };
       
     } catch (error) {
       console.error('OTP verification failed:', error);
@@ -101,20 +127,57 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  /**
+   * Mark legal acceptance as complete
+   */
+  const completeLegalAcceptance = () => {
+    setRequiresLegalAcceptance(false);
+  };
+ 
+  const register = async (username, email, password) => {
+    try {
+      setLoading(true);
+      const response = await api.post('/auth/register', {
+        username,
+        email,
+        password
+      });
+      
+      return {
+        success: true,
+        message: 'Registration successful',
+        data: response.data
+      };
+    } catch (error) {
+      console.error('Registration failed:', error);
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Registration failed'
+      };
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('userData');
     delete api.defaults.headers.common['Authorization'];
     setUser(null);
+    setRequiresLegalAcceptance(false);
   };
 
   const value = { 
     user,
     loading,
+    requiresLegalAcceptance,
     requestOTP,
     verifyOTP,
+    register,
     logout,
-    checkAuth
+    checkAuth,
+    checkLegalAcceptance,
+    completeLegalAcceptance
   };
 
   return (

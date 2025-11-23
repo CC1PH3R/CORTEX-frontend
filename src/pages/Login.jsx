@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowLeft, ShieldCheck } from 'lucide-react';
 import OTPInput from '../components/ui/OTPInput';
+import LegalAcceptanceModal from '../components/legal/LegalAcceptanceModal';
 
 const Login = () => {
   // Form state
@@ -15,10 +16,11 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [emailError, setEmailError] = useState('');
-  const [currentStep, setCurrentStep] = useState(1); // 1 = credentials, 2 = OTP
+  const [currentStep, setCurrentStep] = useState(1); // 1 = credentials, 2 = OTP, 3 = Legal
   const [successMessage, setSuccessMessage] = useState('');
+  const [showLegalModal, setShowLegalModal] = useState(false);
   
-  const { requestOTP, verifyOTP } = useAuth();
+  const { requestOTP, verifyOTP, completeLegalAcceptance } = useAuth();
   const navigate = useNavigate();
 
   // Email validation
@@ -49,19 +51,8 @@ const Login = () => {
   const handleRequestOTP = async (e) => {
     e.preventDefault();
     
-    // Validate
-    if (!email) {
-      setError('Please enter your email address');
-      return;
-    }
-    
-    if (!validateEmail(email)) {
-      setEmailError('Please enter a valid email address');
-      return;
-    }
-    
-    if (!password) {
-      setError('Please enter your password');
+    if (!email || !validateEmail(email) || !password) {
+      setError('Please enter valid email and password');
       return;
     }
     
@@ -74,10 +65,10 @@ const Login = () => {
       
       if (result.success) {
         setSuccessMessage(result.message);
-        setCurrentStep(2); // Move to OTP verification step
+        setCurrentStep(2);
       } else {
         setError(result.message);
-        setPassword(''); // Clear password on error
+        setPassword('');
       }
     } catch (error) {
       setError('An unexpected error occurred. Please try again.');
@@ -102,17 +93,30 @@ const Login = () => {
       const result = await verifyOTP(email, otp);
       
       if (result.success) {
-        // Success! Redirect to dashboard
-        navigate('/dashboard');
+        // Check if user needs to accept legal documents
+        if (result.requiresLegalAcceptance) {
+          setCurrentStep(3);
+          setShowLegalModal(true);
+        } else {
+          // No legal acceptance needed, go straight to dashboard
+          navigate('/dashboard');
+        }
       } else {
         setError(result.message);
-        setOTP(''); // Clear OTP on error
+        setOTP('');
       }
     } catch (error) {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Step 3: Legal acceptance complete
+  const handleLegalAcceptance = () => {
+    completeLegalAcceptance();
+    setShowLegalModal(false);
+    navigate('/dashboard');
   };
 
   // Resend OTP
@@ -126,7 +130,7 @@ const Login = () => {
       
       if (result.success) {
         setSuccessMessage('A new verification code has been sent to your email');
-        setOTP(''); // Clear previous OTP
+        setOTP('');
       } else {
         setError(result.message);
       }
@@ -144,6 +148,11 @@ const Login = () => {
     setError('');
     setSuccessMessage('');
   };
+
+  // Show legal modal if needed
+  if (showLegalModal) {
+    return <LegalAcceptanceModal onAccept={handleLegalAcceptance} />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4">
