@@ -4,8 +4,9 @@ import TransactionService from '../../services/transaction.service';
 import TransactionTable from './components/TransactionTable';
 import FixPaymentModal from './components/FixPaymentModal';
 import CorrectionHistoryModal from './components/CorrectionHistoryModal';
+import ManualPaymentModal from './components/ManualPaymentModal';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { RefreshCw, AlertCircle, Plus } from 'lucide-react';
 
 export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
@@ -15,6 +16,7 @@ export default function Transactions() {
   // Modal states
   const [fixModalOpen, setFixModalOpen] = useState(false);
   const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [manualModalOpen, setManualModalOpen] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [correctionHistory, setCorrectionHistory] = useState([]);
 
@@ -113,6 +115,28 @@ export default function Transactions() {
     }
   };
 
+  const handleManualPayment = async (paymentData) => {
+    const loadingToast = toast.loading('Creating payment...');
+    
+    try {
+      await TransactionService.createManualPayment(paymentData);
+      
+      toast.success('Payment created! It will be processed in the next reconciliation.', { 
+        id: loadingToast,
+        duration: 5000 
+      });
+      
+      setManualModalOpen(false);
+      
+      // Refresh data
+      await fetchData();
+      
+    } catch (error) {
+      console.error('Manual payment error:', error);
+      toast.error(error.response?.data?.error || 'Failed to create payment', { id: loadingToast });
+    }
+  };
+
   const stuckCount = transactions.filter(t => t.status === 'STUCK').length;
   const pendingCount = transactions.filter(t => t.status === 'PENDING').length;
 
@@ -135,14 +159,26 @@ export default function Transactions() {
           </p>
         </div>
         
-        <button
-          onClick={handleReconcile}
-          disabled={reconciling || pendingCount === 0}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-        >
-          <RefreshCw size={18} className={reconciling ? 'animate-spin' : ''} />
-          {reconciling ? 'Reconciling...' : `Reconcile Now (${pendingCount})`}
-        </button>
+        <div className="flex items-center gap-3">
+          {/* Manual Entry Button */}
+          <button
+            onClick={() => setManualModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+          >
+            <Plus size={18} />
+            Add Payment
+          </button>
+
+          {/* Reconcile Button */}
+          <button
+            onClick={handleReconcile}
+            disabled={reconciling || pendingCount === 0}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+          >
+            <RefreshCw size={18} className={reconciling ? 'animate-spin' : ''} />
+            {reconciling ? 'Reconciling...' : `Reconcile Now (${pendingCount})`}
+          </button>
+        </div>
       </div>
 
       {/* Alert for stuck payments */}
@@ -191,6 +227,14 @@ export default function Transactions() {
             setSelectedPayment(null);
             setCorrectionHistory([]);
           }}
+        />
+      )}
+
+      {/* Manual Payment Modal */}
+      {manualModalOpen && (
+        <ManualPaymentModal
+          onClose={() => setManualModalOpen(false)}
+          onSubmit={handleManualPayment}
         />
       )}
     </div>
