@@ -42,6 +42,14 @@ const TransactionService = {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
     return response.data;
+  },
+
+  // Create manual payment entry
+  createManualPayment: async (paymentData) => {
+    const response = await api.post('/payments/manual', paymentData, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
   }
 };
 
