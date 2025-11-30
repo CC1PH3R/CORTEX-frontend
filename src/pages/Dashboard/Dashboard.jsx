@@ -95,9 +95,9 @@ const Dashboard = () => {
           />
           
           <MetricCard
-            title="Payment Success Rate"
-            value={`${metrics?.health?.paymentSuccessRate}%`}
-            subtitle={`${metrics?.health?.completedPaymentsLast30Days} of ${metrics?.health?.totalPaymentsLast30Days} completed`}
+            title="M-Pesa Delivery Rate"
+            value={`${metrics?.health?.paymentDeliveryRate ?? 0}%`}
+            subtitle={`${metrics?.health?.automaticPayments ?? 0} of ${metrics?.health?.totalPaymentsLast30Days ?? 0} automatic payments`}
             bgColor="bg-yellow-50"
           />
         </div>
