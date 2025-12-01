@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 
 const statusColors = {
   ACTIVE: 'bg-green-100 text-green-800 border-green-200',
+  PENDING_ACTIVATION: 'bg-orange-100, text-orange-800 border-orange-200',
   EXPIRED: 'bg-gray-100 text-gray-800 border-gray-200'
 };
 
