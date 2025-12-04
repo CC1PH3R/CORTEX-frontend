@@ -19,12 +19,13 @@ export default function SMS() {
     try {
       setLoading(true);
       const data = await SMSService.getHistory();
-      // Fix: API returns { sms: [], total, limit, offset }
-      setMessages(data.sms || data || []);
+      // Fix: Ensure we always get an array
+      const smsData = data?.sms ?? data;
+      setMessages(Array.isArray(smsData) ? smsData : []);
     } catch (error) {
       console.error('Error fetching SMS history:', error);
       toast.error('Failed to load SMS history');
-      setMessages([]); // Ensure messages is always an array
+      setMessages([]);
     } finally {
       setLoading(false);
     }
