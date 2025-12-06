@@ -18,9 +18,9 @@ export default function SMS() {
   const fetchMessages = async () => {
     try {
       setLoading(true);
-      const data = await SMSService.getHistory();
-      // Fix: Ensure we always get an array
-      const smsData = data?.sms ?? data;
+      const response = await SMSService.getHistory();
+      // Fix: Handle new response structure with data property
+      const smsData = response?.data ?? response?.sms ?? response;
       setMessages(Array.isArray(smsData) ? smsData : []);
     } catch (error) {
       console.error('Error fetching SMS history:', error);
