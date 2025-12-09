@@ -133,31 +133,6 @@ export const AuthProvider = ({ children }) => {
   const completeLegalAcceptance = () => {
     setRequiresLegalAcceptance(false);
   };
- 
-  const register = async (username, email, password) => {
-    try {
-      setLoading(true);
-      const response = await api.post('/auth/register', {
-        username,
-        email,
-        password
-      });
-      
-      return {
-        success: true,
-        message: 'Registration successful',
-        data: response.data
-      };
-    } catch (error) {
-      console.error('Registration failed:', error);
-      return {
-        success: false,
-        message: error.response?.data?.message || 'Registration failed'
-      };
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const logout = () => {
     localStorage.removeItem('token');
@@ -173,7 +148,6 @@ export const AuthProvider = ({ children }) => {
     requiresLegalAcceptance,
     requestOTP,
     verifyOTP,
-    register,
     logout,
     checkAuth,
     checkLegalAcceptance,
