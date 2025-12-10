@@ -21,8 +21,10 @@ export const AuthProvider = ({ children }) => {
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         setUser({ ...userData, token });
 
-        // Check legal acceptance status
-        await checkLegalAcceptance();
+        // Check legal acceptance status(admins only)
+        if (userData.role === 'ADMIN') {
+          await checkLegalAcceptance();
+        }
       }
     } catch (error) {
       console.error('Auth check failed:', error);
@@ -36,6 +38,7 @@ export const AuthProvider = ({ children }) => {
 
   /**
    * Check if user needs to accept legal documents
+   * Only applies to ADMIN role, not SUPER_ADMIN
    */
   const checkLegalAcceptance = async () => {
     try {
@@ -87,6 +90,7 @@ export const AuthProvider = ({ children }) => {
   /**
    * Step 2: Verify OTP and complete login
    * Validates OTP code and returns auth tokens
+   * Routes based on user role
    */
   const verifyOTP = async (email, otp) => {
     try {
@@ -110,13 +114,26 @@ export const AuthProvider = ({ children }) => {
       
       setUser({ ...userData, token: accessToken });
 
-      // Check legal acceptance after successful login
-      const legalCheck = await checkLegalAcceptance();
-      
-      return { 
-        success: true,
-        requiresLegalAcceptance: legalCheck.requiresAcceptance 
-      };
+      // Role-based flow
+      const isSuperAdmin = userData.role === 'SUPER_ADMIN';
+      if (isSuperAdmin) {
+        return {
+          success: true,
+          requiresLegalAcceptance: false,
+          isSuperAdmin: true,
+          redirectTo: '/superadmin/dashboard'
+        };
+      } else {
+        // Admin: Check legal acceptance after successful login
+        const legalCheck = await checkLegalAcceptance();
+        
+        return { 
+          success: true,
+          requiresLegalAcceptance: legalCheck.requiresAcceptance,
+          isSuperAdmin: false,
+          redirectTo: '/dashboard'
+        };
+      }
       
     } catch (error) {
       console.error('OTP verification failed:', error);
@@ -127,11 +144,19 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  /**
-   * Mark legal acceptance as complete
-   */
+  //Mark legal acceptance as complete
   const completeLegalAcceptance = () => {
     setRequiresLegalAcceptance(false);
+  };
+
+  // Utility: Check if current user is SuperAdmin
+  const isSuperAdmin = () => {
+    return user?.role === 'SUPER_ADMIN';
+  };
+
+  // Utility: Check if current user is Admin
+  const isAdmin = () => {
+    return user?.role === 'ADMIN';
   };
 
   const logout = () => {
@@ -151,7 +176,9 @@ export const AuthProvider = ({ children }) => {
     logout,
     checkAuth,
     checkLegalAcceptance,
-    completeLegalAcceptance
+    completeLegalAcceptance,
+    isSuperAdmin,
+    isAdmin
   };
 
   return (

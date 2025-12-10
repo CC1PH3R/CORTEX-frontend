@@ -77,7 +77,7 @@ const Login = () => {
     }
   };
 
-  // Step 2: Verify OTP
+  // Step 2: Verify OTP (with role-based routing)
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
     
@@ -98,8 +98,8 @@ const Login = () => {
           setCurrentStep(3);
           setShowLegalModal(true);
         } else {
-          // No legal acceptance needed, go straight to dashboard
-          navigate('/dashboard');
+          // No legal acceptance needed, route based on role
+          navigate(result.redirectTo);
         }
       } else {
         setError(result.message);
@@ -112,11 +112,11 @@ const Login = () => {
     }
   };
 
-  // Step 3: Legal acceptance complete
+  // Step 3: Legal acceptance complete (Admin only)
   const handleLegalAcceptance = () => {
     completeLegalAcceptance();
     setShowLegalModal(false);
-    navigate('/dashboard');
+    navigate('/dashboard'); // Admins always go to /dashboard
   };
 
   // Resend OTP

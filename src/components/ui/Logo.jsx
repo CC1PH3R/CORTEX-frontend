@@ -1,4 +1,12 @@
-const Logo = ({ collapsed = false }) => {
+const Logo = ({ collapsed = false, theme = 'admin' }) => {
+  // Theme-specific text colors
+  const themeColors = {
+    admin: 'text-orange-600',
+    super: 'text-green-600'
+  };
+
+  const accentColor = themeColors[theme];
+
   return (
     <div className="flex items-center gap-3 p-4">
       <img
@@ -8,7 +16,7 @@ const Logo = ({ collapsed = false }) => {
       />
       {!collapsed && (
         <div className="flex flex-col">
-          <span className="text-gray-800 font-semibold text-sm">Cortex Auto Bill</span>
+          <span className={`font-semibold text-sm ${accentColor}`}>Cortex Auto Bill</span>
           <span className="text-gray-500 text-xs">Mukima Network Solutions</span>
         </div>
       )}
