@@ -49,8 +49,9 @@ const GraceTab = ({ client, onUpdate }) => {
   const handleGrantGrace = async (e) => {
     e.preventDefault();
     
-    if (days < 1 || days > 7) {
-      toast.error('Days must be between 1 and 7');
+    // Temporary 28 days limit for business rule - remember to revert back to seven days later
+    if (days < 1 || days > 28) {
+      toast.error('Days must be between 1 and 28');
       return;
     }
 
@@ -155,18 +156,18 @@ const GraceTab = ({ client, onUpdate }) => {
         <div className="p-4 bg-white border border-gray-200 rounded-lg">
           <h3 className="font-semibold text-gray-900 mb-3">Grant Grace Period</h3>
           <p className="text-sm text-gray-600 mb-4">
-            Provide temporary access for clients with payment delays or service issues.
+            Provide temporary access for clients with payment delays or service issues. (Maximum 28 days per grant)
           </p>
           
           <form onSubmit={handleGrantGrace} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Days (1-7) <span className="text-red-500">*</span>
+                Days (1-28) <span className="text-red-500">*</span>
               </label>
               <input
                 type="number"
                 min="1"
-                max="7"
+                max="28"
                 value={days}
                 onChange={(e) => setDays(parseInt(e.target.value))}
                 required
