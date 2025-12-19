@@ -8,6 +8,7 @@ import DashboardLayout from './layout/DashboardLayout';
 import Home from './pages/Home';
 import Login from './pages/Login';
 
+// Admin pages
 import Dashboard from './pages/Dashboard/Dashboard';
 import Clients from './pages/clients/Clients';
 import Packages from './pages/packages/Packages';
@@ -18,6 +19,9 @@ import SMS from './pages/sms/SMS';
 import CreditLedger from './pages/creditLedger/CreditLedger';
 import Account from './pages/account/Account';
 import ActivityLogs from './pages/activityLogs/ActivityLogs';
+
+// SuperAdmin pages
+import SuperAdminDashboard from './pages/superadmin/dashboard/Dashboard';
 
 function App() {
   return (
@@ -32,6 +36,7 @@ function App() {
               {/* Protected routes with dashboard layout */}
               <Route element={<ProtectedRoute />}>
                 <Route element={<DashboardLayout />}>
+                  {/* Admin routes */}
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/packages" element={<Packages />} />
@@ -42,6 +47,11 @@ function App() {
                   <Route path="/credit-ledger" element={<CreditLedger />} />
                   <Route path="/activity-logs" element={<ActivityLogs/>} />
                   <Route path="/account" element={<Account />} />
+
+                  {/* SuperAdmin routes (SUPER_ADMIN only) */}
+                  <Route element={<ProtectedRoute requiredRole="SUPER_ADMIN" />}>
+                    <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
+                  </Route>
                 </Route>
               </Route>
 
