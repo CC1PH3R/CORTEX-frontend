@@ -4,6 +4,8 @@ import { Toaster } from 'react-hot-toast';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layout/DashboardLayout';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -33,7 +35,11 @@ import AuditLogs from './pages/superadmin/AuditLogs/AuditLogs';
 
 function App() {
   return (
-    <AuthProvider>
+    <>
+      <Analytics />
+      <SpeedInsights />
+      
+      <AuthProvider>
         <LayoutProvider>
           <BrowserRouter>
             <Routes>
@@ -92,10 +98,10 @@ function App() {
                 },
               }}
             />
-
           </BrowserRouter>
         </LayoutProvider>
-    </AuthProvider>
+      </AuthProvider>
+    </>
   );
 }
 
