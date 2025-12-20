@@ -26,6 +26,7 @@ import TenantList from './pages/superadmin/tenants/TenantList';
 import TenantOnboarding from './pages/superadmin/tenants/TenantOnboarding';
 import TenantSettings from './pages/superadmin/tenants/TenantSettings';
 import SystemHealth from './pages/superadmin/SystemHealth/SystemHealth';
+import PlatformBilling from './pages/superadmin/PlatformBilling/PlatformBilling';
 
 function App() {
   return (
@@ -59,6 +60,7 @@ function App() {
                     <Route path="/superadmin/tenants/new" element={<TenantOnboarding />} />
                     <Route path="/superadmin/tenants/:tenantId/settings" element={<TenantSettings />} />
                     <Route path="/superadmin/system" element={<SystemHealth />} />
+                    <Route path="/superadmin/billing" element={<PlatformBilling />} />
                   </Route>
                 </Route>
               </Route>
