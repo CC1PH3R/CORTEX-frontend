@@ -57,7 +57,7 @@ function App() {
                   <Route path="/account" element={<Account />} />
 
                   {/* SuperAdmin routes (SUPER_ADMIN only) */}
-                  <Route element={<ProtectedRoute requiredRole="SUPER_ADMIN" />}>
+                  <Route element={<ProtectedRoute requireSuperAdmin={true} />}>
                     <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
                     <Route path="/superadmin/tenants" element={<TenantList />} />
                     <Route path="/superadmin/tenants/new" element={<TenantOnboarding />} />
