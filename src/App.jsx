@@ -28,6 +28,7 @@ import TenantSettings from './pages/superadmin/tenants/TenantSettings';
 import SystemHealth from './pages/superadmin/SystemHealth/SystemHealth';
 import PlatformBilling from './pages/superadmin/PlatformBilling/PlatformBilling';
 import PlatformAnalytics from './pages/superadmin/PlatformAnalytics/PlatformAnalytics';
+import JobQueues from './pages/superadmin/JobQueues/JobQueues';
 
 function App() {
   return (
@@ -63,6 +64,7 @@ function App() {
                     <Route path="/superadmin/system" element={<SystemHealth />} />
                     <Route path="/superadmin/billing" element={<PlatformBilling />} />
                     <Route path="/superadmin/analytics" element={<PlatformAnalytics />} />
+                    <Route path="/superadmin/queues" element={<JobQueues />} />
                   </Route>
                 </Route>
               </Route>
