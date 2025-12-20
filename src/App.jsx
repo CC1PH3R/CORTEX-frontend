@@ -29,6 +29,7 @@ import SystemHealth from './pages/superadmin/SystemHealth/SystemHealth';
 import PlatformBilling from './pages/superadmin/PlatformBilling/PlatformBilling';
 import PlatformAnalytics from './pages/superadmin/PlatformAnalytics/PlatformAnalytics';
 import JobQueues from './pages/superadmin/JobQueues/JobQueues';
+import AuditLogs from './pages/superadmin/AuditLogs/AuditLogs';
 
 function App() {
   return (
@@ -65,6 +66,7 @@ function App() {
                     <Route path="/superadmin/billing" element={<PlatformBilling />} />
                     <Route path="/superadmin/analytics" element={<PlatformAnalytics />} />
                     <Route path="/superadmin/queues" element={<JobQueues />} />
+                    <Route path="/superadmin/audit" element={<AuditLogs />} />
                   </Route>
                 </Route>
               </Route>
