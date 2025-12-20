@@ -8,6 +8,7 @@ import DashboardLayout from './layout/DashboardLayout';
 import Home from './pages/Home';
 import Login from './pages/Login';
 
+// Admin pages
 import Dashboard from './pages/Dashboard/Dashboard';
 import Clients from './pages/clients/Clients';
 import Packages from './pages/packages/Packages';
@@ -18,6 +19,17 @@ import SMS from './pages/sms/SMS';
 import CreditLedger from './pages/creditLedger/CreditLedger';
 import Account from './pages/account/Account';
 import ActivityLogs from './pages/activityLogs/ActivityLogs';
+
+// SuperAdmin pages
+import SuperAdminDashboard from './pages/superadmin/dashboard/Dashboard';
+import TenantList from './pages/superadmin/tenants/TenantList';
+import TenantOnboarding from './pages/superadmin/tenants/TenantOnboarding';
+import TenantSettings from './pages/superadmin/tenants/TenantSettings';
+import SystemHealth from './pages/superadmin/SystemHealth/SystemHealth';
+import PlatformBilling from './pages/superadmin/PlatformBilling/PlatformBilling';
+import PlatformAnalytics from './pages/superadmin/PlatformAnalytics/PlatformAnalytics';
+import JobQueues from './pages/superadmin/JobQueues/JobQueues';
+import AuditLogs from './pages/superadmin/AuditLogs/AuditLogs';
 
 function App() {
   return (
@@ -32,6 +44,7 @@ function App() {
               {/* Protected routes with dashboard layout */}
               <Route element={<ProtectedRoute />}>
                 <Route element={<DashboardLayout />}>
+                  {/* Admin routes */}
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/clients" element={<Clients />} />
                   <Route path="/packages" element={<Packages />} />
@@ -42,6 +55,19 @@ function App() {
                   <Route path="/credit-ledger" element={<CreditLedger />} />
                   <Route path="/activity-logs" element={<ActivityLogs/>} />
                   <Route path="/account" element={<Account />} />
+
+                  {/* SuperAdmin routes (SUPER_ADMIN only) */}
+                  <Route element={<ProtectedRoute requireSuperAdmin />}>
+                    <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
+                    <Route path="/superadmin/tenants" element={<TenantList />} />
+                    <Route path="/superadmin/tenants/new" element={<TenantOnboarding />} />
+                    <Route path="/superadmin/tenants/:tenantId/settings" element={<TenantSettings />} />
+                    <Route path="/superadmin/system" element={<SystemHealth />} />
+                    <Route path="/superadmin/billing" element={<PlatformBilling />} />
+                    <Route path="/superadmin/analytics" element={<PlatformAnalytics />} />
+                    <Route path="/superadmin/queues" element={<JobQueues />} />
+                    <Route path="/superadmin/audit" element={<AuditLogs />} />
+                  </Route>
                 </Route>
               </Route>
 

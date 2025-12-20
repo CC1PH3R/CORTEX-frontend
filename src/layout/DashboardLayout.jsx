@@ -1,15 +1,21 @@
 import { Outlet } from 'react-router-dom';
 import { useLayout } from '../context/LayoutContext';
+import { useAuth } from '../context/AuthContext';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 
+// Dashboard Layout with Theme Integration based on user role
 const DashboardLayout = () => {
   const { sidebarCollapsed } = useLayout();
+  const { isSuperAdmin } = useAuth();
+
+  // Determine theme based on role (isSuperAdmin is a function)
+  const theme = isSuperAdmin?.() ? 'super' : 'admin';
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <Sidebar />
+      <Navbar theme={theme} />
+      <Sidebar theme={theme} />
       
       <main 
         className={`pt-16 transition-all duration-300 ${

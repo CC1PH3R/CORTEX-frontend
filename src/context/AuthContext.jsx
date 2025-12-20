@@ -48,6 +48,7 @@ export const AuthProvider = ({ children }) => {
 
   /**
    * Check if user needs to accept legal documents
+   * Only applies to ADMIN role, not SUPER_ADMIN
    */
   const checkLegalAcceptance = async () => {
     try {
@@ -99,6 +100,7 @@ export const AuthProvider = ({ children }) => {
   /**
    * Step 2: Verify OTP and complete login
    * Validates OTP code and returns auth tokens
+   * Routes based on user role
    */
   const verifyOTP = async (email, otp) => {
     try {
