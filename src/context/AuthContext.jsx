@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from 'react';
-import api from '../api/axios';
+import api, { initializeTokenRefresh } from '../api/axios';
 import legalService from '../services/legal.service';
 
 const AuthContext = createContext();
@@ -21,6 +21,9 @@ export const AuthProvider = ({ children }) => {
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         setUser({ ...userData, token });
 
+        // Initialize proactive token refresh
+        initializeTokenRefresh(token);
+
         // Check legal acceptance status(admins only)
         if (userData.role === 'ADMIN') {
           await checkLegalAcceptance();
@@ -28,12 +31,19 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (error) {
       console.error('Auth check failed:', error);
-      localStorage.removeItem('token');
-      localStorage.removeItem('userData');
-      delete api.defaults.headers.common['Authorization'];
+      clearAuthData();
     } finally {
       setLoading(false);
     }
+  };
+
+  // Helper: Clear all auth-related data
+  const clearAuthData = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userData');
+    delete api.defaults.headers.common['Authorization'];
+    setUser(null);
+    setRequiresLegalAcceptance(false);
   };
 
   /**
@@ -114,6 +124,9 @@ export const AuthProvider = ({ children }) => {
       
       setUser({ ...userData, token: accessToken });
 
+      // Initialize proactive token refresh
+      initializeTokenRefresh(accessToken);
+
       // Role-based flow
       const isSuperAdmin = userData.role === 'SUPER_ADMIN';
       if (isSuperAdmin) {
@@ -144,9 +157,22 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  //Mark legal acceptance as complete
+  // Mark legal acceptance as complete
   const completeLegalAcceptance = () => {
     setRequiresLegalAcceptance(false);
+  };
+
+  // Logout user - Clears all auth data and redirects to login
+  const logout = async () => {
+    try {
+      // Call backend logout to clear refresh token cookie (use relative path)
+      await api.post('/auth/logout');
+    } catch (error) {
+      console.error('Logout API call failed:', error);
+    } finally {
+      clearAuthData();      
+      window.location.href = '/login';
+    }
   };
 
   // Utility: Check if current user is SuperAdmin
@@ -157,14 +183,6 @@ export const AuthProvider = ({ children }) => {
   // Utility: Check if current user is Admin
   const isAdmin = () => {
     return user?.role === 'ADMIN';
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userData');
-    delete api.defaults.headers.common['Authorization'];
-    setUser(null);
-    setRequiresLegalAcceptance(false);
   };
 
   const value = { 

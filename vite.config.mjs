@@ -10,7 +10,12 @@ export default defineConfig({
   ],
   server: {
     host: true,
-    strictPort: true,
-    port: 5173
+    port: 5173,
+    proxy: {
+      '/v1': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      }
+    }
   },
 })
