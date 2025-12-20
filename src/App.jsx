@@ -22,6 +22,9 @@ import ActivityLogs from './pages/activityLogs/ActivityLogs';
 
 // SuperAdmin pages
 import SuperAdminDashboard from './pages/superadmin/dashboard/Dashboard';
+import TenantList from './pages/superadmin/tenants/TenantList';
+import TenantOnboarding from './pages/superadmin/tenants/TenantOnboarding';
+import TenantSettings from './pages/superadmin/tenants/TenantSettings';
 
 function App() {
   return (
@@ -51,6 +54,9 @@ function App() {
                   {/* SuperAdmin routes (SUPER_ADMIN only) */}
                   <Route element={<ProtectedRoute requiredRole="SUPER_ADMIN" />}>
                     <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
+                    <Route path="/superadmin/tenants" element={<TenantList />} />
+                    <Route path="/superadmin/tenants/new" element={<TenantOnboarding />} />
+                    <Route path="/superadmin/tenants/:tenantId/settings" element={<TenantSettings />} />
                   </Route>
                 </Route>
               </Route>
