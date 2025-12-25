@@ -11,16 +11,16 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 
 // Admin pages
-import Dashboard from './pages/Dashboard/Dashboard';
-import Clients from './pages/clients/Clients';
-import Packages from './pages/packages/Packages';
-import Subscriptions from './pages/subscriptions/Subscriptions';
-import Transactions from './pages/transactions/Transactions';
-import Mikrotik from './pages/mikrotik/Mikrotik';
-import SMS from './pages/sms/SMS';
-import CreditLedger from './pages/creditLedger/CreditLedger';
-import Account from './pages/account/Account';
-import ActivityLogs from './pages/activityLogs/ActivityLogs';
+import Dashboard from './pages/admin/Dashboard/Dashboard';
+import Clients from './pages/admin/clients/Clients';
+import Packages from './pages/admin/packages/Packages';
+import Subscriptions from './pages/admin/subscriptions/Subscriptions';
+import Transactions from './pages/admin/transactions/Transactions';
+import Mikrotik from './pages/admin/mikrotik/Mikrotik';
+import SMS from './pages/admin/sms/SMS';
+import CreditLedger from './pages/admin/creditLedger/CreditLedger';
+import Account from './pages/admin/account/Account';
+import ActivityLogs from './pages/admin/activityLogs/ActivityLogs';
 
 // SuperAdmin pages
 import SuperAdminDashboard from './pages/superadmin/dashboard/Dashboard';

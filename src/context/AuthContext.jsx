@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useContext } from 'react';
 import api, { initializeTokenRefresh } from '../api/axios';
-import legalService from '../services/legal.service';
+import legalService from '../services/admin/legal.service';
 
 const AuthContext = createContext();
 

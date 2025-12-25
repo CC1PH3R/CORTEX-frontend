@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Shield, FileText, Lock, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
-import legalService from '../../services/legal.service';
+import legalService from '../../services/admin/legal.service';
 import toast from 'react-hot-toast';
 
 const LegalAcceptanceModal = ({ onAccept }) => {
