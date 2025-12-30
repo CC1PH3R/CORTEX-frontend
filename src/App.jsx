@@ -9,6 +9,8 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 
 // Admin pages
 import Dashboard from './pages/admin/Dashboard/Dashboard';
@@ -46,6 +48,8 @@ function App() {
               {/* Public routes */}
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
               {/* Protected routes with dashboard layout */}
               <Route element={<ProtectedRoute />}>
