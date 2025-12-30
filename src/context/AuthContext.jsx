@@ -157,6 +157,83 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  /**
+   * Request password reset
+   * Sends reset link to email
+   */
+  const requestPasswordReset = async (email) => {
+    try {
+      const response = await api.post('/auth/password-reset/request', { email });
+      
+      return {
+        success: true,
+        message: response.data.message
+      };
+    } catch (error) {
+      console.error('Password reset request failed:', error);
+      
+      // Handle rate limiting
+      if (error.response?.status === 429) {
+        return {
+          success: false,
+          message: error.response.data.error
+        };
+      }
+      
+      return {
+        success: false,
+        message: error.response?.data?.error || 'Failed to send reset link. Please try again.'
+      };
+    }
+  };
+
+  /**
+   * Verify reset token
+   * Checks if token is valid before showing reset form
+   */
+  const verifyResetToken = async (token) => {
+    try {
+      const response = await api.get(`/auth/password-reset/verify/${token}`);
+      
+      return {
+        valid: response.data.valid,
+        email: response.data.email
+      };
+    } catch (error) {
+      console.error('Token verification failed:', error);
+      
+      return {
+        valid: false,
+        error: error.response?.data?.error || 'Invalid or expired reset token'
+      };
+    }
+  };
+
+  /**
+   * Reset password with token
+   * Updates user password
+   */
+  const resetPassword = async (token, newPassword) => {
+    try {
+      const response = await api.post('/auth/password-reset/reset', {
+        token,
+        newPassword
+      });
+      
+      return {
+        success: true,
+        message: response.data.message
+      };
+    } catch (error) {
+      console.error('Password reset failed:', error);
+      
+      return {
+        success: false,
+        error: error.response?.data?.error || 'Failed to reset password. Please try again.'
+      };
+    }
+  };
+
   // Mark legal acceptance as complete
   const completeLegalAcceptance = () => {
     setRequiresLegalAcceptance(false);
@@ -191,6 +268,9 @@ export const AuthProvider = ({ children }) => {
     requiresLegalAcceptance,
     requestOTP,
     verifyOTP,
+    requestPasswordReset,
+    verifyResetToken,
+    resetPassword,
     logout,
     checkAuth,
     checkLegalAcceptance,

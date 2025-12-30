@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowLeft, ShieldCheck } from 'lucide-react';
 import OTPInput from '../components/ui/OTPInput';
 import LegalAcceptanceModal from '../components/legal/LegalAcceptanceModal';
 
 const Login = () => {
+  const location = useLocation();
+  const initialMessage = location.state?.message || '';
+
   // Form state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -17,7 +20,7 @@ const Login = () => {
   const [error, setError] = useState('');
   const [emailError, setEmailError] = useState('');
   const [currentStep, setCurrentStep] = useState(1); // 1 = credentials, 2 = OTP, 3 = Legal
-  const [successMessage, setSuccessMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState(initialMessage);
   const [showLegalModal, setShowLegalModal] = useState(false);
   
   const { requestOTP, verifyOTP, completeLegalAcceptance } = useAuth();
@@ -34,6 +37,7 @@ const Login = () => {
     setEmail(value);
     
     if (error) setError('');
+    if (successMessage) setSuccessMessage('');
     
     if (value && !validateEmail(value)) {
       setEmailError('Please enter a valid email address');
@@ -45,6 +49,7 @@ const Login = () => {
   const handlePasswordChange = (e) => {
     setPassword(e.target.value);
     if (error) setError('');
+    if (successMessage) setSuccessMessage('');
   };
 
   // Step 1: Request OTP
@@ -58,6 +63,7 @@ const Login = () => {
     
     setError('');
     setEmailError('');
+    setSuccessMessage('');
     setIsLoading(true);
 
     try {
@@ -254,6 +260,16 @@ const Login = () => {
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
+            </div>
+
+            {/* Forgot Password Link */}
+            <div className="flex items-center justify-end">
+              <Link
+                to="/forgot-password"
+                className="text-sm text-orange-600 hover:text-orange-700 font-medium transition-colors"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             <button
