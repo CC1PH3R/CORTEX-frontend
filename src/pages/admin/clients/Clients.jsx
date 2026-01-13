@@ -323,8 +323,8 @@ export default function Clients() {
   };
 
   const filteredRouterClients = routerClients.filter(client =>
-    client.name.toLowerCase().includes(importSearchTerm.toLowerCase()) ||
-    (client.profile && client.profile.toLowerCase().includes(importSearchTerm.toLowerCase()))
+    String(client.name).toLowerCase().includes(importSearchTerm.toLowerCase()) ||
+    (client.profile && String(client.profile).toLowerCase().includes(importSearchTerm.toLowerCase()))
   );
 
   const availableToImport = routerClients.filter(c => !c.alreadyExists).length;
