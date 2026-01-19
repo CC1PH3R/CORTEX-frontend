@@ -144,7 +144,7 @@ export const AuthProvider = ({ children }) => {
           success: true,
           requiresLegalAcceptance: legalCheck.requiresAcceptance,
           isSuperAdmin: false,
-          redirectTo: '/dashboard'
+          redirectTo: '/mikrotik'
         };
       }
       

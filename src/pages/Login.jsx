@@ -122,7 +122,7 @@ const Login = () => {
   const handleLegalAcceptance = () => {
     completeLegalAcceptance();
     setShowLegalModal(false);
-    navigate('/dashboard'); // Admins always go to /dashboard
+    navigate('/mikrotik');
   };
 
   // Resend OTP
