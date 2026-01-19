@@ -390,11 +390,6 @@ export default function Clients() {
         </div>
       </div>
 
-      {/* Results count */}
-      <div className="text-sm text-gray-600">
-        Showing {paginatedClients.length} of {filteredClients.length} clients
-      </div>
-
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
@@ -566,6 +561,11 @@ export default function Clients() {
             </div>
           </div>
         )}
+        
+        {/* Results count */}
+        <div className="px-6 py-3 text-sm text-gray-600">
+          Showing {paginatedClients.length} of {filteredClients.length} clients
+        </div>
       </div>
 
       {/* Client Form Modal */}
