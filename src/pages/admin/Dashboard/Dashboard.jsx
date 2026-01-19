@@ -6,6 +6,7 @@ import MetricCard from './components/MetricCard';
 import FinancialTable from './components/FinancialTable';
 import SystemHealthCard from './components/SystemHealthCard';
 import StatsSummary from './components/StatsSummary';
+import { Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
@@ -13,6 +14,7 @@ const Dashboard = () => {
   const [financials, setFinancials] = useState(null);
   const [systemHealth, setSystemHealth] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showData, setShowData] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -64,15 +66,48 @@ const Dashboard = () => {
       <main className="max-w-9xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         
         {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Monitor your ISP business performance and system health
-          </p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
+            <p className="mt-1 text-sm text-gray-600">
+              Monitor your ISP business performance and system health
+            </p>
+          </div>
+          
+          {/* Privacy Toggle */}
+          <button
+            onClick={() => setShowData(!showData)}
+            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            title={showData ? "Hide dashboard data" : "Show dashboard data"}
+          >
+            {showData ? (
+              <>
+                <EyeOff className="w-5 h-5 text-gray-600" />
+                <span className="text-sm font-medium text-gray-700">Hide Data</span>
+              </>
+            ) : (
+              <>
+                <Eye className="w-5 h-5 text-gray-600" />
+                <span className="text-sm font-medium text-gray-700">Show Data</span>
+              </>
+            )}
+          </button>
         </div>
 
-        {/* Key Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {/* Blurred/Hidden State */}
+        {!showData && (
+          <div className="flex flex-col items-center justify-center py-20">
+            <EyeOff className="w-16 h-16 text-gray-400 mb-4" />
+            <h2 className="text-xl font-semibold text-gray-700 mb-2">Dashboard Data Hidden</h2>
+            <p className="text-gray-500">Click "Show Data" to reveal your dashboard metrics</p>
+          </div>
+        )}
+
+        {/* Dashboard Content - Only shown when showData is true */}
+        {showData && (
+          <>
+            {/* Metric Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <MetricCard
             title="Active Clients"
             value={metrics?.clients?.active}
@@ -213,6 +248,8 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
+          </>
+        )}
 
       </main>
     </div>
