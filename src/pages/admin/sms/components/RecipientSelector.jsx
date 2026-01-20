@@ -52,6 +52,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
       setPackages(data);
     } catch (error) {
       console.error('Error fetching packages:', error);
+      toast.error('Failed to load packages');
     }
   };
 
