@@ -6,7 +6,9 @@ const BulkSMSService = {
    * @param {Object} data - { name, templateId?, message, recipientFilter?, recipientIds? }
    */
   sendBulkSMS: async (data) => {
-    const response = await api.post('/sms/bulk/send', data);
+    const response = await api.post('/sms/bulk/send', data, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -15,7 +17,9 @@ const BulkSMSService = {
    * @param {Object} data - { recipientFilter?, recipientIds? }
    */
   previewBulkSMS: async (data) => {
-    const response = await api.post('/sms/bulk/preview', data);
+    const response = await api.post('/sms/bulk/preview', data, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -24,7 +28,9 @@ const BulkSMSService = {
    * @param {number} id - Campaign ID
    */
   getCampaign: async (id) => {
-    const response = await api.get(`/sms/bulk/campaigns/${id}`);
+    const response = await api.get(`/sms/bulk/campaigns/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -33,7 +39,10 @@ const BulkSMSService = {
    * @param {Object} params - { limit?, offset?, status? }
    */
   getCampaigns: async (params = {}) => {
-    const response = await api.get('/sms/bulk/campaigns', { params });
+    const response = await api.get('/sms/bulk/campaigns', {
+      params,
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -41,7 +50,9 @@ const BulkSMSService = {
    * Get all SMS templates
    */
   getTemplates: async () => {
-    const response = await api.get('/sms/bulk/templates');
+    const response = await api.get('/sms/bulk/templates', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -50,7 +61,9 @@ const BulkSMSService = {
    * @param {Object} data - { name, message, variables }
    */
   createTemplate: async (data) => {
-    const response = await api.post('/sms/bulk/templates', data);
+    const response = await api.post('/sms/bulk/templates', data, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -60,7 +73,9 @@ const BulkSMSService = {
    * @param {Object} data - { name?, message?, variables? }
    */
   updateTemplate: async (id, data) => {
-    const response = await api.put(`/sms/bulk/templates/${id}`, data);
+    const response = await api.put(`/sms/bulk/templates/${id}`, data, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   },
 
@@ -69,7 +84,9 @@ const BulkSMSService = {
    * @param {number} id - Template ID
    */
   deleteTemplate: async (id) => {
-    const response = await api.delete(`/sms/bulk/templates/${id}`);
+    const response = await api.delete(`/sms/bulk/templates/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
     return response.data;
   }
 };
