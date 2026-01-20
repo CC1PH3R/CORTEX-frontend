@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { MessageSquare, Sparkles, Type, AlertCircle } from 'lucide-react';
 import BulkSMSService from '../../../../services/admin/bulkSms.service';
 import toast from 'react-hot-toast';
@@ -12,6 +12,7 @@ export default function MessageComposer({
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showVariableHelp, setShowVariableHelp] = useState(false);
+  const textareaRef = useRef(null);
 
   const AVAILABLE_VARIABLES = [
     { key: '{name}', description: 'Recipient name or username' },
@@ -50,7 +51,9 @@ export default function MessageComposer({
   };
 
   const insertVariable = (variable) => {
-    const textarea = document.getElementById('message-textarea');
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const newMessage = message.substring(0, start) + variable + message.substring(end);
@@ -165,7 +168,7 @@ export default function MessageComposer({
         </div>
         
         <textarea
-          id="message-textarea"
+          ref={textareaRef}
           value={message}
           onChange={(e) => onMessageChange(e.target.value)}
           placeholder="Type your message here. Use variables like {name}, {account}, etc."
