@@ -9,7 +9,7 @@ const ClientService = {
   },
 
   // Get clients with optional query parameters (for bulk SMS)
-  getClients: async (params = {}) => {
+  getClientsWithFilters: async (params = {}) => {
     const response = await api.get('/clients', {
       params,
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }

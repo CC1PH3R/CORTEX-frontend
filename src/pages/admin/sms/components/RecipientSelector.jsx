@@ -31,7 +31,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
       // Remove undefined values
       Object.keys(params).forEach(key => params[key] === undefined && delete params[key]);
 
-      const data = await ClientService.getClients(params);
+      const data = await ClientService.getClientsWithFilters(params);
       setClients(data);
     } catch (error) {
       console.error('Error fetching clients:', error);
