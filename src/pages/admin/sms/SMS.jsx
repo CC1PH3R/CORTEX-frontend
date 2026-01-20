@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Search, RefreshCw, MessageSquare } from 'lucide-react';
+import { Search, RefreshCw, MessageSquare, Send } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import SMSService from '../../../services/admin/sms.service';
 import SMSTable from './components/SMSTable';
 import toast from 'react-hot-toast';
 
 export default function SMS() {
+  const navigate = useNavigate();
   const [messages, setMessages] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -66,14 +68,23 @@ export default function SMS() {
           <h1 className="text-2xl font-bold text-gray-900">SMS History</h1>
           <p className="text-sm text-gray-500 mt-1">View all sent SMS messages</p>
         </div>
-        <button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-        >
-          <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/sms/bulk')}
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+          >
+            <Send size={18} />
+            Send Bulk SMS
+          </button>
+          <button
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+          >
+            <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* Stats Cards - Only SENT and FAILED */}

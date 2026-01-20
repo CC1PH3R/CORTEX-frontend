@@ -63,7 +63,7 @@ export default function SMSTable({ messages }) {
                   )}
                 </td>
                 <td className="px-6 py-4">
-                  <div className="text-sm text-gray-900 max-w-md truncate">
+                  <div className="text-sm text-gray-900 max-w-md">
                     {sms.message}
                   </div>
                 </td>

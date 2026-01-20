@@ -20,6 +20,7 @@ import Subscriptions from './pages/admin/subscriptions/Subscriptions';
 import Transactions from './pages/admin/transactions/Transactions';
 import Mikrotik from './pages/admin/mikrotik/Mikrotik';
 import SMS from './pages/admin/sms/SMS';
+import BulkSMS from './pages/admin/sms/BulkSMS';
 import CreditLedger from './pages/admin/creditLedger/CreditLedger';
 import Account from './pages/admin/account/Account';
 import ActivityLogs from './pages/admin/activityLogs/ActivityLogs';
@@ -62,6 +63,7 @@ function App() {
                   <Route path="/transactions" element={<Transactions />} />
                   <Route path="/mikrotik" element={<Mikrotik />} />
                   <Route path="/sms" element={<SMS />} />
+                  <Route path="/sms/bulk" element={<BulkSMS />} />
                   <Route path="/credit-ledger" element={<CreditLedger />} />
                   <Route path="/activity-logs" element={<ActivityLogs/>} />
                   <Route path="/account" element={<Account />} />
