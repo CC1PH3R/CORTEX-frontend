@@ -12,6 +12,8 @@ const STEPS = [
   { id: 3, name: 'Review & Send', icon: Eye }
 ];
 
+const LARGE_BATCH_THRESHOLD = 100;
+
 export default function BulkSMS() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
@@ -73,7 +75,7 @@ export default function BulkSMS() {
 
   const handleSend = async () => {
     // Confirmation for large batches
-    if (selectedIds.length > 100) {
+    if (selectedIds.length > LARGE_BATCH_THRESHOLD) {
       const confirmed = window.confirm(
         `You are about to send ${selectedIds.length} SMS messages. ` +
         `Estimated cost: KES ${preview?.estimatedCost || selectedIds.length}. ` +
@@ -276,7 +278,7 @@ export default function BulkSMS() {
                   </div>
 
                   {/* Warning for large batches */}
-                  {selectedIds.length > 100 && (
+                  {selectedIds.length > LARGE_BATCH_THRESHOLD && (
                     <div className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-lg p-4">
                       <AlertTriangle size={20} className="text-amber-600 flex-shrink-0 mt-0.5" />
                       <div>
