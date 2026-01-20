@@ -98,7 +98,8 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
     );
   }
 
-  const eligibleCount = filteredClients.filter(c => c.phone).length;
+  const eligibleClients = filteredClients.filter(c => c.phone);
+  const eligibleCount = eligibleClients.length
   const isAllSelected = selectedIds.length === eligibleCount && eligibleCount > 0;
 
   return (
