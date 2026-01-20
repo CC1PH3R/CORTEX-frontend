@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Send, CheckCircle, Users, MessageSquare, Eye, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Send, CheckCircle, Users, MessageSquare, Eye, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import RecipientSelector from './components/RecipientSelector';
 import MessageComposer from './components/MessageComposer';
@@ -29,6 +29,7 @@ export default function BulkSMS() {
   // Step 3: Preview data
   const [preview, setPreview] = useState(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const [previewError, setPreviewError] = useState(false);
 
   const canProceedToStep2 = selectedIds.length > 0;
   const canProceedToStep3 = message.trim().length > 0 && campaignName.trim().length > 0;
@@ -46,7 +47,11 @@ export default function BulkSMS() {
 
     if (currentStep === 2) {
       // Load preview before showing step 3
-      await loadPreview();
+      const success = await loadPreview();
+      if (!success) {
+        // Don't advance to step 3 if preview failed to load
+        return;
+      }
     }
 
     setCurrentStep(prev => prev + 1);
@@ -59,13 +64,17 @@ export default function BulkSMS() {
   const loadPreview = async () => {
     try {
       setLoadingPreview(true);
+      setPreviewError(false);
       const response = await BulkSMSService.previewBulkSMS({
         recipientIds: selectedIds
       });
       setPreview(response.data);
+      return true; // Success
     } catch (error) {
       console.error('Error loading preview:', error);
-      toast.error('Failed to load preview');
+      toast.error('Failed to load preview. Please try again.');
+      setPreviewError(true);
+      return false; // Failure
     } finally {
       setLoadingPreview(false);
     }
@@ -240,6 +249,24 @@ export default function BulkSMS() {
                 <div className="flex items-center justify-center py-12">
                   <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
                 </div>
+              ) : previewError ? (
+                <div className="flex flex-col items-center justify-center py-12">
+                  <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
+                    <AlertTriangle size={32} className="text-red-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Failed to Load Preview</h3>
+                  <p className="text-sm text-gray-600 mb-6 text-center max-w-md">
+                    We couldn't load the preview data. Please check your connection and try again.
+                  </p>
+                  <button
+                    onClick={loadPreview}
+                    disabled={loadingPreview}
+                    className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+                  >
+                    <RefreshCw size={18} />
+                    Retry
+                  </button>
+                </div>
               ) : (
                 <div className="space-y-4">
                   {/* Campaign Summary */}
@@ -317,7 +344,7 @@ export default function BulkSMS() {
           ) : (
             <button
               onClick={handleSend}
-              disabled={sending || loadingPreview}
+              disabled={sending || loadingPreview || previewError}
               className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
             >
               {sending ? (
