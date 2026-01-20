@@ -409,6 +409,12 @@ export default function Clients() {
                   Package
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Subscription Start
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Subscription End
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Credit Balance
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -425,7 +431,7 @@ export default function Clients() {
             <tbody className="bg-white divide-y divide-gray-200">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="9" className="px-6 py-12 text-center text-gray-500">
                     <div className="flex items-center justify-center gap-2">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
                       Loading clients...
@@ -434,7 +440,7 @@ export default function Clients() {
                 </tr>
               ) : paginatedClients.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="9" className="px-6 py-12 text-center text-gray-500">
                     {filteredClients.length === 0 && searchTerm ? 
                       'No clients found matching your search.' : 
                       'No clients found. Add a client to get started.'
@@ -465,6 +471,24 @@ export default function Clients() {
                         <div className="text-xs text-gray-500">
                           KSH {client.package.price.toLocaleString()}
                         </div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {client.subscription && client.subscription.length > 0 ? (
+                        <div className="text-sm text-gray-900">
+                          {formatDate(client.subscription[0].startDate)}
+                        </div>
+                      ) : (
+                        <div className="text-sm text-gray-500">N/A</div>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {client.subscription && client.subscription.length > 0 ? (
+                        <div className="text-sm text-gray-900">
+                          {formatDate(client.subscription[0].endDate)}
+                        </div>
+                      ) : (
+                        <div className="text-sm text-gray-500">N/A</div>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
