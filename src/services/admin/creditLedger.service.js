@@ -47,6 +47,21 @@ const CreditLedgerService = {
     return response.data;
   },
 
+  // Activate subscription from credit balance
+  activateSubscription: async (clientId) => {
+    const response = await api.post(
+      `/subscriptions/activate/${clientId}`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+          'Content-Type': 'application/json'
+        }
+      }
+    );
+    return response.data;
+  },
+
   // Get all clients (for dropdown selections)
   getClients: async () => {
     const response = await api.get('/clients', {
