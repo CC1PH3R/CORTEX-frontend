@@ -599,7 +599,7 @@ export default function Clients() {
             className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
             onClick={handleCloseModal}
           />
-          <div className="relative bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             <ClientForm 
               client={editingClient}
               onClose={handleCloseModal}
