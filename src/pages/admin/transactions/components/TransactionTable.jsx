@@ -1,13 +1,20 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Search, CheckCircle, Clock, Wallet, AlertCircle, Wrench, ArrowUpDown, ChevronLeft, ChevronRight, History } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 50;
 
-export default function TransactionTable({ transactions, onFixPayment, onViewHistory }) {
+export default function TransactionTable({ transactions, onFixPayment, onViewHistory, initialFilter }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [sortConfig, setSortConfig] = useState({ key: 'createdAt', direction: 'desc' });
   const [activeTab, setActiveTab] = useState('all'); // all, completed, pending, stuck
+
+  // Set initial tab based on query parameter
+  useEffect(() => {
+    if (initialFilter === 'stuck') {
+      setActiveTab('stuck');
+    }
+  }, [initialFilter]);
 
   // Calculate tab counts
   const tabCounts = useMemo(() => {
