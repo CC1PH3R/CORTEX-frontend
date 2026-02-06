@@ -57,10 +57,7 @@ const NotificationBell = ({ theme = 'admin' }) => {
 
     // Navigate to link
     if (notification.link) {
-      // Use setTimeout to ensure state updates complete
-      setTimeout(() => {
-        navigate(notification.link);
-      }, 50);
+      navigate(notification.link);
     }
   };
 
