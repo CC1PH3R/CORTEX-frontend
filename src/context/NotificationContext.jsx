@@ -134,18 +134,34 @@ export const NotificationProvider = ({ children }) => {
       return;
     }
 
-    // Initial fetch
-    fetchUnreadCount(false);
+    // Ensure any existing interval is cleared before setting up a new one
+    if (pollIntervalRef.current) {
+      clearInterval(pollIntervalRef.current);
+      pollIntervalRef.current = null;
+    }
 
-    // Set up polling (check for new notifications every 30s)
-    pollIntervalRef.current = setInterval(() => {
-      fetchUnreadCount(true); // Show toast on new notifications
-    }, POLL_INTERVAL);
+    let isCancelled = false;
 
-    // Cleanup on unmount
+    const initializePolling = async () => {
+      // Initial fetch; await to avoid races with polling
+      await fetchUnreadCount(false);
+      if (isCancelled) {
+        return;
+      }
+      // Set up polling (check for new notifications every 30s)
+      pollIntervalRef.current = setInterval(() => {
+        fetchUnreadCount(true); // Show toast on new notifications
+      }, POLL_INTERVAL);
+    };
+
+    void initializePolling();
+
+    // Cleanup on unmount or when dependencies change
     return () => {
+      isCancelled = true;
       if (pollIntervalRef.current) {
         clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
       }
     };
   }, [user, fetchUnreadCount]);
