@@ -28,10 +28,10 @@ const ProtectedRoute = ({ requireSuperAdmin = false, requireAdmin = false }) => 
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Admin-only routes (excluding SuperAdmin)
-  if (requireAdmin && userRole !== 'ADMIN') {
+  // Admin-only routes (allows both ADMIN and SUPER_ADMIN)
+  if (requireAdmin && !['ADMIN', 'SUPER_ADMIN'].includes(userRole)) {
     console.warn('Access denied: Admin role required');
-    return <Navigate to="/superadmin/dashboard" replace />;
+    return <Navigate to="/dashboard" replace />;
   }
 
   return user ? <Outlet /> : <Navigate to="/login" replace />;
