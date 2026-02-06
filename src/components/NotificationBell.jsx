@@ -121,7 +121,7 @@ const NotificationBell = ({ theme = 'admin' }) => {
         onClick={handleBellClick}
         className={`relative p-2 rounded-md transition-colors ${styles.button}`}
         aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-        aria-expanded={isOpen ? 'true' : 'false'}
+        aria-expanded={isOpen}
       >
         <Bell size={20} />
         {unreadCount > 0 && (
