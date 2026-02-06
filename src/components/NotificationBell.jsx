@@ -120,7 +120,7 @@ const NotificationBell = ({ theme = 'admin' }) => {
       <button
         onClick={handleBellClick}
         className={`relative p-2 rounded-md transition-colors ${styles.button}`}
-        aria-label="Notifications"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-expanded={isOpen}
       >
         <Bell size={20} />
@@ -128,6 +128,7 @@ const NotificationBell = ({ theme = 'admin' }) => {
           <span 
             className={`absolute top-0 right-0 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white ${styles.badge} rounded-full`}
             aria-live="polite"
+            aria-atomic="true"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
