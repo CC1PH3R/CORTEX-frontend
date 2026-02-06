@@ -197,7 +197,7 @@ const NotificationBell = ({ theme = 'admin' }) => {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <h4 className={`text-sm font-semibold ${notification.read ? 'text-gray-900' : 'text-gray-900'}`}>
+                        <h4 className="text-sm font-semibold text-gray-900">
                           {notification.title}
                         </h4>
                         <p className="text-xs text-gray-600 mt-1 line-clamp-2">
