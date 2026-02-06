@@ -216,7 +216,8 @@ const NotificationBell = ({ theme = 'admin' }) => {
                       {/* Delete button */}
                       <button
                         onClick={(e) => handleDeleteNotification(e, notification.id)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-red-100 rounded text-red-600"
+                        aria-label="Delete notification"
+                        className="opacity-60 group-hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity p-1 hover:bg-red-100 rounded text-red-600"
                       >
                         <Trash2 size={14} />
                       </button>
