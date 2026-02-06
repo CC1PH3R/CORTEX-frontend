@@ -9,10 +9,18 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
   const [sortConfig, setSortConfig] = useState({ key: 'createdAt', direction: 'desc' });
   const [activeTab, setActiveTab] = useState('all'); // all, completed, pending, stuck
 
-  // Set initial tab based on query parameter
+  // Set/Update active tab based on initialFilter prop (e.g., query parameter)
   useEffect(() => {
-    if (initialFilter === 'stuck') {
-      setActiveTab('stuck');
+    const validTabs = new Set(['all', 'completed', 'pending', 'stuck']);
+
+    if (!initialFilter) {
+      // Reset to default when filter is cleared or undefined
+      setActiveTab('all');
+      return;
+    }
+
+    if (validTabs.has(initialFilter)) {
+      setActiveTab(initialFilter);
     }
   }, [initialFilter]);
 
