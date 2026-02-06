@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import TransactionService from '../../../services/admin/transaction.service';
 import TransactionTable from './components/TransactionTable';
@@ -9,6 +10,7 @@ import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { RefreshCw, AlertCircle, Plus } from 'lucide-react';
 
 export default function Transactions() {
+  const [searchParams] = useSearchParams();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reconciling, setReconciling] = useState(false);
@@ -88,7 +90,7 @@ export default function Transactions() {
         try {
           await TransactionService.triggerReconciliation();
           toast.success('Payment reconciled successfully!', { id: reconToast });
-        } catch (err) {
+        } catch {
           toast.error('Auto-reconciliation failed. Use manual reconcile button.', { id: reconToast });
         }
         
@@ -203,6 +205,7 @@ export default function Transactions() {
         transactions={transactions}
         onFixPayment={handleFixPayment}
         onViewHistory={handleViewHistory}
+        initialFilter={searchParams.get('filter')}
       />
 
       {/* Fix Payment Modal */}
