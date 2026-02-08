@@ -12,6 +12,7 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
     username: client?.username || '',
     password: '',
     phone: client?.phone || '254',
+    location: client?.location || '',
     packageId: client?.packageId?.toString() || '',
     service: client?.service || 'pppoe'
   });
@@ -107,6 +108,7 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
         const updateData = {
           username: formData.username || null,
           phone: formData.phone || null,
+          location: formData.location || null,
           packageId: parseInt(formData.packageId)
         };
 
@@ -119,6 +121,7 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
           username: formData.username.trim(),
           password: formData.password,
           phone: formData.phone || null,
+          location: formData.location || null,
           packageId: parseInt(formData.packageId),
           service: formData.service
         });
@@ -156,8 +159,16 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
       // Handle specific error messages with field highlighting
       if (error.response?.data?.error) {
         const errorMsg = error.response.data.error;
+        const errorField = error.response.data.field; // Backend can hint which field has the error
         
-        // Map specific errors to fields
+        // If backend provides field hint, use it
+        if (errorField) {
+          setFieldErrors({ [errorField]: errorMsg });
+          setError('Please correct the highlighted field');
+          return;
+        }
+        
+        // Otherwise, map specific errors to fields by message content
         if (errorMsg.toLowerCase().includes('phone') || errorMsg.toLowerCase().includes('phone number')) {
           setFieldErrors({ phone: errorMsg });
           setError('Please correct the highlighted field');
@@ -246,6 +257,13 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
     setFormData({ ...formData, packageId: e.target.value });
     if (fieldErrors.packageId) {
       setFieldErrors({ ...fieldErrors, packageId: '' });
+    }
+  };
+
+  const handleLocationChange = (e) => {
+    setFormData({ ...formData, location: e.target.value });
+    if (fieldErrors.location) {
+      setFieldErrors({ ...fieldErrors, location: '' });
     }
   };
 
@@ -392,6 +410,29 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
             )}
             <p className="mt-1 text-xs text-gray-500">
               Format: 254XXXXXXXXX (12 digits total)
+            </p>
+          </div>
+
+          {/* Location Field */}
+          <div>
+            <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
+              Location
+            </label>
+            <input
+              id="location"
+              type="text"
+              value={formData.location}
+              onChange={handleLocationChange}
+              placeholder="e.g. Nairobi, Karen"
+              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
+                fieldErrors.location ? 'border-red-300 bg-red-50' : 'border-gray-300'
+              }`}
+            />
+            {fieldErrors.location && (
+              <p className="mt-1 text-xs text-red-600">{fieldErrors.location}</p>
+            )}
+            <p className="mt-1 text-xs text-gray-500">
+              Client's physical location (optional)
             </p>
           </div>
 
