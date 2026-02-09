@@ -23,6 +23,7 @@ export default function Clients() {
     account: true,
     username: true,
     phone: true,
+    location: true,
     package: true
   });
 
@@ -201,6 +202,7 @@ export default function Clients() {
       if (exportFields.account) headers.push('Account');
       if (exportFields.username) headers.push('Username');
       if (exportFields.phone) headers.push('Phone');
+      if (exportFields.location) headers.push('Location');
       if (exportFields.package) headers.push('Package');
 
       const rows = filteredClients.map(client => {
@@ -208,6 +210,7 @@ export default function Clients() {
         if (exportFields.account) row.push(`"${client.account}"`);
         if (exportFields.username) row.push(`"${client.username || 'N/A'}"`);
         if (exportFields.phone) row.push(`"${client.phone || 'N/A'}"`);
+        if (exportFields.location) row.push(`"${client.location || 'N/A'}"`);
         if (exportFields.package) row.push(`"${getPackageDisplayName(client.package)}"`);
         return row.join(',');
       });
@@ -406,6 +409,9 @@ export default function Clients() {
                   Phone
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Location
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Package
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -431,7 +437,7 @@ export default function Clients() {
             <tbody className="bg-white divide-y divide-gray-200">
               {loading ? (
                 <tr>
-                  <td colSpan="9" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="10" className="px-6 py-12 text-center text-gray-500">
                     <div className="flex items-center justify-center gap-2">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
                       Loading clients...
@@ -440,7 +446,7 @@ export default function Clients() {
                 </tr>
               ) : paginatedClients.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="px-6 py-12 text-center text-gray-500">
+                  <td colSpan="10" className="px-6 py-12 text-center text-gray-500">
                     {filteredClients.length === 0 && searchTerm ? 
                       'No clients found matching your search.' : 
                       'No clients found. Add a client to get started.'
@@ -462,6 +468,9 @@ export default function Clients() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">{client.phone || 'N/A'}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{client.location || 'N/A'}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
@@ -599,7 +608,7 @@ export default function Clients() {
             className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
             onClick={handleCloseModal}
           />
-          <div className="relative bg-white rounded-xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
             <ClientForm 
               client={editingClient}
               onClose={handleCloseModal}
@@ -694,6 +703,19 @@ export default function Clients() {
                     <div className="flex-1">
                       <div className="text-sm font-medium text-gray-900">Phone</div>
                       <div className="text-xs text-gray-500">Contact number</div>
+                    </div>
+                  </label>
+
+                  <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={exportFields.location}
+                      onChange={() => handleExportFieldToggle('location')}
+                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    />
+                    <div className="flex-1">
+                      <div className="text-sm font-medium text-gray-900">Location</div>
+                      <div className="text-xs text-gray-500">Client location</div>
                     </div>
                   </label>
 

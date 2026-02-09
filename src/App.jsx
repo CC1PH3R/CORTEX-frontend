@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { NotificationProvider } from './context/NotificationContext';
 import { Toaster } from 'react-hot-toast';
 import { LayoutProvider } from './context/LayoutContext';
 import ProtectedRoute from './routes/ProtectedRoute';
@@ -43,14 +44,15 @@ function App() {
       <SpeedInsights />
       
       <AuthProvider>
-        <LayoutProvider>
-          <BrowserRouter>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
+        <NotificationProvider>
+          <LayoutProvider>
+            <BrowserRouter>
+              <Routes>
+                {/* Public routes */}
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
 
               {/* Protected routes with dashboard layout */}
               <Route element={<ProtectedRoute />}>
@@ -106,6 +108,7 @@ function App() {
             />
           </BrowserRouter>
         </LayoutProvider>
+      </NotificationProvider>
       </AuthProvider>
     </>
   );

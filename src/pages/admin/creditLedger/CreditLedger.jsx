@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Wallet, Users, TrendingUp, Plus } from 'lucide-react';
+import { Wallet, Users, TrendingUp, Plus, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CreditLedgerService from '../../../services/admin/creditLedger.service';
 import CreditLedgerTable from './components/CreditLedgerTable';
@@ -17,6 +17,7 @@ export default function CreditLedger() {
   const [loading, setLoading] = useState(true);
   const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
   const [allClients, setAllClients] = useState([]);
+  const [activating, setActivating] = useState(false);
 
   useEffect(() => {
     fetchClientsWithBalance();
@@ -76,6 +77,31 @@ export default function CreditLedger() {
     }
     fetchClientsWithBalance();
     toast.success('Balance adjusted successfully');
+  };
+
+  const handleActivateSubscription = async (clientId) => {
+    try {
+      setActivating(true);
+      const response = await CreditLedgerService.activateSubscription(clientId);
+      
+      if (response.success) {
+        toast.success(response.message || 'Subscription activated successfully!');
+        
+        // Refresh data
+        await fetchClientsWithBalance();
+        if (selectedClient === clientId) {
+          await handleSelectClient(clientId);
+        }
+      } else {
+        toast.error(response.error || 'Failed to activate subscription');
+      }
+    } catch (error) {
+      console.error('Error activating subscription:', error);
+      const errorMessage = error.response?.data?.error || error.message || 'Failed to activate subscription';
+      toast.error(errorMessage);
+    } finally {
+      setActivating(false);
+    }
   };
 
   const calculateTotalBalance = () => {
@@ -183,7 +209,7 @@ export default function CreditLedger() {
                     }`}
                   >
                     <div className="flex justify-between items-start">
-                      <div>
+                      <div className="flex-1">
                         <p className="font-medium text-gray-900">{client.username || client.account}</p>
                         <p className="text-xs text-gray-500">{client.account}</p>
                         <p className="text-sm text-gray-600">{client.phone || 'No phone'}</p>
@@ -200,9 +226,22 @@ export default function CreditLedger() {
                           KES {client.creditBalance.toFixed(2)}
                         </p>
                         {client.package && client.creditBalance >= client.package.price && (
-                          <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded">
-                            Ready
-                          </span>
+                          <div className="mt-2 space-y-1">
+                            <span className="inline-block px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded">
+                              Ready
+                            </span>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleActivateSubscription(client.id);
+                              }}
+                              disabled={activating}
+                              className="w-full mt-1 px-2 py-1 text-xs font-medium bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1"
+                            >
+                              <Zap size={12} />
+                              Activate
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -246,10 +285,18 @@ export default function CreditLedger() {
                   </div>
                 </div>
                 {balanceData.hasSufficientBalance && (
-                  <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                  <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between">
                     <p className="text-sm text-green-800 font-medium">
                       ✓ Sufficient balance for package activation
                     </p>
+                    <button
+                      onClick={() => handleActivateSubscription(selectedClient)}
+                      disabled={activating}
+                      className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
+                    >
+                      <Zap size={16} />
+                      {activating ? 'Activating...' : 'Activate Now'}
+                    </button>
                   </div>
                 )}
                 {!balanceData.hasSufficientBalance && balanceData.client.package && (

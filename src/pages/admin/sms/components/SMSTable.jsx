@@ -36,7 +36,13 @@ export default function SMSTable({ messages }) {
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full">
+        <table className="w-full table-fixed">
+          <colgroup>
+            <col style={{ width: '10%' }} />
+            <col style={{ width: '70%' }} />
+            <col style={{ width: '10%' }} />
+            <col style={{ width: '10%' }} />
+          </colgroup>
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -58,12 +64,9 @@ export default function SMSTable({ messages }) {
               <tr key={sms.id} className="hover:bg-gray-50 transition-colors">
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-medium text-gray-900">{sms.recipient}</div>
-                  {sms.messageId && (
-                    <div className="text-xs text-gray-500">{sms.messageId}</div>
-                  )}
                 </td>
                 <td className="px-6 py-4">
-                  <div className="text-sm text-gray-900 max-w-md">
+                  <div className="text-sm text-gray-900 break-words" style={{ whiteSpace: 'pre-line' }}>
                     {sms.message}
                   </div>
                 </td>
