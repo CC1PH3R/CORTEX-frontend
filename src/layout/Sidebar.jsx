@@ -58,7 +58,7 @@ const Sidebar = ({ theme = 'admin' }) => {
   const styles = themeClasses[theme];
 
   return (
-    <div className={`fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 z-30 transition-all duration-300 ${
+    <div className={`fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 z-30 transition-all duration-300 flex flex-col ${
       sidebarCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Nav Menu */}
@@ -90,6 +90,32 @@ const Sidebar = ({ theme = 'admin' }) => {
           })}
         </ul>
       </nav>
+
+      {/* Footer - Essentials */}
+      <div className="border-t border-gray-200 p-4 bg-gray-50">
+        {sidebarCollapsed ? (
+          <div className="flex flex-col items-center gap-1">
+            <div className="text-xs font-semibold text-gray-400" title="Cortex v1.0.0">
+              v1.0
+            </div>
+            <div className="text-xs text-gray-400" title="Since 2025">
+              '25
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-gray-900">CortexAutoBill</span>
+              <span className="text-xs font-semibold text-gray-500 bg-gray-200 px-2 py-0.5 rounded">
+                v1.0.0
+              </span>
+            </div>
+            <div className="text-xs text-gray-500">
+              © 2025-{new Date().getFullYear()} • Since 2025
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
