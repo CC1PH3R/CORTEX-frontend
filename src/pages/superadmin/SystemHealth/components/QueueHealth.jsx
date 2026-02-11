@@ -187,7 +187,7 @@ const QueueHealth = ({ data }) => {
           <ul className="space-y-1">
             {data.alerts.map((alert, index) => (
               <li key={index} className="text-sm text-yellow-700">
-                • {alert}
+                • <span className="font-semibold uppercase">[{alert.severity}]</span> {alert.queue}: {alert.message}
               </li>
             ))}
           </ul>
