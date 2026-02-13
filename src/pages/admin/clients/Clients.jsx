@@ -393,17 +393,17 @@ export default function Clients() {
         </div>
       </div>
 
-      {/* Client Metrics - Revenue vs Non-Revenue Visualization */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Client Metrics - Compact Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {/* Total Clients */}
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+        <div className="bg-white px-3 py-2 rounded-lg border border-gray-200 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total Clients</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">{clients.length}</p>
+              <p className="text-xs font-medium text-gray-600">Total Clients</p>
+              <p className="text-lg font-bold text-gray-900">{clients.length}</p>
             </div>
-            <div className="p-3 bg-gray-100 rounded-full">
-              <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-2 bg-gray-100 rounded-full">
+              <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
@@ -411,23 +411,16 @@ export default function Clients() {
         </div>
 
         {/* Active Subscription Clients (Revenue Generating) */}
-        <div className="bg-gradient-to-br from-green-50 to-green-100 p-4 rounded-lg border border-green-200 shadow-sm">
+        <div className="bg-gradient-to-br from-green-50 to-green-100 px-3 py-2 rounded-lg border border-green-200 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-700">Subscription Clients</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">
+              <p className="text-xs font-medium text-green-700">Subscriptions</p>
+              <p className="text-lg font-bold text-green-900">
                 {clients.filter(c => c.subscription?.some(s => s.status === 'ACTIVE')).length}
               </p>
-              <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clipRule="evenodd" />
-                </svg>
-                Revenue generating
-              </p>
             </div>
-            <div className="p-3 bg-green-200 rounded-full">
-              <svg className="w-6 h-6 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-2 bg-green-200 rounded-full">
+              <svg className="w-4 h-4 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -435,22 +428,16 @@ export default function Clients() {
         </div>
 
         {/* Active Grace Period Clients (Non-Revenue) */}
-        <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-4 rounded-lg border border-amber-200 shadow-sm">
+        <div className="bg-gradient-to-br from-amber-50 to-amber-100 px-3 py-2 rounded-lg border border-amber-200 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-amber-700">Grace Period Clients</p>
-              <p className="text-2xl font-bold text-amber-900 mt-1">
+              <p className="text-xs font-medium text-amber-700">Grace Period</p>
+              <p className="text-lg font-bold text-amber-900">
                 {clients.filter(c => c.graceUntil && new Date(c.graceUntil) > new Date() && !c.subscription?.some(s => s.status === 'ACTIVE')).length}
               </p>
-              <p className="text-xs text-amber-600 mt-1 flex items-center gap-1">
-                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
-                No revenue (temporary)
-              </p>
             </div>
-            <div className="p-3 bg-amber-200 rounded-full">
-              <svg className="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-2 bg-amber-200 rounded-full">
+              <svg className="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
@@ -458,17 +445,16 @@ export default function Clients() {
         </div>
 
         {/* Inactive Clients */}
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+        <div className="bg-white px-3 py-2 rounded-lg border border-gray-200 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Inactive Clients</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">
+              <p className="text-xs font-medium text-gray-600">Inactive</p>
+              <p className="text-lg font-bold text-gray-900">
                 {clients.filter(c => c.routerStatus === 'DISABLED').length}
               </p>
-              <p className="text-xs text-gray-500 mt-1">No active service</p>
             </div>
-            <div className="p-3 bg-gray-100 rounded-full">
-              <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="p-2 bg-gray-100 rounded-full">
+              <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
             </div>
