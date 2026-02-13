@@ -1,7 +1,7 @@
 // src/components/ui/OTPInput.jsx
 import { useRef, useEffect } from 'react';
 
-const OTPInput = ({ value, onChange, length = 6, disabled = false }) => {
+const OTPInput = ({ value, onChange, onComplete, length = 6, disabled = false }) => {
   const inputRefs = useRef([]);
 
   // Initialize refs
@@ -25,11 +25,17 @@ const OTPInput = ({ value, onChange, length = 6, disabled = false }) => {
     // Update value
     const newValue = value.split('');
     newValue[index] = val;
-    onChange(newValue.join(''));
+    const newValueStr = newValue.join('');
+    onChange(newValueStr);
 
     // Auto-focus next input
     if (val && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
+    }
+
+    // Auto-submit when complete
+    if (newValueStr.length === length) {
+      onComplete?.(newValueStr);
     }
   };
 
@@ -66,6 +72,11 @@ const OTPInput = ({ value, onChange, length = 6, disabled = false }) => {
     e.preventDefault();
     const pastedData = e.clipboardData.getData('text/plain').replace(/\D/g, '').slice(0, length);
     onChange(pastedData);
+    
+    // Auto-submit if complete OTP pasted
+    if (pastedData.length === length) {
+      onComplete?.(pastedData);
+    }
     
     // Focus last filled input
     const nextIndex = Math.min(pastedData.length, length - 1);

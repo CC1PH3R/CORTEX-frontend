@@ -84,10 +84,12 @@ const Login = () => {
   };
 
   // Step 2: Verify OTP (with role-based routing)
-  const handleVerifyOTP = async (e) => {
-    e.preventDefault();
+  const handleVerifyOTP = async (e, otpValue) => {
+    e?.preventDefault();
     
-    if (otp.length !== 6) {
+    const codeToVerify = otpValue || otp;
+    
+    if (codeToVerify.length !== 6) {
       setError('Please enter the complete 6-digit code');
       return;
     }
@@ -96,7 +98,7 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      const result = await verifyOTP(email, otp);
+      const result = await verifyOTP(email, codeToVerify);
       
       if (result.success) {
         // Check if user needs to accept legal documents
@@ -309,6 +311,7 @@ const Login = () => {
               <OTPInput
                 value={otp}
                 onChange={setOTP}
+                onComplete={(code) => handleVerifyOTP(null, code)}
                 length={6}
                 disabled={isLoading}
               />
