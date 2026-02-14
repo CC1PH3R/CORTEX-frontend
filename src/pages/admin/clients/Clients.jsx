@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet, Download, X, Upload, Loader2 } from 'lucide-react';
+import { Search, Filter, AlertCircle, CheckCircle, Plus, Edit2, Wallet, Download, X, Upload, Loader2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import ClientService from '../../../services/admin/client.service';
@@ -38,6 +38,10 @@ export default function Clients() {
   const [loadingRouterClients, setLoadingRouterClients] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importSearchTerm, setImportSearchTerm] = useState('');
+
+  // Sorting States
+  const [sortField, setSortField] = useState('account');
+  const [sortDirection, setSortDirection] = useState('asc');
 
   const navigate = useNavigate();
 
@@ -78,15 +82,87 @@ export default function Clients() {
     return matchesSearch && matchesStatus;
   });
 
+  // Sort clients
+  const sortedClients = [...filteredClients].sort((a, b) => {
+    let aValue, bValue;
+
+    switch (sortField) {
+      case 'account':
+        aValue = a.account || '';
+        bValue = b.account || '';
+        break;
+      case 'username':
+        aValue = a.username || '';
+        bValue = b.username || '';
+        break;
+      case 'phone':
+        aValue = a.phone || '';
+        bValue = b.phone || '';
+        break;
+      case 'location':
+        aValue = a.location || '';
+        bValue = b.location || '';
+        break;
+      case 'package':
+        aValue = getPackageDisplayName(a.package);
+        bValue = getPackageDisplayName(b.package);
+        break;
+      case 'subscriptionStart':
+        aValue = a.subscription?.[0]?.startDate || '';
+        bValue = b.subscription?.[0]?.startDate || '';
+        break;
+      case 'subscriptionEnd':
+        aValue = a.subscription?.[0]?.endDate || '';
+        bValue = b.subscription?.[0]?.endDate || '';
+        break;
+      case 'creditBalance':
+        aValue = parseFloat(a.creditBalance || 0);
+        bValue = parseFloat(b.creditBalance || 0);
+        return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+      case 'routerStatus':
+        aValue = a.routerStatus || '';
+        bValue = b.routerStatus || '';
+        break;
+      default:
+        return 0;
+    }
+
+    if (sortDirection === 'asc') {
+      return aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+    } else {
+      return aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
+    }
+  });
+
   // Pagination logic
-  const totalPages = Math.ceil(filteredClients.length / itemsPerPage);
+  const totalPages = Math.ceil(sortedClients.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedClients = filteredClients.slice(startIndex, startIndex + itemsPerPage);
+  const paginatedClients = sortedClients.slice(startIndex, startIndex + itemsPerPage);
 
   // Reset to page 1 when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, statusFilter]);
+  }, [searchTerm, statusFilter, sortField, sortDirection]);
+
+  // Handle column sort
+  const handleSort = (field) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
+    } else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
+  };
+
+  // Render sort icon
+  const renderSortIcon = (field) => {
+    if (sortField !== field) {
+      return <ArrowUpDown size={14} className="text-gray-400" />;
+    }
+    return sortDirection === 'asc' ? 
+      <ArrowUp size={14} className="text-blue-600" /> : 
+      <ArrowDown size={14} className="text-blue-600" />;
+  };
 
   const getStatusBadge = (status) => {
     const statusLower = status.toLowerCase();
@@ -468,35 +544,89 @@ export default function Clients() {
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Account
+                <th 
+                  onClick={() => handleSort('account')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Account
+                    {renderSortIcon('account')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Username
+                <th 
+                  onClick={() => handleSort('username')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Username
+                    {renderSortIcon('username')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Phone
+                <th 
+                  onClick={() => handleSort('phone')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Phone
+                    {renderSortIcon('phone')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Location
+                <th 
+                  onClick={() => handleSort('location')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Location
+                    {renderSortIcon('location')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Package
+                <th 
+                  onClick={() => handleSort('package')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Package
+                    {renderSortIcon('package')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Subscription Start
+                <th 
+                  onClick={() => handleSort('subscriptionStart')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Subscription Start
+                    {renderSortIcon('subscriptionStart')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Subscription End
+                <th 
+                  onClick={() => handleSort('subscriptionEnd')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Subscription End
+                    {renderSortIcon('subscriptionEnd')}
+                  </div>
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Credit Balance
+                <th 
+                  onClick={() => handleSort('creditBalance')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Credit Balance
+                    {renderSortIcon('creditBalance')}
+                  </div>
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Grace Status
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Router Status
+                <th 
+                  onClick={() => handleSort('routerStatus')}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    Router Status
+                    {renderSortIcon('routerStatus')}
+                  </div>
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
@@ -666,7 +796,7 @@ export default function Clients() {
         
         {/* Results count */}
         <div className="px-6 py-3 text-sm text-gray-600">
-          Showing {paginatedClients.length} of {filteredClients.length} clients
+          Showing {paginatedClients.length} of {sortedClients.length} clients
         </div>
       </div>
 

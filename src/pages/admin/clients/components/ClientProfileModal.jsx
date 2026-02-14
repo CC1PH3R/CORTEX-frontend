@@ -3,6 +3,7 @@ import { X, User, Package as PackageIcon, Wifi, Clock, DollarSign } from 'lucide
 import ClientService from '../../../../services/admin/client.service';
 import GraceTab from './GraceTab';
 import BalanceTab from './BalanceTab';
+import SubscriptionsTab from './SubscriptionsTab';
 
 const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -63,6 +64,19 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
             Overview
           </button>
           <button
+            onClick={() => setActiveTab('subscriptions')}
+            className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors relative ${
+              activeTab === 'subscriptions'
+                ? 'border-blue-600 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Subscriptions
+            {activeSubscription && (
+              <span className="absolute top-2 right-0 w-2 h-2 bg-green-500 rounded-full" />
+            )}
+          </button>
+          <button
             onClick={() => setActiveTab('grace')}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors relative ${
               activeTab === 'grace'
@@ -72,7 +86,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
           >
             Grace Period
             {hasActiveGrace && (
-              <span className="absolute top-2 right-0 w-2 h-2 bg-green-500 rounded-full" />
+              <span className="absolute top-2 right-0 w-2 h-2 bg-amber-500 rounded-full" />
             )}
           </button>
           <button
@@ -129,7 +143,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
                     )}
                   </div>
                   {hasActiveGrace && (
-                    <p className="text-xs text-green-600 mt-1">Grace period active</p>
+                    <p className="text-xs text-amber-600 mt-1">Grace period active</p>
                   )}
                 </div>
 
@@ -189,6 +203,12 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === 'subscriptions' && (
+            <SubscriptionsTab 
+              client={client}
+            />
           )}
 
           {activeTab === 'grace' && (

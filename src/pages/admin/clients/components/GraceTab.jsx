@@ -126,21 +126,21 @@ const GraceTab = ({ client, onUpdate }) => {
       </div>
       {/* Active Grace Status */}
       {hasActiveGrace && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <CheckCircle className="text-green-600" size={20} />
-                <h3 className="font-semibold text-green-900">Active Grace Period</h3>
+                <CheckCircle className="text-amber-600" size={20} />
+                <h3 className="font-semibold text-amber-900">Active Grace Period</h3>
               </div>
-              <p className="text-sm text-green-800 mb-1">
+              <p className="text-sm text-amber-800 mb-1">
                 <strong>{client.graceDaysGranted} day(s)</strong>
               </p>
-              <p className="text-xs text-green-700">
+              <p className="text-xs text-amber-700">
                 Expires: {new Date(client.graceUntil).toLocaleString()}
               </p>
               {client.graceReason && (
-                <p className="text-xs text-green-600 mt-2 italic">
+                <p className="text-xs text-amber-600 mt-2 italic">
                   Reason: {client.graceReason}
                 </p>
               )}
@@ -231,7 +231,7 @@ const GraceTab = ({ client, onUpdate }) => {
             {graceHistory.map((log) => (
               <div key={log.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
                 <div className="flex-shrink-0 mt-1">
-                  {log.status === 'ACTIVE' && <CheckCircle size={16} className="text-green-600" />}
+                  {log.status === 'ACTIVE' && <CheckCircle size={16} className="text-amber-600" />}
                   {log.status === 'EXPIRED' && <Clock size={16} className="text-gray-400" />}
                   {log.status === 'REVOKED' && <XCircle size={16} className="text-red-600" />}
                 </div>
@@ -241,7 +241,7 @@ const GraceTab = ({ client, onUpdate }) => {
                       {log.daysGranted} day(s)
                     </span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
-                      log.status === 'ACTIVE' ? 'bg-green-100 text-green-700' :
+                      log.status === 'ACTIVE' ? 'bg-amber-100 text-amber-700' :
                       log.status === 'EXPIRED' ? 'bg-gray-100 text-gray-600' :
                       'bg-red-100 text-red-700'
                     }`}>

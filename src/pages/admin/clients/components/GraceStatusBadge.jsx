@@ -8,15 +8,16 @@ const GraceStatusBadge = ({ client }) => {
   if (hasActiveGrace) {
     return (
       <div className="flex items-center gap-1.5">
-        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-        <span className="text-xs font-medium text-green-700">
+        <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse" />
+        <span className="text-xs font-medium text-amber-700">
           Grace: {client.graceDaysGranted}d left
         </span>
       </div>
     );
   }
 
-  // No active grace
+  // No active graceconst SubscriptionsTab = ({ client }) => {
+
   return (
     <span className="text-xs text-gray-400">
       —
