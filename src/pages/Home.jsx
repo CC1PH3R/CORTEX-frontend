@@ -56,25 +56,15 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="text-center">
             <h1 className="text-5xl sm:text-6xl font-extrabold text-neutral-900 mb-6">
-              <span className="text-orange-600">Cortex Auto Bill</span> System
+              <span className="text-orange-600">Cortex Auto Bill</span>
             </h1>
             <p className="text-xl sm:text-2xl text-neutral-700 mb-4 max-w-3xl mx-auto">
               Complete ISP Billing & Network Management Platform
             </p>
-            <p className="text-lg text-neutral-600 mb-12 max-w-2xl mx-auto">
+            <p className="text-lg text-neutral-600 mb-2 max-w-2xl mx-auto">
               Streamline your Internet Service Provider operations with automated billing, 
               MikroTik integration, M-Pesa payments, and comprehensive client management.
             </p>
-            
-            <Link 
-              to="/login" 
-              className="inline-flex items-center px-8 py-4 bg-orange-600 hover:bg-orange-700 
-              text-white text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl 
-              transition-all duration-200 transform hover:scale-105"
-            >
-              Get Started
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Link>
           </div>
         </div>
       </div>
@@ -82,7 +72,7 @@ const Home = () => {
       {/* Payment Success Showcase Section */}
       <div className="bg-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="text-center mb-4">
             <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 mb-4">
               Seamless Payment Experience
             </h2>
@@ -93,42 +83,33 @@ const Home = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
-              <picture>
-                <source srcSet="/client1.webp" type="image/webp" />
-                <img 
-                  src="/client1.png" 
-                  alt="Customer initiating payment" 
-                  className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-                />
-              </picture>
+              <img 
+                src="/client1.webp" 
+                alt="Customer initiating payment" 
+                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+              />
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
                 <p className="text-white font-semibold text-lg">Easy Payment Initiation</p>
               </div>
             </div>
             
             <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
-              <picture>
-                <source srcSet="/client2.webp" type="image/webp" />
-                <img 
-                  src="/client2.png" 
-                  alt="Payment processing" 
-                  className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-                />
-              </picture>
+              <img 
+                src="/client2.webp" 
+                alt="Payment processing" 
+                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+              />
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
                 <p className="text-white font-semibold text-lg">Secure Processing</p>
               </div>
             </div>
             
             <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
-              <picture>
-                <source srcSet="/client3.webp" type="image/webp" />
-                <img 
-                  src="/client3.png" 
-                  alt="Payment successful confirmation" 
-                  className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-                />
-              </picture>
+              <img 
+                src="/client3.webp" 
+                alt="Payment successful confirmation" 
+                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+              />
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
                 <p className="text-white font-semibold text-lg">Instant Confirmation</p>
               </div>
@@ -293,16 +274,6 @@ const Home = () => {
                 <span className="text-sm">Free security patches</span>
               </div>
             </div>
-
-            <Link 
-              to="/login" 
-              className="w-full flex justify-center items-center py-4 px-6 bg-orange-600 
-              hover:bg-orange-700 text-white text-lg font-semibold rounded-xl shadow-lg 
-              hover:shadow-xl transition-all duration-200"
-            >
-              Start Managing Your Clients
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Link>
           </div>
         </div>
       </div>

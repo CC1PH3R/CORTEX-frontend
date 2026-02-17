@@ -78,14 +78,11 @@ const ForgotPassword = () => {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
       {/* Background Image - Distributed Network */}
       <div className="absolute inset-0 z-0">
-        <picture>
-          <source srcSet="/interconnected.webp" type="image/webp" />
-          <img 
-            src="/interconnected.png" 
-            alt="Distributed network connections" 
-            className="w-full h-full object-cover opacity-80"
-          />
-        </picture>
+        <img 
+          src="/interconnected.webp" 
+          alt="Distributed network connections" 
+          className="w-full h-full object-cover opacity-80"
+        />
       </div>
       
       <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">

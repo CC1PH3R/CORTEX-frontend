@@ -152,14 +152,11 @@ const ResetPassword = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <picture>
-            <source srcSet="/interconnected.webp" type="image/webp" />
-            <img 
-              src="/interconnected.png" 
-              alt="Distributed network connections" 
-              className="w-full h-full object-cover opacity-80"
-            />
-          </picture>
+          <img 
+            src="/interconnected.webp" 
+            alt="Distributed network connections" 
+            className="w-full h-full object-cover opacity-80"
+          />
         </div>
         <div className="text-center relative z-10">
           <Loader2 className="h-12 w-12 text-orange-600 animate-spin mx-auto mb-4" />
@@ -174,14 +171,11 @@ const ResetPassword = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <picture>
-            <source srcSet="/interconnected.webp" type="image/webp" />
-            <img 
-              src="/interconnected.png" 
-              alt="Distributed network connections" 
-              className="w-full h-full object-cover opacity-70"
-            />
-          </picture>
+          <img 
+            src="/interconnected.webp" 
+            alt="Distributed network connections" 
+            className="w-full h-full object-cover opacity-70"
+          />
         </div>
         
         <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
@@ -219,14 +213,11 @@ const ResetPassword = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <picture>
-            <source srcSet="/interconnected.webp" type="image/webp" />
-            <img 
-              src="/interconnected.png" 
-              alt="Distributed network connections" 
-              className="w-full h-full object-cover opacity-70"
-            />
-          </picture>
+          <img 
+            src="/interconnected.webp" 
+            alt="Distributed network connections" 
+            className="w-full h-full object-cover opacity-70"
+          />
         </div>
         
         <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
@@ -250,14 +241,11 @@ const ResetPassword = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <picture>
-          <source srcSet="/interconnected.webp" type="image/webp" />
-          <img 
-            src="/interconnected.png" 
-            alt="Distributed network connections" 
-            className="w-full h-full object-cover opacity-70"
-          />
-        </picture>
+        <img 
+          src="/interconnected.webp" 
+          alt="Distributed network connections" 
+          className="w-full h-full object-cover opacity-70"
+        />
       </div>
       
       <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
