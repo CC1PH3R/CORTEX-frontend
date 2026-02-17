@@ -166,7 +166,7 @@ const MikroTikPage = () => {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           <StatusCard
             title="System Health"
-            color="green"Connection
+            color="green"
             icon={<Activity size={24} />}
             items={[
               { label: 'Status', value: health.status },
