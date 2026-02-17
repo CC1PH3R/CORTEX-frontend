@@ -79,6 +79,55 @@ const Home = () => {
         </div>
       </div>
 
+      {/* Payment Success Showcase Section */}
+      <div className="bg-white py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 mb-4">
+              Seamless Payment Experience
+            </h2>
+            <p className="text-lg text-neutral-600 max-w-2xl mx-auto">
+              Watch your customers effortlessly manage their subscriptions with integrated M-Pesa payments
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
+              <img 
+                src="/client1.png" 
+                alt="Customer initiating payment" 
+                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                <p className="text-white font-semibold text-lg">Easy Payment Initiation</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
+              <img 
+                src="/client2.png" 
+                alt="Payment processing" 
+                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                <p className="text-white font-semibold text-lg">Secure Processing</p>
+              </div>
+            </div>
+            
+            <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
+              <img 
+                src="/client3.png" 
+                alt="Payment successful confirmation" 
+                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+              />
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
+                <p className="text-white font-semibold text-lg">Instant Confirmation</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Features Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">

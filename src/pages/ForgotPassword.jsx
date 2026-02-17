@@ -19,6 +19,8 @@ const ForgotPassword = () => {
     return regex.test(email);
   };
 
+  const [emailTouched, setEmailTouched] = useState(false);
+
   const handleEmailChange = (e) => {
     const value = e.target.value;
     setEmail(value);
@@ -26,7 +28,17 @@ const ForgotPassword = () => {
     if (error) setError('');
     if (successMessage) setSuccessMessage('');
     
-    if (value && !validateEmail(value)) {
+    // Clear error when user starts typing again
+    if (emailError && emailTouched) {
+      setEmailError('');
+    }
+  };
+
+  const handleEmailBlur = () => {
+    setEmailTouched(true);
+    
+    // Only validate if field is not empty
+    if (email && !validateEmail(email)) {
       setEmailError('Please enter a valid email address');
     } else {
       setEmailError('');
@@ -63,17 +75,23 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4">
-      <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-xl">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+      {/* Background Image - Distributed Network */}
+      <div className="absolute inset-0 z-0">
+        <img 
+          src="/interconnected.png" 
+          alt="Distributed network connections" 
+          className="w-full h-full object-cover opacity-80"
+        />
+      </div>
+      
+      <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-100 rounded-full mb-4">
-            <Lock className="h-8 w-8 text-orange-600" />
-          </div>
-          <h2 className="text-3xl font-bold text-neutral-800 mb-2">
+          <h2 className="text-3xl font-bold text-neutral-900 mb-2 drop-shadow-sm">
             {emailSent ? 'Check Your Email' : 'Forgot Password?'}
           </h2>
-          <p className="text-neutral-600">
+          <p className="text-neutral-700 drop-shadow-sm">
             {emailSent 
               ? 'We\'ve sent password reset instructions to your email'
               : 'Enter your email address and we\'ll send you a link to reset your password'}
@@ -82,7 +100,7 @@ const ForgotPassword = () => {
 
         {/* Success Message */}
         {successMessage && (
-          <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6 flex items-start">
+          <div className="bg-green-500/20 backdrop-blur-md border border-green-400/40 text-green-900 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
             <CheckCircle2 className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
             <div className="text-sm">{successMessage}</div>
           </div>
@@ -90,7 +108,7 @@ const ForgotPassword = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 flex items-start">
+          <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
             <AlertCircle className="h-5 w-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
             <div className="text-sm">{error}</div>
           </div>
@@ -101,12 +119,12 @@ const ForgotPassword = () => {
             {/* Email Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <label htmlFor="email" className="block text-sm font-medium text-neutral-700">
+                <label htmlFor="email" className="block text-sm font-semibold text-neutral-800 drop-shadow-sm">
                   Email address
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Mail className={`h-5 w-5 ${emailError ? 'text-red-500' : 'text-orange-500'}`} />
+                    <Mail className={`h-5 w-5 ${emailError && emailTouched ? 'text-red-600' : 'text-neutral-700'}`} />
                   </div>
                   <input
                     id="email"
@@ -117,24 +135,27 @@ const ForgotPassword = () => {
                     required
                     value={email}
                     onChange={handleEmailChange}
-                    className={`block w-full pl-10 pr-3 py-3 border ${
-                      emailError ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 
-                      'border-neutral-300 focus:ring-orange-500 focus:border-orange-500'
-                    } rounded-lg placeholder-neutral-400 focus:outline-none focus:ring-2 transition-colors`}
+                    onBlur={handleEmailBlur}
+                    className={`block w-full pl-10 pr-3 py-3 bg-white/30 backdrop-blur-md border ${
+                      emailError && emailTouched ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
+                      'border-white/40 focus:ring-orange-500 focus:border-orange-400'
+                    } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
                   />
                 </div>
-                {emailError && (
-                  <p className="text-red-500 text-sm mt-1 flex items-center">
-                    <AlertCircle className="w-4 h-4 mr-1" />
-                    {emailError}
-                  </p>
+                {emailError && emailTouched && (
+                  <div className="bg-red-100/80 backdrop-blur-sm rounded-lg px-3 py-2 mt-1">
+                    <p className="text-red-800 text-sm font-medium flex items-center">
+                      <AlertCircle className="w-4 h-4 mr-1 flex-shrink-0" />
+                      {emailError}
+                    </p>
+                  </div>
                 )}
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-70 disabled:cursor-not-allowed transition-colors"
+                className="w-full flex justify-center items-center py-3 px-4 border border-orange-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-orange-600/90 backdrop-blur-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
               >
                 {isLoading ? (
                   <>
@@ -151,7 +172,7 @@ const ForgotPassword = () => {
             <div className="mt-6">
               <Link
                 to="/login"
-                className="flex items-center justify-center text-sm text-neutral-600 hover:text-orange-600 transition-colors"
+                className="flex items-center justify-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
               >
                 <ArrowLeft className="h-4 w-4 mr-1" />
                 Back to login
@@ -172,14 +193,14 @@ const ForgotPassword = () => {
                 </ol>
               </div>
 
-              <p className="text-sm text-neutral-600 text-center">
+              <p className="text-sm text-neutral-700 text-center drop-shadow-sm">
                 Didn't receive the email? Check your spam folder or{' '}
                 <button
                   onClick={() => {
                     setEmailSent(false);
                     setSuccessMessage('');
                   }}
-                  className="text-orange-600 hover:text-orange-700 font-medium"
+                  className="text-orange-700 hover:text-orange-800 font-semibold"
                 >
                   try again
                 </button>
@@ -187,7 +208,7 @@ const ForgotPassword = () => {
 
               <Link
                 to="/login"
-                className="block text-center text-sm text-neutral-600 hover:text-orange-600 transition-colors"
+                className="block text-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
               >
                 <ArrowLeft className="h-4 w-4 inline mr-1" />
                 Back to login
