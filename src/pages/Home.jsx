@@ -93,33 +93,42 @@ const Home = () => {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
-              <img 
-                src="/client1.png" 
-                alt="Customer initiating payment" 
-                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-              />
+              <picture>
+                <source srcSet="/client1.webp" type="image/webp" />
+                <img 
+                  src="/client1.png" 
+                  alt="Customer initiating payment" 
+                  className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+                />
+              </picture>
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
                 <p className="text-white font-semibold text-lg">Easy Payment Initiation</p>
               </div>
             </div>
             
             <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
-              <img 
-                src="/client2.png" 
-                alt="Payment processing" 
-                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-              />
+              <picture>
+                <source srcSet="/client2.webp" type="image/webp" />
+                <img 
+                  src="/client2.png" 
+                  alt="Payment processing" 
+                  className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+                />
+              </picture>
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
                 <p className="text-white font-semibold text-lg">Secure Processing</p>
               </div>
             </div>
             
             <div className="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300">
-              <img 
-                src="/client3.png" 
-                alt="Payment successful confirmation" 
-                className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
-              />
+              <picture>
+                <source srcSet="/client3.webp" type="image/webp" />
+                <img 
+                  src="/client3.png" 
+                  alt="Payment successful confirmation" 
+                  className="w-full h-auto object-cover transform group-hover:scale-105 transition-transform duration-300"
+                />
+              </picture>
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6">
                 <p className="text-white font-semibold text-lg">Instant Confirmation</p>
               </div>
