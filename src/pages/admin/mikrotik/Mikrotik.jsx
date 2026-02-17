@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { RefreshCw, Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
 import MikroTikService from '../../../services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
 import toast from 'react-hot-toast';
@@ -87,82 +87,119 @@ const MikroTikPage = () => {
   }, [checkConnection]);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">
-            MikroTik Router Status
-          </h1>
-          <div className="mt-2 flex items-center gap-4">
-            <div className="flex items-center">
-              <div
-                className={`mr-2 h-3 w-3 rounded-full ${
-                  isConnected ? 'bg-green-500' : 'bg-red-500'
-                }`}
-              ></div>
-              <span className="text-sm text-gray-600">
-                {isConnected ? 'Connected' : 'Disconnected'}
-              </span>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header Section */}
+        <div className="mb-8">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-blue-600">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div className="flex items-center gap-4">
+                <div className={`p-4 rounded-xl ${isConnected ? 'bg-green-100' : 'bg-red-100'}`}>
+                  {isConnected ? (
+                    <Router className="text-green-600" size={32} />
+                  ) : (
+                    <Router className="text-red-600" size={32} />
+                  )}
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-800 mb-1">
+                    MikroTik Router Control Panel
+                  </h1>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={`h-3 w-3 rounded-full ${
+                          isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+                        }`}
+                      ></div>
+                      <span className={`text-sm font-semibold ${
+                        isConnected ? 'text-green-600' : 'text-red-600'
+                      }`}>
+                        {isConnected ? 'Router Online' : 'Router Offline'}
+                      </span>
+                    </div>
+                    {health.lastUpdate && (
+                      <span className="text-xs text-gray-500">
+                        Last updated: {new Date(health.lastUpdate).toLocaleString()}
+                      </span>
+                    )}
+                  </div>
+                  {lastError && (
+                    <div className="mt-2 inline-flex items-center gap-2 text-xs text-red-600 bg-red-50 px-3 py-1 rounded-full">
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                      </svg>
+                      {lastError}
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              <div className="flex gap-3">
+                <button
+                  onClick={() => checkConnection(true)}
+                  disabled={isLoading}
+                  className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105 font-semibold"
+                >
+                  <RefreshCw size={18} className={isLoading ? 'animate-spin' : ''} />
+                  Refresh
+                </button>
+                
+                <button
+                  onClick={testConnection}
+                  disabled={isLoading}
+                  className={`flex items-center gap-2 px-5 py-3 rounded-xl text-white shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed font-semibold ${
+                    isConnected 
+                      ? 'bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800' 
+                      : 'bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800'
+                  }`}
+                >
+                  {isConnected ? <Wifi size={18} /> : <WifiOff size={18} />}
+                  Test
+                </button>
+              </div>
             </div>
-            {lastError && (
-              <span className="text-xs text-red-500">
-                Error: {lastError}
-              </span>
-            )}
           </div>
         </div>
-        
-        <div className="flex gap-2">
-          <button
-            onClick={() => checkConnection(true)}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
-            Refresh
-          </button>
+
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <StatusCard
+            title="System Health"
+            color="green"
+            icon={<Activity size={24} />}
+            items={[
+              { label: 'Status', value: health.status },
+              { label: 'CPU Load', value: health.cpuLoad !== 'N/A' ? `${health.cpuLoad}%` : 'N/A' },
+              { label: 'Free Memory', value: health.freeMemory !== 'N/A' ? `${health.freeMemory}` : 'N/A' },
+              { label: 'Total Memory', value: health.totalMemory !== 'N/A' ? `${health.totalMemory}` : 'N/A' }
+            ]}
+          />
           
-          <button
-            onClick={testConnection}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isConnected ? <Wifi size={16} /> : <WifiOff size={16} />}
-            Test Connection
-          </button>
+          <StatusCard
+            title="System Information"
+            color="blue"
+            icon={<Server size={24} />}
+            items={[
+              { label: 'Board Name', value: health.boardName },
+              { label: 'Version', value: health.version },
+              { label: 'Uptime', value: health.uptime },
+              { label: 'Host', value: import.meta.env.VITE_REACT_APP_MIKROTIK_HOST || 'Not configured' }
+            ]}
+          />
+
+          <StatusCard
+            title="Connection Details"
+            color="purple"
+            icon={<Clock size={24} />}
+            items={[
+              { label: 'Last Check', value: health.lastUpdate ? new Date(health.lastUpdate).toLocaleTimeString() : 'Never' },
+              { label: 'Auto Refresh', value: '30 seconds' },
+              { label: 'Timeout', value: '5 seconds' },
+              { label: 'Port', value: import.meta.env.VITE_REACT_APP_MIKROTIK_PORT || '8728' }
+            ]}
+          />
         </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <StatusCard
-          title="System Health"
-          items={[
-            { label: 'Status', value: health.status },
-            { label: 'CPU Load', value: health.cpuLoad !== 'N/A' ? `${health.cpuLoad}%` : 'N/A' },
-            { label: 'Free Memory', value: health.freeMemory !== 'N/A' ? `${health.freeMemory} MB` : 'N/A' },
-            { label: 'Total Memory', value: health.totalMemory !== 'N/A' ? `${health.totalMemory} MB` : 'N/A' }
-          ]}
-        />
-        
-        <StatusCard
-          title="System Info"
-          items={[
-            { label: 'Board Name', value: health.boardName },
-            { label: 'Version', value: health.version },
-            { label: 'Uptime', value: health.uptime },
-            { label: 'Host', value: import.meta.env.VITE_REACT_APP_MIKROTIK_HOST || 'Not configured' }
-          ]}
-        />
-
-        <StatusCard
-          title="Connection Details"
-          items={[
-            { label: 'Last Check', value: health.lastUpdate ? new Date(health.lastUpdate).toLocaleTimeString() : 'Never' },
-            { label: 'Auto Refresh', value: '30 seconds' },
-            { label: 'Timeout', value: '5 seconds' },
-            { label: 'Port', value: import.meta.env.VITE_REACT_APP_MIKROTIK_PORT || '8728' }
-          ]}
-        />
       </div>
     </div>
   );
