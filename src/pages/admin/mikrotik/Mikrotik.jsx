@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, Wifi, WifiOff, Router, Activity, Info, Clock, Server, Cpu, HardDrive, Zap } from 'lucide-react';
+import { RefreshCw, Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
 import MikroTikService from '../../../services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
 import toast from 'react-hot-toast';
