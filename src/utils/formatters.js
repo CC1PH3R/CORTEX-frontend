@@ -63,6 +63,25 @@ export const formatDate = (date, format = 'full') => {
 export const formatRelativeTime = (date) => {
   const now = new Date();
   const diffMs = now - date;
+
+  if (diffMs < 0) {
+    const absDiffSec = Math.floor(-diffMs / 1000);
+    const absDiffMin = Math.floor(absDiffSec / 60);
+    const absDiffHour = Math.floor(absDiffMin / 60);
+    const absDiffDay = Math.floor(absDiffHour / 24);
+
+    if (absDiffSec < 60) return 'In a moment';
+    if (absDiffMin < 60) return `In ${absDiffMin} minute${absDiffMin > 1 ? 's' : ''}`;
+    if (absDiffHour < 24) return `In ${absDiffHour} hour${absDiffHour > 1 ? 's' : ''}`;
+    if (absDiffDay < 7) return `In ${absDiffDay} day${absDiffDay > 1 ? 's' : ''}`;
+    const absDiffWeek = Math.floor(absDiffDay / 7);
+    if (absDiffDay < 30) return `In ${absDiffWeek} week${absDiffWeek > 1 ? 's' : ''}`;
+    const absDiffMonth = Math.floor(absDiffDay / 30);
+    if (absDiffDay < 365) return `In ${absDiffMonth} month${absDiffMonth > 1 ? 's' : ''}`;
+    const absDiffYear = Math.floor(absDiffDay / 365);
+    return `In ${absDiffYear} year${absDiffYear > 1 ? 's' : ''}`;
+  }
+
   const diffSec = Math.floor(diffMs / 1000);
   const diffMin = Math.floor(diffSec / 60);
   const diffHour = Math.floor(diffMin / 60);
