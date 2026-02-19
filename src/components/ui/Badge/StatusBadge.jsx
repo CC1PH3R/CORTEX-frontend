@@ -1,3 +1,4 @@
+import PropTypes from 'prop-types';
 import Badge from './Badge';
 import { CheckCircle, XCircle, Clock, AlertCircle, Info } from 'lucide-react';
 
@@ -40,3 +41,15 @@ export default function StatusBadge({ status, customMapping = {}, size = 'md' })
     </Badge>
   );
 }
+
+StatusBadge.propTypes = {
+  status: PropTypes.string.isRequired,
+  customMapping: PropTypes.objectOf(
+    PropTypes.shape({
+      variant: PropTypes.string,
+      icon: PropTypes.node,
+      label: PropTypes.string
+    })
+  ),
+  size: PropTypes.oneOf(['sm', 'md', 'lg'])
+};
