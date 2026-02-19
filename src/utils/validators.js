@@ -109,7 +109,7 @@ export const validateNumber = (value, options = {}) => {
   }
   
   if (positive && num <= 0) {
-    return 'Must be a positive number';
+    return 'Must be greater than zero';
   }
   
   if (min !== undefined && num < min) {
