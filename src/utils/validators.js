@@ -108,7 +108,7 @@ export const validateNumber = (value, options = {}) => {
     return 'Must be a whole number';
   }
   
-  if (positive && num < 0) {
+  if (positive && num <= 0) {
     return 'Must be a positive number';
   }
   
