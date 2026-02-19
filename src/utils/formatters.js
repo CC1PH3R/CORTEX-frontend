@@ -115,6 +115,10 @@ export const formatPhone = (phone) => {
 // Remember to prepend +254 in sms sending functions if not already included in the phone number.
 //
 
+// NOTE: Month and year conversions use fixed approximations (30 days/month,
+// 365 days/year) and do not account for varying month lengths or leap years.
+// This is intentional for general display purposes; do not use for precise
+// calendar calculations.
 export const formatDuration = (days) => {
   if (!days) return '0 days';
   
