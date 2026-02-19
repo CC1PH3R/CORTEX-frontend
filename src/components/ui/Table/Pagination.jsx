@@ -92,6 +92,8 @@ export default function Pagination({
                   size="sm"
                   onClick={() => onPageChange(page)}
                   className="min-w-[2.5rem]"
+                  aria-label={`Go to page ${page}`}
+                  aria-current={page === currentPage ? 'page' : undefined}
                 >
                   {page}
                 </Button>
