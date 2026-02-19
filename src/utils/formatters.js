@@ -163,5 +163,7 @@ export const getDaysRemaining = (endDate) => {
 
 export const formatBalance = (balance) => {
   if (balance === undefined || balance === null) return '0.00';
-  return parseFloat(balance).toFixed(2);
+  const parsed = parseFloat(balance);
+  if (isNaN(parsed)) return '0.00';
+  return parsed.toFixed(2);
 };
