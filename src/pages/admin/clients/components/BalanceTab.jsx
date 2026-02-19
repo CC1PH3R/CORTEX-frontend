@@ -1,5 +1,6 @@
 import { DollarSign, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../../components/ui/Button';
 
 const BalanceTab = ({ client }) => {
   const navigate = useNavigate();
@@ -38,13 +39,14 @@ const BalanceTab = ({ client }) => {
       </div>
 
       {/* View Full Ledger Button */}
-      <button
+      <Button
+        variant="outline"
         onClick={handleViewFullLedger}
-        className="w-full px-4 py-3 bg-white border-2 border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-colors flex items-center justify-center gap-2"
+        className="w-full py-3 border-2"
       >
         <ExternalLink size={18} />
         View Full Credit Ledger
-      </button>
+      </Button>
 
       {/* Quick Info */}
       <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">

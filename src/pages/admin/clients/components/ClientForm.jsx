@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
-import { X, User, Phone, Lock, Package as PackageIcon } from 'lucide-react';
+import { User, Phone, Lock, Package as PackageIcon } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
 import ClientService from '../../../../services/admin/client.service';
 import PackageService from '../../../../services/admin/package.service';
 
-export default function ClientForm({ client = null, onClose, onSuccess }) {
+export default function ClientForm({ isOpen = false, client = null, onClose, onSuccess }) {
   const isEditMode = !!client;
 
   const [formData, setFormData] = useState({
@@ -268,26 +270,20 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
   };
 
   return (
-    <div className="relative">
-      {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-gray-200">
+    <Modal isOpen={isOpen} onClose={onClose} size="xl">
+      <ModalHeader>
         <h2 className="text-lg font-semibold text-gray-900">
           {isEditMode ? 'Edit Client' : 'Add New Client'}
         </h2>
-        <button
-          onClick={onClose}
-          className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-md transition-colors"
-        >
-          <X size={20} />
-        </button>
-      </div>
+      </ModalHeader>
 
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6">
-        {/* Global Error Message */}
-        {error && (
-          <div className="p-3 mb-5 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-800">{error}</p>
+      <ModalBody>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Global Error Message */}
+          {error && (
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-800">{error}</p>
           </div>
         )}
 
@@ -493,30 +489,26 @@ export default function ClientForm({ client = null, onClose, onSuccess }) {
 
         {/* Action Buttons */}
         <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-          <button
-            type="button"
+          <Button
+            variant="outline"
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             disabled={isSubmitting}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+            loading={isSubmitting}
           >
-            {isSubmitting ? (
-              <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                {isEditMode ? 'Updating...' : 'Creating...'}
-              </>
-            ) : (
-              isEditMode ? 'Update Client' : 'Create Client'
-            )}
-          </button>
+            {isSubmitting
+              ? (isEditMode ? 'Updating...' : 'Creating...')
+              : (isEditMode ? 'Update Client' : 'Create Client')
+            }
+          </Button>
         </div>
       </form>
-    </div>
+      </ModalBody>
+    </Modal>
   );
 }

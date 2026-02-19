@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { Clock, CheckCircle, XCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import GraceService from '../../../../services/admin/grace.service';
+import { Button } from '../../../../components/ui/Button';
+import { Modal, ModalBody } from '../../../../components/ui/Modal';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 
 const GraceTab = ({ client, onUpdate }) => {
   const [graceHistory, setGraceHistory] = useState([]);
@@ -145,13 +148,15 @@ const GraceTab = ({ client, onUpdate }) => {
                 </p>
               )}
             </div>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setShowRevokeConfirm(true)}
               disabled={actionLoading}
-              className="px-3 py-1.5 text-sm font-medium text-red-700 border border-red-300 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+              className="text-red-700 border-red-300 hover:bg-red-50"
             >
               Revoke
-            </button>
+            </Button>
           </div>
         </div>
       )}
@@ -198,20 +203,14 @@ const GraceTab = ({ client, onUpdate }) => {
               )}
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={actionLoading}
-              className="w-full px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              loading={actionLoading}
+              className="w-full"
             >
-              {actionLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Granting...
-                </>
-              ) : (
-                'Grant Grace Period'
-              )}
-            </button>
+              Grant Grace Period
+            </Button>
           </form>
         </div>
       )}
@@ -221,8 +220,8 @@ const GraceTab = ({ client, onUpdate }) => {
         <h3 className="font-semibold text-gray-900 mb-4">Grace History</h3>
         
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+          <div className="py-8">
+            <LoadingSpinner />
           </div>
         ) : graceHistory.length === 0 ? (
           <p className="text-sm text-gray-500 text-center py-8">No grace history</p>
@@ -267,109 +266,96 @@ const GraceTab = ({ client, onUpdate }) => {
       </div>
 
       {/* Grant Grace Confirmation Dialog */}
-      {showGrantConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <div className="mb-4">
-              <div className="flex items-center gap-2 mb-2">
-                <svg className="w-6 h-6 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
-                <h3 className="text-lg font-semibold text-gray-900">Confirm Grace Period</h3>
-              </div>
-              <p className="text-sm text-gray-600 mb-3">
-                You are about to grant <strong className="text-amber-600">{days} day(s)</strong> of grace period to this client.
-              </p>
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg mb-3">
-                <p className="text-xs font-medium text-amber-900 mb-2">Important Reminders:</p>
-                <ul className="text-xs text-amber-800 space-y-1 list-disc list-inside">
-                  <li>Grace periods do NOT generate revenue</li>
-                  <li>Use only for legitimate payment delays or service issues</li>
-                  <li>Consider if this will help retain a paying customer</li>
-                  <li>This action will be logged and auditable</li>
-                </ul>
-              </div>
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <p className="text-xs font-medium text-gray-700 mb-1">Reason:</p>
-                <p className="text-sm text-gray-900 italic">\"{reason}\"</p>
-              </div>
+      <Modal isOpen={showGrantConfirm} onClose={() => setShowGrantConfirm(false)} size="sm" showCloseButton={false}>
+        <ModalBody>
+          <div className="mb-4">
+            <div className="flex items-center gap-2 mb-2">
+              <svg className="w-6 h-6 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              <h3 className="text-lg font-semibold text-gray-900">Confirm Grace Period</h3>
             </div>
-            
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowGrantConfirm(false)}
-                disabled={actionLoading}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleGrantGrace}
-                disabled={actionLoading}
-                className="flex-1 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {actionLoading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Granting...
-                  </>
-                ) : (
-                  'Confirm & Grant'
-                )}
-              </button>
+            <p className="text-sm text-gray-600 mb-3">
+              You are about to grant <strong className="text-amber-600">{days} day(s)</strong> of grace period to this client.
+            </p>
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg mb-3">
+              <p className="text-xs font-medium text-amber-900 mb-2">Important Reminders:</p>
+              <ul className="text-xs text-amber-800 space-y-1 list-disc list-inside">
+                <li>Grace periods do NOT generate revenue</li>
+                <li>Use only for legitimate payment delays or service issues</li>
+                <li>Consider if this will help retain a paying customer</li>
+                <li>This action will be logged and auditable</li>
+              </ul>
+            </div>
+            <div className="p-3 bg-gray-50 rounded-lg">
+              <p className="text-xs font-medium text-gray-700 mb-1">Reason:</p>
+              <p className="text-sm text-gray-900 italic">\"{reason}\"</p>
             </div>
           </div>
-        </div>
-      )}
+          
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              onClick={() => setShowGrantConfirm(false)}
+              disabled={actionLoading}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleGrantGrace}
+              disabled={actionLoading}
+              loading={actionLoading}
+              className="flex-1 bg-amber-600 hover:bg-amber-700 focus:ring-amber-500 text-white"
+            >
+              {actionLoading ? 'Granting...' : 'Confirm & Grant'}
+            </Button>
+          </div>
+        </ModalBody>
+      </Modal>
 
       {/* Revoke Confirmation Dialog */}
-      {showRevokeConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Revoke Grace Period?</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              This will immediately revoke the active grace period. If the client has no active subscription, they will be disabled.
-            </p>
-            
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Reason (optional)
-              </label>
-              <textarea
-                value={revokeReason}
-                onChange={(e) => setRevokeReason(e.target.value)}
-                placeholder="e.g., Client payment received"
-                rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
-              />
-            </div>
-
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowRevokeConfirm(false)}
-                disabled={actionLoading}
-                className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleRevokeGrace}
-                disabled={actionLoading}
-                className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {actionLoading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Revoking...
-                  </>
-                ) : (
-                  'Revoke Grace'
-                )}
-              </button>
-            </div>
+      <Modal isOpen={showRevokeConfirm} onClose={() => setShowRevokeConfirm(false)} size="sm" showCloseButton={false}>
+        <ModalBody>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Revoke Grace Period?</h3>
+          <p className="text-sm text-gray-600 mb-4">
+            This will immediately revoke the active grace period. If the client has no active subscription, they will be disabled.
+          </p>
+          
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Reason (optional)
+            </label>
+            <textarea
+              value={revokeReason}
+              onChange={(e) => setRevokeReason(e.target.value)}
+              placeholder="e.g., Client payment received"
+              rows={2}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+            />
           </div>
-        </div>
-      )}
+
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              onClick={() => setShowRevokeConfirm(false)}
+              disabled={actionLoading}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={handleRevokeGrace}
+              disabled={actionLoading}
+              loading={actionLoading}
+              className="flex-1"
+            >
+              Revoke Grace
+            </Button>
+          </div>
+        </ModalBody>
+      </Modal>
     </div>
   );
 };

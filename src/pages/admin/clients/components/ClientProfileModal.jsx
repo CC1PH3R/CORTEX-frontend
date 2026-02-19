@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { X, User, Package as PackageIcon, Wifi, Clock, DollarSign } from 'lucide-react';
+import { User, Package as PackageIcon, Wifi, Clock, DollarSign } from 'lucide-react';
 import ClientService from '../../../../services/admin/client.service';
+import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 import GraceTab from './GraceTab';
 import BalanceTab from './BalanceTab';
 import SubscriptionsTab from './SubscriptionsTab';
@@ -29,27 +31,20 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
   const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-              <User className="text-blue-600" size={24} />
-            </div>
-            <div>
-              <h2 className="text-xl font-bold text-gray-900">{client.username || client.account}</h2>
-              <p className="text-sm text-gray-600">{client.account}</p>
-              <p className="text-sm text-gray-500">{client.phone || 'No phone number'}</p>
-            </div>
+    <Modal isOpen={true} onClose={onClose} size="lg">
+      {/* Header */}
+      <ModalHeader>
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+            <User className="text-blue-600" size={24} />
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X size={20} />
-          </button>
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">{client.username || client.account}</h2>
+            <p className="text-sm text-gray-600">{client.account}</p>
+            <p className="text-sm text-gray-500">{client.phone || 'No phone number'}</p>
+          </div>
         </div>
+      </ModalHeader>
 
         {/* Tab Navigation */}
         <div className="flex border-b border-gray-200 px-6">
@@ -227,12 +222,11 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
 
         {/* Loading Overlay */}
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center rounded-xl">
-            <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+          <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center rounded-xl z-10">
+            <LoadingSpinner size="lg" />
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 };
 

@@ -1,4 +1,6 @@
 import { Calendar } from 'lucide-react';
+import { Badge } from '../../../../components/ui/Badge';
+import EmptyState from '../../../../components/ui/EmptyState';
 
 const SubscriptionsTab = ({ client }) => {
   // Get package name from subscription or fallback to client's current package
@@ -70,19 +72,13 @@ const SubscriptionsTab = ({ client }) => {
                         </h4>
                       </div>
                       {isActive && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
-                          Active
-                        </span>
+                        <Badge variant="success" size="sm">Active</Badge>
                       )}
                       {!isActive && isExpired && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600">
-                          Expired
-                        </span>
+                        <Badge variant="default" size="sm">Expired</Badge>
                       )}
                       {!isActive && !isExpired && sub.status === 'CANCELLED' && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                          Cancelled
-                        </span>
+                        <Badge variant="danger" size="sm">Cancelled</Badge>
                       )}
                     </div>
 
@@ -149,13 +145,11 @@ const SubscriptionsTab = ({ client }) => {
           </div>
         </>
       ) : (
-        <div className="flex flex-col items-center justify-center py-12">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <Calendar className="w-8 h-8 text-gray-400" />
-          </div>
-          <p className="text-sm font-medium text-gray-900 mb-1">No Subscriptions</p>
-          <p className="text-xs text-gray-600">This client has no subscription history</p>
-        </div>
+        <EmptyState
+          title="No Subscriptions"
+          description="This client has no subscription history"
+          icon={<Calendar className="w-16 h-16 text-gray-400" />}
+        />
       )}
     </div>
   );
