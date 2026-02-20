@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
-import { X, AlertCircle, CheckCircle, Search, User, Package, Phone } from 'lucide-react';
+import { AlertCircle, CheckCircle, User, Package, Phone } from 'lucide-react';
 import ClientService from '../../../../services/admin/client.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
 
-export default function FixPaymentModal({ payment, onClose, onSubmit }) {
+export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) {
   const [correctedBillRef, setCorrectedBillRef] = useState('');
   const [reason, setReason] = useState('');
   const [clientPreview, setClientPreview] = useState(null);
@@ -50,6 +52,8 @@ export default function FixPaymentModal({ payment, onClose, onSubmit }) {
     }
   };
 
+  if (!isOpen || !payment) return null;
+
   const handleSubmit = () => {
     if (!correctedBillRef.trim()) {
       setError('Please enter the correct bill reference');
@@ -70,25 +74,17 @@ export default function FixPaymentModal({ payment, onClose, onSubmit }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <div>
-            <h3 className="text-xl font-semibold text-gray-900">Fix Stuck Payment</h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Correct the bill reference number to match the correct client
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <X size={24} />
-          </button>
+    <Modal isOpen={isOpen} onClose={onClose} size="md">
+      <ModalHeader>
+        <div>
+          <h3 className="text-xl font-semibold text-gray-900">Fix Stuck Payment</h3>
+          <p className="text-sm text-gray-600 mt-1">
+            Correct the bill reference number to match the correct client
+          </p>
         </div>
-
-        <div className="p-6 space-y-6">
+      </ModalHeader>
+      <ModalBody>
+        <div className="space-y-6">
           {/* Payment Details */}
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
             <div className="flex items-start gap-3">
@@ -220,24 +216,17 @@ export default function FixPaymentModal({ payment, onClose, onSubmit }) {
             </p>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:text-gray-900 font-medium transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={!clientPreview || !reason.trim() || reason.length < 10}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors"
-          >
-            Confirm Correction
-          </button>
-        </div>
-      </div>
-    </div>
+      </ModalBody>
+      <ModalFooter>
+        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button
+          variant="primary"
+          onClick={handleSubmit}
+          disabled={!clientPreview || !reason.trim() || reason.length < 10}
+        >
+          Confirm Correction
+        </Button>
+      </ModalFooter>
+    </Modal>
   );
 }

@@ -1,40 +1,27 @@
-import { X, History, User, Clock, FileText } from 'lucide-react';
+import { History, User, Clock, FileText } from 'lucide-react';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
+import { formatDate } from '../../../../utils/formatters';
 
-export default function CorrectionHistoryModal({ payment, corrections, onClose }) {
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    });
-  };
+export default function CorrectionHistoryModal({ isOpen, payment, corrections, onClose }) {
+  if (!isOpen || !payment) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <History className="text-blue-600" size={24} />
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900">Correction History</h3>
-              <p className="text-sm text-gray-600 mt-1">
-                M-Pesa Code: <span className="font-mono">{payment.mpesaCode}</span>
-              </p>
-            </div>
+    <Modal isOpen={isOpen} onClose={onClose} size="lg">
+      <ModalHeader>
+        <div className="flex items-center gap-3">
+          <div className="p-2 bg-blue-100 rounded-lg">
+            <History className="text-blue-600" size={24} />
           </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <X size={24} />
-          </button>
+          <div>
+            <h3 className="text-xl font-semibold text-gray-900">Correction History</h3>
+            <p className="text-sm text-gray-600 mt-1">
+              M-Pesa Code: <span className="font-mono">{payment.mpesaCode}</span>
+            </p>
+          </div>
         </div>
+      </ModalHeader>
+      <ModalBody>
 
         {/* Payment Info */}
         <div className="p-6 border-b border-gray-200 bg-gray-50">
@@ -92,7 +79,7 @@ export default function CorrectionHistoryModal({ payment, corrections, onClose }
                       </div>
                       <div className="flex items-center gap-2 text-xs text-gray-500">
                         <Clock size={14} />
-                        {formatDate(correction.correctedAt)}
+                        {formatDate(correction.correctedAt, 'timestamp')}
                       </div>
                     </div>
 
@@ -141,16 +128,10 @@ export default function CorrectionHistoryModal({ payment, corrections, onClose }
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-end p-6 border-t border-gray-200 bg-gray-50">
-          <button
-            onClick={onClose}
-            className="px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium transition-colors"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
+      </ModalBody>
+      <ModalFooter>
+        <Button variant="secondary" onClick={onClose}>Close</Button>
+      </ModalFooter>
+    </Modal>
   );
 }

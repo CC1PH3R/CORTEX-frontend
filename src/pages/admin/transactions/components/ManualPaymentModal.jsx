@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { X, AlertCircle, DollarSign, User, Phone, Hash, FileText } from 'lucide-react';
+import { AlertCircle, DollarSign, User, Phone, Hash, FileText } from 'lucide-react';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
 
-export default function ManualPaymentModal({ onClose, onSubmit }) {
+export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
   const [formData, setFormData] = useState({
     mpesaCode: '',
     amount: '',
@@ -78,42 +80,34 @@ export default function ManualPaymentModal({ onClose, onSubmit }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <div>
-            <h3 className="text-xl font-semibold text-gray-900">Manual Payment Entry</h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Add a payment manually when M-Pesa callback fails
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <X size={24} />
-          </button>
+    <Modal isOpen={isOpen} onClose={onClose} size="lg">
+      <ModalHeader>
+        <div>
+          <h3 className="text-xl font-semibold text-gray-900">Manual Payment Entry</h3>
+          <p className="text-sm text-gray-600 mt-1">
+            Add a payment manually when M-Pesa callback fails
+          </p>
         </div>
-
-        {/* Info Alert */}
-        <div className="p-6 pb-0">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
-              <div className="flex-1 text-sm">
-                <h4 className="font-medium text-blue-900 mb-1">Instructions</h4>
-                <ul className="text-blue-700 space-y-1 list-disc list-inside">
-                  <li>Copy details exactly as they appear in the M-Pesa SMS</li>
-                  <li>Payment will be marked as PENDING and processed in the next reconciliation</li>
-                </ul>
+      </ModalHeader>
+      <form onSubmit={handleSubmit}>
+        <ModalBody>
+          {/* Info Alert */}
+          <div className="mb-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
+                <div className="flex-1 text-sm">
+                  <h4 className="font-medium text-blue-900 mb-1">Instructions</h4>
+                  <ul className="text-blue-700 space-y-1 list-disc list-inside">
+                    <li>Copy details exactly as they appear in the M-Pesa SMS</li>
+                    <li>Payment will be marked as PENDING and processed in the next reconciliation</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Form Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* M-Pesa Code */}
           <div className="col-span-1">
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -239,26 +233,17 @@ export default function ManualPaymentModal({ onClose, onSubmit }) {
               Format: 254XXXXXXXXX (e.g., 254712345678)
             </p>
           </div>
-        </form>
-
-        <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="px-4 py-2 text-gray-700 hover:text-gray-900 font-medium transition-colors disabled:opacity-50"
-          >
+          </div>
+        </ModalBody>
+        <ModalFooter>
+          <Button variant="outline" type="button" onClick={onClose} disabled={submitting}>
             Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={submitting}
-            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition-colors"
-          >
-            {submitting ? 'Creating...' : 'Create Payment'}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+          <Button type="submit" loading={submitting}>
+            Create Payment
+          </Button>
+        </ModalFooter>
+      </form>
+    </Modal>
   );
 }
