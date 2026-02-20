@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
-import { X, Save, Loader2, AlertCircle, Plus, Lock } from 'lucide-react';
+import { Save, AlertCircle, Plus, Lock } from 'lucide-react';
 import PackageService from '../../../../services/admin/package.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
+import useToast from '../../../../hooks/useToast';
 
-export default function PackageForm({ pkg, onClose, onSuccess }) {
+export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
   const isEditMode = pkg !== null && pkg !== undefined;
   const isLocked = isEditMode && (pkg?.subscriptionCount > 0);
-  
+  const toast = useToast();
+
   const [formData, setFormData] = useState({
     displayName: pkg?.displayName || '',
     profileName: pkg?.profileName || '',
@@ -50,6 +54,7 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
         }
 
         await PackageService.update(pkg.id, updateData);
+        toast.success(`Package "${updateData.displayName || pkg.profileName}" updated successfully`);
       } else {
         const createData = {
           profileName: formData.profileName.trim(),
@@ -60,8 +65,9 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
         };
 
         await PackageService.create(createData);
+        toast.success(`Package "${formData.displayName.trim() || formData.profileName.trim()}" created successfully`);
       }
-      
+
       onSuccess();
       onClose();
     } catch (err) {
@@ -83,9 +89,8 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between p-6 border-b border-gray-200">
+    <Modal isOpen={isOpen} onClose={onClose} size="md" showCloseButton={!loading}>
+      <ModalHeader>
         <div>
           <h2 className="text-xl font-semibold text-gray-900">
             {isEditMode ? 'Edit Package' : 'Create New Package'}
@@ -99,17 +104,11 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
             </div>
           )}
         </div>
-        <button
-          onClick={onClose}
-          className="text-gray-400 hover:text-gray-600 transition-colors"
-          disabled={loading}
-        >
-          <X className="w-6 h-6" />
-        </button>
-      </div>
+      </ModalHeader>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6">
+      <form onSubmit={handleSubmit}>
+        <ModalBody>
         <div className="space-y-6">
           {/* Info Banner */}
           {isEditMode ? (
@@ -272,50 +271,22 @@ export default function PackageForm({ pkg, onClose, onSuccess }) {
             </div>
           </div>
         </div>
-      </form>
+        </ModalBody>
 
-      {/* Footer */}
-      <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={loading}
-          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          onClick={handleSubmit}
-          disabled={loading}
-          className={`flex items-center gap-2 px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-            isEditMode 
-              ? 'bg-blue-600 hover:bg-blue-700' 
-              : 'bg-green-600 hover:bg-green-700'
-          }`}
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              {isEditMode ? 'Updating...' : 'Creating...'}
-            </>
-          ) : (
-            <>
-              {isEditMode ? (
-                <>
-                  <Save className="w-4 h-4" />
-                  Save Changes
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" />
-                  Create Package
-                </>
-              )}
-            </>
-          )}
-        </button>
-      </div>
-    </div>
+        <ModalFooter>
+          <Button variant="outline" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant={isEditMode ? 'primary' : 'success'}
+            loading={loading}
+          >
+            {!loading && (isEditMode ? <Save className="w-4 h-4" /> : <Plus className="w-4 h-4" />)}
+            {isEditMode ? 'Save Changes' : 'Create Package'}
+          </Button>
+        </ModalFooter>
+      </form>
+    </Modal>
   );
 }
