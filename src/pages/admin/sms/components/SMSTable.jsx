@@ -1,93 +1,130 @@
-import { formatDistanceToNow } from 'date-fns';
-import { Mail, CheckCircle, XCircle } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { Mail } from 'lucide-react';
+import { Badge } from '../../../../components/ui/Badge';
+import { TableHeaderCell, Pagination, SkeletonTableRows } from '../../../../components/ui/Table';
+import SearchInput from '../../../../components/ui/SearchInput';
+import EmptyState from '../../../../components/ui/EmptyState';
+import useSorting from '../../../../hooks/useSorting';
+import usePagination from '../../../../hooks/usePagination';
+import useSearch from '../../../../hooks/useSearch';
+import { formatDate } from '../../../../utils/formatters';
 
-export default function SMSTable({ messages }) {
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'SENT':
-        return <CheckCircle size={16} className="text-green-500" />;
-      case 'FAILED':
-        return <XCircle size={16} className="text-red-500" />;
-      default:
-        return <Mail size={16} className="text-gray-500" />;
-    }
-  };
+const STATUS_CONFIG = {
+  SENT:   { variant: 'success', label: 'Sent' },
+  FAILED: { variant: 'danger',  label: 'Failed' },
+};
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'SENT':
-        return 'bg-green-100 text-green-800';
-      case 'FAILED':
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
+export default function SMSTable({ messages = [], loading = false }) {
+  const [statusFilter, setStatusFilter] = useState('all');
 
-  if (messages.length === 0) {
-    return (
-      <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-        <Mail size={48} className="mx-auto text-gray-400 mb-4" />
-        <p className="text-gray-500">No SMS messages found</p>
-      </div>
-    );
-  }
+  const { searchTerm, setSearchTerm, clearSearch, filteredData: searched } = useSearch(
+    messages,
+    ['recipient', 'message']
+  );
+
+  const filtered = useMemo(() => {
+    if (statusFilter === 'all') return searched;
+    return searched.filter(m => m.status === statusFilter);
+  }, [searched, statusFilter]);
+
+  const { sortedData, sortKey, sortDirection, handleSort } = useSorting(filtered, 'createdAt', 'desc');
+
+  const { currentPage, totalPages, startIndex, endIndex, goToPage, itemsPerPage } =
+    usePagination(sortedData?.length || 0, 20);
+
+  const paginatedData = useMemo(
+    () => (sortedData || []).slice(startIndex, endIndex),
+    [sortedData, startIndex, endIndex]
+  );
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      {/* Toolbar */}
+      <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
+            onClear={() => { clearSearch(); goToPage(1); }}
+            placeholder="Search recipient or message..."
+            disabled={loading}
+            className="flex-1 min-w-40"
+          />
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }}
+            className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+          >
+            <option value="all">All Statuses</option>
+            <option value="SENT">Sent</option>
+            <option value="FAILED">Failed</option>
+          </select>
+        </div>
+        <p className="text-xs text-gray-500">
+          {loading
+            ? 'Loading messages...'
+            : `Showing ${Math.min(startIndex + 1, sortedData?.length || 0)}–${Math.min(endIndex, sortedData?.length || 0)} of ${sortedData?.length || 0} messages`
+          }
+        </p>
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full table-fixed">
-          <colgroup>
-            <col style={{ width: '10%' }} />
-            <col style={{ width: '70%' }} />
-            <col style={{ width: '10%' }} />
-            <col style={{ width: '10%' }} />
-          </colgroup>
+        <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Recipient
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Message
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Sent
-              </th>
+              <TableHeaderCell sortable sortKey="recipient" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Recipient</TableHeaderCell>
+              <TableHeaderCell>Message</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="status" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Status</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="createdAt" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Sent</TableHeaderCell>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {messages.map((sms) => (
-              <tr key={sms.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm font-medium text-gray-900">{sms.recipient}</div>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="text-sm text-gray-900 break-words" style={{ whiteSpace: 'pre-line' }}>
-                    {sms.message}
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center gap-2">
-                    {getStatusIcon(sms.status)}
-                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(sms.status)}`}>
-                      {sms.status}
-                    </span>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-gray-500">
-                    {formatDistanceToNow(new Date(sms.createdAt), { addSuffix: true })}
-                  </div>
+            {loading ? (
+              <SkeletonTableRows rowCount={10} columnCount={4} />
+            ) : paginatedData.length === 0 ? (
+              <tr>
+                <td colSpan="4">
+                  <EmptyState
+                    icon={<Mail className="w-16 h-16 text-gray-400" />}
+                    title="No SMS messages found."
+                    description={searchTerm ? 'No messages match your search.' : 'Sent SMS messages will appear here.'}
+                  />
                 </td>
               </tr>
-            ))}
+            ) : (
+              paginatedData.map((sms) => {
+                const cfg = STATUS_CONFIG[sms.status] || { variant: 'default', label: sms.status };
+                return (
+                  <tr key={sms.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-5 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                      {sms.recipient}
+                    </td>
+                    <td className="px-5 py-3 text-sm text-gray-700 max-w-md">
+                      <p className="line-clamp-2">{sms.message}</p>
+                    </td>
+                    <td className="px-5 py-3 whitespace-nowrap">
+                      <Badge variant={cfg.variant}>{cfg.label}</Badge>
+                    </td>
+                    <td className="px-5 py-3 whitespace-nowrap text-sm text-gray-500">
+                      {formatDate(sms.createdAt)}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
+
+      {totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={sortedData?.length || 0}
+          itemsPerPage={itemsPerPage}
+          onPageChange={goToPage}
+        />
+      )}
     </div>
   );
 }

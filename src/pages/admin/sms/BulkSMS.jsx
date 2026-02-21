@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import RecipientSelector from './components/RecipientSelector';
 import MessageComposer from './components/MessageComposer';
 import BulkSMSService from '../../../services/admin/bulkSms.service';
-import toast from 'react-hot-toast';
+import useToast from '../../../hooks/useToast';
 
 const STEPS = [
   { id: 1, name: 'Select Recipients', icon: Users },
@@ -29,6 +29,7 @@ export default function BulkSMS() {
   // Step 3: Preview data
   const [preview, setPreview] = useState(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const toast = useToast();
 
   const canProceedToStep2 = selectedIds.length > 0;
   const canProceedToStep3 = message.trim().length > 0 && campaignName.trim().length > 0;
