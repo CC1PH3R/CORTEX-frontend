@@ -1,17 +1,28 @@
 import { Calendar, Users, DollarSign } from 'lucide-react';
+import EmptyState from '../../../../components/ui/EmptyState';
+import { formatDate } from '../../../../utils/formatters';
 
-const BillingHistoryTable = ({ history }) => {
+const BillingHistoryTable = ({ history, loading }) => {
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
+        <div className="h-5 bg-gray-200 rounded w-36 mb-4" />
+        <div className="space-y-3">
+          {[1, 2, 3].map(i => <div key={i} className="h-10 bg-gray-100 rounded" />)}
+        </div>
+      </div>
+    );
+  }
+
   if (!history || history.length === 0) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6">
         <h2 className="text-lg font-semibold text-gray-800 mb-4">Billing History</h2>
-        <div className="p-8 text-center">
-          <Calendar size={48} className="mx-auto text-gray-300 mb-3" />
-          <p className="text-sm text-gray-500">No billing history available</p>
-          <p className="text-xs text-gray-400 mt-1">
-            History will appear after your first billing cycle is finalized
-          </p>
-        </div>
+        <EmptyState
+          icon={<Calendar size={40} className="text-gray-300" />}
+          title="No billing history"
+          description="History will appear after your first billing cycle is finalized."
+        />
       </div>
     );
   }
@@ -51,7 +62,7 @@ const BillingHistoryTable = ({ history }) => {
                     <div>
                       <p className="text-sm font-medium text-gray-900">{cycle.period}</p>
                       <p className="text-xs text-gray-500">
-                        {new Date(cycle.startDate).toLocaleDateString()} - {new Date(cycle.endDate).toLocaleDateString()}
+                        {formatDate(cycle.startDate)} – {formatDate(cycle.endDate)}
                       </p>
                     </div>
                   </div>
@@ -83,10 +94,7 @@ const BillingHistoryTable = ({ history }) => {
                 {/* Finalized Date */}
                 <td className="py-4 px-4 text-right">
                   <span className="text-xs text-gray-500">
-                    {new Date(cycle.finalizedAt).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric'
-                    })}
+                    {new Date(cycle.finalizedAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })}
                   </span>
                 </td>
               </tr>

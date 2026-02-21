@@ -1,6 +1,18 @@
 import { TrendingUp, TrendingDown, DollarSign, Users, Calendar } from 'lucide-react';
+import { StatCard } from '../../../../components/ui/Card';
 
-const BillingSummaryCard = ({ summary }) => {
+const BillingSummaryCard = ({ summary, loading }) => {
+  if (loading) {
+    return (
+      <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
+        <div className="h-5 bg-gray-200 rounded w-36 mb-6" />
+        <div className="grid grid-cols-3 gap-4">
+          {[1, 2, 3].map(i => <div key={i} className="h-24 bg-gray-100 rounded-lg" />)}
+        </div>
+      </div>
+    );
+  }
+
   if (!summary) return null;
 
   const { totalBilled, monthsTracked, avgClientsPerMonth, trend } = summary;
@@ -13,35 +25,27 @@ const BillingSummaryCard = ({ summary }) => {
       <h2 className="text-lg font-semibold text-gray-800 mb-6">Billing Summary</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        {/* Total Billed */}
-        <div className="p-4 bg-blue-50 rounded-lg border border-blue-100">
-          <div className="flex items-center gap-2 text-sm text-blue-600 mb-2">
-            <DollarSign size={16} />
-            Total Billed
-          </div>
-          <p className="text-2xl font-bold text-blue-700">KES {totalBilled.toLocaleString()}</p>
-          <p className="text-xs text-blue-600 mt-1">All-time</p>
-        </div>
-
-        {/* Months Tracked */}
-        <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-          <div className="flex items-center gap-2 text-sm text-gray-600 mb-2">
-            <Calendar size={16} />
-            Months Tracked
-          </div>
-          <p className="text-2xl font-bold text-gray-700">{monthsTracked}</p>
-          <p className="text-xs text-gray-600 mt-1">Billing cycles</p>
-        </div>
-
-        {/* Average Clients */}
-        <div className="p-4 bg-purple-50 rounded-lg border border-purple-100">
-          <div className="flex items-center gap-2 text-sm text-purple-600 mb-2">
-            <Users size={16} />
-            Avg. Clients
-          </div>
-          <p className="text-2xl font-bold text-purple-700">{avgClientsPerMonth}</p>
-          <p className="text-xs text-purple-600 mt-1">Per month</p>
-        </div>
+        <StatCard
+          label="Total Billed"
+          value={`KES ${totalBilled.toLocaleString()}`}
+          subLabel="All-time"
+          color="blue"
+          icon={<DollarSign className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Months Tracked"
+          value={monthsTracked}
+          subLabel="Billing cycles"
+          color="gray"
+          icon={<Calendar className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Avg. Clients"
+          value={avgClientsPerMonth}
+          subLabel="Per month"
+          color="purple"
+          icon={<Users className="w-4 h-4" />}
+        />
       </div>
 
       {/* Trend */}
