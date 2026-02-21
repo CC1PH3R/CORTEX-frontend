@@ -8,8 +8,8 @@ import SyncPreviewModal from './components/SyncPreviewModal';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { TableHeaderCell } from '../../../components/ui/Table';
+import SkeletonTableRows from '../../../components/ui/Table/SkeletonTableRows';
 import SearchInput from '../../../components/ui/SearchInput';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import useModal from '../../../hooks/useModal';
 import useSorting from '../../../hooks/useSorting';
@@ -19,7 +19,7 @@ import useToast from '../../../hooks/useToast';
 export default function Packages() {
   const [packages, setPackages] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [selectedPackageId, setSelectedPackageId] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
@@ -197,7 +197,10 @@ export default function Packages() {
 
       {/* Results count */}
       <div className="text-sm text-gray-600">
-        Showing {sortedPackages.length} of {packages.length} packages
+        {loading
+          ? 'Loading packages...'
+          : `Showing ${sortedPackages.length} of ${packages.length} packages`
+        }
       </div>
 
       {/* Table */}
@@ -217,11 +220,7 @@ export default function Packages() {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {loading ? (
-                <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center">
-                    <LoadingSpinner text="Loading packages..." />
-                  </td>
-                </tr>
+                <SkeletonTableRows rowCount={10} columnCount={7} />
               ) : sortedPackages.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-6 py-12 text-center text-gray-500">

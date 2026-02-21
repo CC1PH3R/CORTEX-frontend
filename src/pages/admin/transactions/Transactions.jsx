@@ -6,7 +6,6 @@ import FixPaymentModal from './components/FixPaymentModal';
 import CorrectionHistoryModal from './components/CorrectionHistoryModal';
 import ManualPaymentModal from './components/ManualPaymentModal';
 import { Button } from '../../../components/ui/Button';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import useModal from '../../../hooks/useModal';
 import useToast from '../../../hooks/useToast';
 import { RefreshCw, AlertCircle, Plus } from 'lucide-react';
@@ -144,14 +143,6 @@ export default function Transactions() {
   const stuckCount = transactions.filter(t => t.status === 'STUCK').length;
   const pendingCount = transactions.filter(t => t.status === 'PENDING').length;
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <LoadingSpinner size="lg" text="Loading transactions..." />
-      </div>
-    );
-  }
-
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
@@ -201,6 +192,7 @@ export default function Transactions() {
         onFixPayment={handleFixPayment}
         onViewHistory={handleViewHistory}
         initialFilter={searchParams.get('filter')}
+        loading={loading}
       />
 
       {/* Fix Payment Modal */}

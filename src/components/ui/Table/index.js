@@ -5,3 +5,4 @@ export { default as TableRow } from './TableRow';
 export { default as TableCell } from './TableCell';
 export { default as TableHeaderCell } from './TableHeaderCell';
 export { default as Pagination } from './Pagination';
+export { default as SkeletonTableRows } from './SkeletonTableRows';

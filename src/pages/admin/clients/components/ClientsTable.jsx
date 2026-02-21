@@ -3,6 +3,7 @@ import { CheckCircle, AlertCircle, Edit2, Wallet } from 'lucide-react';
 import { Badge } from '../../../../components/ui/Badge';
 import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
 import GraceStatusBadge from './GraceStatusBadge';
 import { formatDate, formatBalance } from '../../../../utils/formatters';
 
@@ -58,11 +59,7 @@ export default function ClientsTable({
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <tr>
-                <td colSpan="10" className="px-6 py-12 text-center">
-                  <LoadingSpinner text="Loading clients..." />
-                </td>
-              </tr>
+              <SkeletonTableRows rowCount={10} columnCount={10} />
             ) : paginatedClients.length === 0 ? (
               <tr>
                 <td colSpan="10" className="px-6 py-12 text-center text-gray-500">

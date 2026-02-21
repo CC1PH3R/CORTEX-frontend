@@ -4,6 +4,7 @@ import { Button } from '../../../../components/ui/Button';
 import { Badge } from '../../../../components/ui/Badge';
 import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
 import SearchInput from '../../../../components/ui/SearchInput';
+import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
 import useSearch from '../../../../hooks/useSearch';
 import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
@@ -18,7 +19,7 @@ const STATUS_CONFIG = {
   STUCK:             { variant: 'danger',  icon: <AlertCircle size={12} />,  label: 'Stuck' },
 };
 
-export default function TransactionTable({ transactions, onFixPayment, onViewHistory, initialFilter }) {
+export default function TransactionTable({ transactions, onFixPayment, onViewHistory, initialFilter, loading }) {
   const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
@@ -81,12 +82,14 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
             <button
               key={tab.id}
               onClick={() => { setActiveTab(tab.id); goToPage(1); }}
+              disabled={loading}
               className={`
                 py-4 px-2 border-b-2 font-medium text-sm transition-colors
                 ${activeTab === tab.id
                   ? 'border-blue-600 text-blue-600'
                   : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
                 }
+                ${loading ? 'opacity-50 cursor-not-allowed' : ''}
               `}
             >
               <span>{tab.label}</span>
@@ -113,10 +116,13 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
           onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
           onClear={() => { clearSearch(); goToPage(1); }}
           placeholder="Search by M-Pesa code, phone, bill ref, name or status..."
+          disabled={loading}
         />
         <p className="text-sm text-gray-600">
-          Showing {paginatedData.length} of {sortedData?.length || 0} transactions
-          {searchTerm && ` (filtered from ${tabFiltered.length} in ${activeTab})`}
+          {loading
+            ? 'Loading transactions...'
+            : `Showing ${paginatedData.length} of ${sortedData?.length || 0} transactions${searchTerm ? ` (filtered from ${tabFiltered.length} in ${activeTab})` : ''}`
+          }
         </p>
       </div>
 
@@ -136,7 +142,9 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {paginatedData.length === 0 ? (
+            {loading ? (
+              <SkeletonTableRows rowCount={10} columnCount={8} />
+            ) : paginatedData.length === 0 ? (
               <tr>
                 <td colSpan="8" className="px-6 py-12 text-center text-gray-500">
                   {searchTerm
