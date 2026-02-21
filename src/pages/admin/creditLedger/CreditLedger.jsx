@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Wallet, Users, TrendingUp, Plus, Zap } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Wallet, Users, TrendingUp, Minus, Zap } from 'lucide-react';
 import CreditLedgerService from '../../../services/admin/creditLedger.service';
 import CreditLedgerTable from './components/CreditLedgerTable';
 import BalanceAdjustmentModal from './components/BalanceAdjustmentModal';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { Button } from '../../../components/ui/Button';
+import { StatCard } from '../../../components/ui/Card';
+import { Badge } from '../../../components/ui/Badge';
+import useToast from '../../../hooks/useToast';
 
 export default function CreditLedger() {
   const [searchParams] = useSearchParams();
@@ -18,6 +20,8 @@ export default function CreditLedger() {
   const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
   const [allClients, setAllClients] = useState([]);
   const [activating, setActivating] = useState(false);
+
+  const toast = useToast();
 
   useEffect(() => {
     fetchClientsWithBalance();
@@ -117,67 +121,33 @@ export default function CreditLedger() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Credit Balance Management</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            View and manage client credit balances and transaction history
-          </p>
-        </div>
-        {selectedClient && (
-          <button
-            onClick={() => setShowAdjustmentModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <Plus size={20} />
-            Adjust Balance
-          </button>
-        )}
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Credit Ledger</h1>
+        <p className="text-sm text-gray-600 mt-1">
+          View and manage client credit balances and transaction history
+        </p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Credit Balance</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">
-                KES {calculateTotalBalance().toLocaleString()}
-              </p>
-            </div>
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <Wallet className="text-blue-600" size={24} />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Clients with Balance</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">
-                {clientsWithBalance.length}
-              </p>
-            </div>
-            <div className="p-3 bg-green-100 rounded-lg">
-              <Users className="text-green-600" size={24} />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Ready for Activation</p>
-              <p className="text-2xl font-bold text-gray-900 mt-1">
-                {countReadyForActivation()}
-              </p>
-            </div>
-            <div className="p-3 bg-purple-100 rounded-lg">
-              <TrendingUp className="text-purple-600" size={24} />
-            </div>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <StatCard
+          label="Total Credit Balance"
+          value={`KES ${calculateTotalBalance().toLocaleString()}`}
+          color="blue"
+          icon={<Wallet className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Clients with Balance"
+          value={clientsWithBalance.length}
+          color="green"
+          icon={<Users className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Ready for Activation"
+          value={countReadyForActivation()}
+          color="purple"
+          icon={<TrendingUp className="w-4 h-4" />}
+        />
       </div>
 
       {/* Client Selection and Balance Details */}
@@ -190,11 +160,7 @@ export default function CreditLedger() {
               <p className="text-sm text-gray-600 mt-1">Select a client to view details</p>
             </div>
             <div className="divide-y divide-gray-200 max-h-[600px] overflow-y-auto">
-              {loading && !selectedClient ? (
-                <div className="p-8">
-                  <LoadingSpinner size="md" text="Loading clients..." />
-                </div>
-              ) : clientsWithBalance.length === 0 ? (
+              {clientsWithBalance.length === 0 ? (
                 <div className="p-8 text-center text-gray-500">
                   <Wallet className="mx-auto mb-2 text-gray-400" size={32} />
                   <p>No clients with balance</p>
@@ -209,16 +175,16 @@ export default function CreditLedger() {
                     }`}
                   >
                     <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-900">{client.username || client.account}</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-900 truncate">{client.username || client.account}</p>
                         <p className="text-xs text-gray-500">{client.account}</p>
-                        <p className="text-sm text-gray-600">{client.phone || 'No phone'}</p>
+                        <p className="text-xs text-gray-500">{client.phone || 'No phone'}</p>
                         {client.package && (
-                          <p className="text-xs text-gray-500 mt-1">{client.package.profileName}</p>
+                          <p className="text-xs text-gray-400 mt-0.5">{client.package.profileName}</p>
                         )}
                       </div>
-                      <div className="text-right">
-                        <p className={`font-bold ${
+                      <div className="text-right shrink-0 ml-2">
+                        <p className={`text-sm font-bold ${
                           client.package && client.creditBalance >= client.package.price
                             ? 'text-green-600'
                             : 'text-blue-600'
@@ -226,22 +192,7 @@ export default function CreditLedger() {
                           KES {client.creditBalance.toFixed(2)}
                         </p>
                         {client.package && client.creditBalance >= client.package.price && (
-                          <div className="mt-2 space-y-1">
-                            <span className="inline-block px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded">
-                              Ready
-                            </span>
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleActivateSubscription(client.id);
-                              }}
-                              disabled={activating}
-                              className="w-full mt-1 px-2 py-1 text-xs font-medium bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1"
-                            >
-                              <Zap size={12} />
-                              Activate
-                            </button>
-                          </div>
+                          <Badge variant="success" className="mt-1 text-xs">Ready</Badge>
                         )}
                       </div>
                     </div>
@@ -259,57 +210,63 @@ export default function CreditLedger() {
               <Wallet className="mx-auto mb-4 text-gray-400" size={48} />
               <p className="text-gray-600">Select a client to view balance details</p>
             </div>
-          ) : loading ? (
-            <div className="bg-white rounded-lg border border-gray-200 p-12">
-              <LoadingSpinner size="lg" text="Loading balance details..." />
-            </div>
           ) : balanceData ? (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {/* Client Balance Card */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{balanceData.client.username || balanceData.client.account}</h3>
-                    <p className="text-sm text-gray-600">{balanceData.client.account}</p> 
+              <div className="bg-white rounded-lg border border-gray-200 p-5">
+                <div className="flex justify-between items-start gap-4">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-semibold text-gray-900 truncate">
+                      {balanceData.client.username || balanceData.client.account}
+                    </h3>
+                    <p className="text-sm text-gray-500">{balanceData.client.account}</p>
                     {balanceData.client.package && (
-                      <p className="text-sm text-gray-600 mt-1">
-                        Package: {balanceData.client.package.profileName} (KES {balanceData.client.package.price})
+                      <p className="text-sm text-gray-500 mt-0.5">
+                        Package: <span className="font-medium text-gray-700">{balanceData.client.package.profileName}</span>
+                        <span className="text-gray-400"> · KES {balanceData.client.package.price}</span>
                       </p>
                     )}
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-600">Current Balance</p>
-                    <p className="text-3xl font-bold text-blue-600">
+                  <div className="text-right shrink-0">
+                    <p className="text-xs text-gray-500 mb-0.5">Current Balance</p>
+                    <p className="text-2xl font-bold text-blue-600">
                       KES {balanceData.client.creditBalance.toFixed(2)}
                     </p>
                   </div>
                 </div>
-                {balanceData.hasSufficientBalance && (
-                  <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg flex items-center justify-between">
-                    <p className="text-sm text-green-800 font-medium">
-                      ✓ Sufficient balance for package activation
-                    </p>
-                    <button
+
+                {/* Action row */}
+                <div className="mt-4 flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100">
+                  <Button onClick={() => setShowAdjustmentModal(true)}>
+                    <Minus size={15} />
+                    Deduct Balance
+                  </Button>
+                  {balanceData.hasSufficientBalance && (
+                    <Button
+                      variant="success"
                       onClick={() => handleActivateSubscription(selectedClient)}
                       disabled={activating}
-                      className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-sm font-medium"
                     >
-                      <Zap size={16} />
+                      <Zap size={15} />
                       {activating ? 'Activating...' : 'Activate Now'}
-                    </button>
-                  </div>
-                )}
-                {!balanceData.hasSufficientBalance && balanceData.client.package && (
-                  <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <p className="text-sm text-yellow-800 font-medium">
-                      Need KES {(balanceData.client.package.price - balanceData.client.creditBalance).toFixed(2)} more
-                    </p>
-                  </div>
-                )}
+                    </Button>
+                  )}
+                  {balanceData.hasSufficientBalance ? (
+                    <span className="text-sm text-green-700 font-medium">✓ Sufficient balance for activation</span>
+                  ) : balanceData.client.package ? (
+                    <span className="text-sm text-amber-600 font-medium">
+                      Needs KES {(balanceData.client.package.price - balanceData.client.creditBalance).toFixed(2)} more
+                    </span>
+                  ) : null}
+                </div>
               </div>
 
               {/* Transaction History */}
               <CreditLedgerTable transactions={balanceData.transactions} />
+            </div>
+          ) : loading ? (
+            <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
+              <p className="text-sm text-gray-500">Loading balance details...</p>
             </div>
           ) : null}
         </div>
@@ -319,8 +276,8 @@ export default function CreditLedger() {
       {showAdjustmentModal && selectedClient && (
         <BalanceAdjustmentModal
           clientId={selectedClient}
-          clientName={balanceData?.client?.name}
-          currentBalance={balanceData?.client?.creditBalance}
+          clientName={balanceData?.client?.username ?? balanceData?.client?.account}
+          currentBalance={balanceData?.client?.creditBalance ?? 0}
           onClose={() => setShowAdjustmentModal(false)}
           onSuccess={handleAdjustmentSuccess}
         />
