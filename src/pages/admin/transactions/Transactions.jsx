@@ -129,7 +129,7 @@ export default function Transactions() {
         duration: 5000 
       });
       
-      setManualModalOpen(false);
+      manualModal.close();
       
       // Refresh data
       await fetchData();
