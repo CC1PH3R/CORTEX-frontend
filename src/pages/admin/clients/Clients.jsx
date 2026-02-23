@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Filter, Plus, Download, Upload } from 'lucide-react';
-import { toast } from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import ClientService from '../../../services/admin/client.service';
+import useToast from '../../../hooks/useToast';
 import ClientForm from './components/ClientForm';
 import ClientProfileModal from './components/ClientProfileModal';
 import ClientMetrics from './components/ClientMetrics';
@@ -36,6 +36,7 @@ export default function Clients() {
   const [sortDirection, setSortDirection] = useState('asc');
 
   const navigate = useNavigate();
+  const toast = useToast();
 
   useEffect(() => {
     fetchClients();
@@ -193,7 +194,21 @@ export default function Clients() {
     );
   };
 
-  // ========== RENDER ==========
+  const handleDeleteClient = async (clientId) => {
+    try {
+      await ClientService.delete(clientId);
+      setClients(prev =>
+        prev.map(c =>
+          c.id === clientId ? { ...c, deletedAt: new Date().toISOString() } : c
+        )
+      );
+      toast.success('Client deleted successfully');
+    } catch (error) {
+      console.error('Delete error:', error);
+      toast.error(error.response?.data?.error || 'Failed to delete client');
+    }
+  };
+
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
@@ -264,6 +279,7 @@ export default function Clients() {
         onPageChange={setCurrentPage}
         onOpenProfile={handleOpenProfile}
         onEditClient={handleEditClient}
+        onDeleteClient={handleDeleteClient}
       />
 
       {/* Client Form Modal */}

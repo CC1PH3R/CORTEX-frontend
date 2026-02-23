@@ -45,6 +45,13 @@ const ClientService = {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
     return response.data;
+  },
+
+  delete: async (id) => {
+    const response = await api.delete(`/clients/${id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
   }
 };
 

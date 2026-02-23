@@ -1,9 +1,10 @@
 import PropTypes from 'prop-types';
-import { CheckCircle, AlertCircle, Edit2, Wallet } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle, AlertCircle, Edit2, Wallet, Trash2 } from 'lucide-react';
 import { Badge } from '../../../../components/ui/Badge';
 import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
+import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
 import GraceStatusBadge from './GraceStatusBadge';
 import { formatDate, formatBalance } from '../../../../utils/formatters';
 
@@ -36,8 +37,27 @@ export default function ClientsTable({
   itemsPerPage, 
   onPageChange,
   onOpenProfile, 
-  onEditClient 
+  onEditClient,
+  onDeleteClient
 }) {
+  const [confirmDelete, setConfirmDelete] = useState(null); // { id, account }
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteClick = (e, client) => {
+    e.stopPropagation();
+    setConfirmDelete({ id: client.id, account: client.account });
+  };
+
+  const handleConfirm = async () => {
+    const { id } = confirmDelete;
+    setDeleting(true);
+    try {
+      await onDeleteClient(id);
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(null);
+    }
+  };
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
       <div className="overflow-x-auto">
@@ -147,6 +167,13 @@ export default function ClientsTable({
                         <Edit2 size={14} />
                         Edit
                       </button>
+                      <button
+                        onClick={(e) => handleDeleteClick(e, client)}
+                        className="inline-flex items-center gap-1 text-sm text-red-500 hover:text-red-700 font-medium"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -165,6 +192,17 @@ export default function ClientsTable({
           onPageChange={onPageChange}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={!!confirmDelete}
+        onConfirm={handleConfirm}
+        onCancel={() => setConfirmDelete(null)}
+        title="Delete Client?"
+        message={`${confirmDelete?.account} will be permanently deleted.\n\nThe PPP secret will be removed from MikroTik. Payment and subscription history is preserved for records.`}
+        confirmLabel="Delete Client"
+        variant="danger"
+        loading={deleting}
+      />
     </div>
   );
 }
@@ -183,5 +221,6 @@ ClientsTable.propTypes = {
   itemsPerPage: PropTypes.number.isRequired,
   onPageChange: PropTypes.func.isRequired,
   onOpenProfile: PropTypes.func.isRequired,
-  onEditClient: PropTypes.func.isRequired
+  onEditClient: PropTypes.func.isRequired,
+  onDeleteClient: PropTypes.func.isRequired
 };
