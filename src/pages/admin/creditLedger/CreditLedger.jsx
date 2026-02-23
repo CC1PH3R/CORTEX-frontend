@@ -8,6 +8,7 @@ import { Button } from '../../../components/ui/Button';
 import { StatCard } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import useToast from '../../../hooks/useToast';
+import useModal from '../../../hooks/useModal';
 
 export default function CreditLedger() {
   const [searchParams] = useSearchParams();
@@ -17,11 +18,11 @@ export default function CreditLedger() {
   const [selectedClient, setSelectedClient] = useState(null);
   const [balanceData, setBalanceData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
   const [allClients, setAllClients] = useState([]);
   const [activating, setActivating] = useState(false);
 
   const toast = useToast();
+  const adjustmentModal = useModal();
 
   useEffect(() => {
     fetchClientsWithBalance();
@@ -75,7 +76,7 @@ export default function CreditLedger() {
   };
 
   const handleAdjustmentSuccess = () => {
-    setShowAdjustmentModal(false);
+    adjustmentModal.close();
     if (selectedClient) {
       handleSelectClient(selectedClient);
     }
@@ -237,7 +238,7 @@ export default function CreditLedger() {
 
                 {/* Action row */}
                 <div className="mt-4 flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100">
-                  <Button onClick={() => setShowAdjustmentModal(true)}>
+                  <Button onClick={adjustmentModal.open}>
                     <Minus size={15} />
                     Deduct Balance
                   </Button>
@@ -273,12 +274,12 @@ export default function CreditLedger() {
       </div>
 
       {/* Balance Adjustment Modal */}
-      {showAdjustmentModal && selectedClient && (
+      {adjustmentModal.isOpen && selectedClient && (
         <BalanceAdjustmentModal
           clientId={selectedClient}
           clientName={balanceData?.client?.username ?? balanceData?.client?.account}
           currentBalance={balanceData?.client?.creditBalance ?? 0}
-          onClose={() => setShowAdjustmentModal(false)}
+          onClose={adjustmentModal.close}
           onSuccess={handleAdjustmentSuccess}
         />
       )}

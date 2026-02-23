@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Clock, CheckCircle, XCircle } from 'lucide-react';
-import { toast } from 'react-hot-toast';
 import GraceService from '../../../../services/admin/grace.service';
+import useToast from '../../../../hooks/useToast';
 import { Button } from '../../../../components/ui/Button';
+import { FormField } from '../../../../components/ui/Form';
 import { Modal, ModalBody } from '../../../../components/ui/Modal';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 
 const GraceTab = ({ client, onUpdate }) => {
+  const toast = useToast();
   const [graceHistory, setGraceHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
@@ -170,10 +172,7 @@ const GraceTab = ({ client, onUpdate }) => {
           </p>
           
           <form onSubmit={handleGrantGraceRequest} className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Days (1-28) <span className="text-red-500">*</span>
-              </label>
+            <FormField label="Days (1-28)" required>
               <input
                 type="number"
                 min="1"
@@ -183,12 +182,14 @@ const GraceTab = ({ client, onUpdate }) => {
                 required
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
               />
-            </div>
+            </FormField>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Reason <span className="text-red-500">*</span> <span className="text-xs text-gray-500">(Min. 10 characters)</span>
-              </label>
+            <FormField
+              label="Reason"
+              required
+              helperText="Min. 10 characters"
+              error={reason && reason.length < 10 ? `Please provide at least 10 characters (${reason.length}/10)` : undefined}
+            >
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -198,10 +199,7 @@ const GraceTab = ({ client, onUpdate }) => {
                 minLength={10}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
               />
-              {reason && reason.length < 10 && (
-                <p className="text-xs text-red-500 mt-1">Please provide at least 10 characters ({reason.length}/10)</p>
-              )}
-            </div>
+            </FormField>
 
             <Button
               type="submit"
@@ -322,10 +320,7 @@ const GraceTab = ({ client, onUpdate }) => {
             This will immediately revoke the active grace period. If the client has no active subscription, they will be disabled.
           </p>
           
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Reason (optional)
-            </label>
+          <FormField label="Reason" helperText="Optional" className="mb-4">
             <textarea
               value={revokeReason}
               onChange={(e) => setRevokeReason(e.target.value)}
@@ -333,7 +328,7 @@ const GraceTab = ({ client, onUpdate }) => {
               rows={2}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
             />
-          </div>
+          </FormField>
 
           <div className="flex gap-3">
             <Button

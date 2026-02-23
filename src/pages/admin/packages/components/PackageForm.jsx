@@ -3,6 +3,7 @@ import { Save, AlertCircle, Plus, Lock } from 'lucide-react';
 import PackageService from '../../../../services/admin/package.service';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import { Button } from '../../../../components/ui/Button';
+import { FormField } from '../../../../components/ui/Form';
 import useToast from '../../../../hooks/useToast';
 
 export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
@@ -20,6 +21,19 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        displayName: pkg?.displayName || '',
+        profileName: pkg?.profileName || '',
+        rateLimit: pkg?.rateLimit || '',
+        price: pkg?.price || '',
+        duration: pkg?.duration || 31
+      });
+      setError('');
+    }
+  }, [isOpen, pkg?.id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -150,11 +164,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
           <div className="space-y-4">
             {/* Row 1: Display Name & Profile Name */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Display Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Display Name
-                </label>
+              <FormField label="Display Name" helperText="Customer-facing name">
                 <input
                   type="text"
                   value={formData.displayName}
@@ -164,14 +174,13 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 5 Mbps"
                 />
-                <p className="text-xs text-gray-500 mt-1">Customer-facing name</p>
-              </div>
+              </FormField>
 
-              {/* Profile Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Profile Name <span className="text-red-500">*</span>
-                </label>
+              <FormField
+                label="Profile Name"
+                required
+                helperText={isEditMode ? 'Cannot be changed' : 'MikroTik profile'}
+              >
                 <input
                   type="text"
                   required
@@ -185,19 +194,12 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
                   } outline-none`}
                   placeholder="e.g., LAN1_5Mbps"
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  {isEditMode ? 'Cannot be changed' : 'MikroTik profile'}
-                </p>
-              </div>
+              </FormField>
             </div>
 
             {/* Row 2: Rate Limit, Price & Validity */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Rate Limit */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Rate Limit
-                </label>
+              <FormField label="Rate Limit" helperText="Upload/Download">
                 <input
                   type="text"
                   value={formData.rateLimit}
@@ -207,17 +209,13 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 5M/5M"
                 />
-                <p className="text-xs text-gray-500 mt-1">Upload/Download</p>
-              </div>
+              </FormField>
 
-              {/* Price - LOCKED if has subscriptions */}
-              <div className="relative">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Price (KSh) <span className="text-red-500">*</span>
-                  {isLocked && (
-                    <Lock size={12} className="inline ml-1 text-amber-600" />
-                  )}
-                </label>
+              <FormField
+                label={<>Price (KSh) {isLocked && <Lock size={12} className="inline ml-1 text-amber-600" />}</>}
+                required
+                helperText={isLocked ? 'Locked — has active subscriptions' : 'Monthly price'}
+              >
                 <input
                   type="number"
                   required
@@ -235,19 +233,13 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 2000"
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  {isLocked ? 'Locked' : 'Monthly price'}
-                </p>
-              </div>
+              </FormField>
 
-              {/* Duration - LOCKED if has subscriptions */}
-              <div className="relative">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Duration (Days) <span className="text-red-500">*</span>
-                  {isLocked && (
-                    <Lock size={12} className="inline ml-1 text-amber-600" />
-                  )}
-                </label>
+              <FormField
+                label={<>Duration (Days) {isLocked && <Lock size={12} className="inline ml-1 text-amber-600" />}</>}
+                required
+                helperText={isLocked ? 'Locked — has active subscriptions' : 'Days valid'}
+              >
                 <input
                   type="number"
                   required
@@ -264,10 +256,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }) {
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 31"
                 />
-                <p className="text-xs text-gray-500 mt-1">
-                  {isLocked ? 'Locked' : 'Days valid'}
-                </p>
-              </div>
+              </FormField>
             </div>
           </div>
         </div>

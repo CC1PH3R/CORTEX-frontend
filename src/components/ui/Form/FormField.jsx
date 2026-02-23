@@ -9,7 +9,7 @@ export default function FormField({
   className = ''
 }) {
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`space-y-1.5 ${className}`}>
       {label && (
         <label className="block text-sm font-medium text-gray-700">
           {label}
@@ -24,17 +24,17 @@ export default function FormField({
       )}
       
       {error && (
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-xs text-red-600">{error}</p>
       )}
     </div>
   );
 }
 
 FormField.propTypes = {
-  label: PropTypes.string,
+  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   error: PropTypes.string,
   required: PropTypes.bool,
-  helperText: PropTypes.string,
+  helperText: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   children: PropTypes.node.isRequired,
   className: PropTypes.string
 };

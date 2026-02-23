@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Download } from 'lucide-react';
-import { toast } from 'react-hot-toast';
 import { Button } from '../../../../components/ui/Button';
+import useToast from '../../../../hooks/useToast';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 
 const EXPORT_FIELD_CONFIG = [
@@ -19,6 +19,7 @@ function getPackageDisplayName(pkg) {
 }
 
 export default function ExportModal({ isOpen, onClose, filteredClients }) {
+  const toast = useToast();
   const [exportFields, setExportFields] = useState({
     account: true,
     username: true,

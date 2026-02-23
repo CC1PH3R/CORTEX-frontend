@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { User, Package as PackageIcon, Wifi, Clock, DollarSign } from 'lucide-react';
+import { User, Package as PackageIcon, Wifi, Clock, DollarSign, Trash2 } from 'lucide-react';
 import ClientService from '../../../../services/admin/client.service';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '../../../../components/ui/Button';
+import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 import GraceTab from './GraceTab';
 import BalanceTab from './BalanceTab';
 import SubscriptionsTab from './SubscriptionsTab';
 
-const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
+const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete }) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [client, setClient] = useState(initialClient);
   const [loading, setLoading] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Refresh client data
   const refreshClient = async () => {
@@ -31,6 +35,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
   const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
 
   return (
+    <>
     <Modal isOpen={true} onClose={onClose} size="lg">
       {/* Header */}
       <ModalHeader>
@@ -220,13 +225,44 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate }) => {
           )}
         </div>
 
-        {/* Loading Overlay */}
         {loading && (
           <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center rounded-xl z-10">
             <LoadingSpinner size="lg" />
           </div>
         )}
+
+        <ModalFooter>
+          <Button
+            variant="danger"
+            onClick={() => setShowDeleteConfirm(true)}
+            disabled={deleting}
+          >
+            <Trash2 size={16} />
+            Delete Client
+          </Button>
+        </ModalFooter>
     </Modal>
+
+    <ConfirmDialog
+      isOpen={showDeleteConfirm}
+      title="Permanently Delete Client?"
+      message={`This will permanently delete ${client.account} and all their data:\n\n• MikroTik PPP secret removed\n• All subscriptions deleted\n• Credit balance wiped\n\nPayment transaction records are preserved for financial audit. This action cannot be undone.`}
+      confirmLabel="Delete Permanently"
+      variant="danger"
+      loading={deleting}
+      onConfirm={async () => {
+        setDeleting(true);
+        try {
+          await onDelete(client.id);
+          setShowDeleteConfirm(false);
+          onClose();
+        } finally {
+          setDeleting(false);
+        }
+      }}
+      onCancel={() => setShowDeleteConfirm(false)}
+    />
+    </>
   );
 };
 

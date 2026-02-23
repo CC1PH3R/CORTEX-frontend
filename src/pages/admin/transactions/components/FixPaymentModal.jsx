@@ -3,6 +3,8 @@ import { AlertCircle, CheckCircle, User, Package, Phone } from 'lucide-react';
 import ClientService from '../../../../services/admin/client.service';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import { Button } from '../../../../components/ui/Button';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import { FormField } from '../../../../components/ui/Form';
 
 export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) {
   const [correctedBillRef, setCorrectedBillRef] = useState('');
@@ -10,6 +12,15 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) 
   const [clientPreview, setClientPreview] = useState(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setCorrectedBillRef('');
+      setReason('');
+      setClientPreview(null);
+      setError('');
+    }
+  }, [isOpen, payment?.id]);
 
   // Auto-search when user types (debounced)
   useEffect(() => {
@@ -120,10 +131,11 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) 
           </div>
 
           {/* Corrected Bill Reference Input */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Correct Bill Reference <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="Correct Bill Reference"
+            required
+            helperText="Type to search and preview the client details"
+          >
             <div className="relative">
               <input
                 type="text"
@@ -134,14 +146,11 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) 
               />
               {searching && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-500 border-t-transparent"></div>
+                  <LoadingSpinner size="sm" />
                 </div>
               )}
             </div>
-            <p className="text-xs text-gray-500 mt-1">
-              Type to search and preview the client details
-            </p>
-          </div>
+          </FormField>
 
           {/* Client Preview */}
           {clientPreview && (
@@ -200,10 +209,11 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) 
           )}
 
           {/* Reason Input */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Reason for Correction <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="Reason for Correction"
+            required
+            helperText="Minimum 10 characters. This will be logged for audit purposes."
+          >
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -211,10 +221,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }) 
               rows={3}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             />
-            <p className="text-xs text-gray-500 mt-1">
-              Minimum 10 characters. This will be logged for audit purposes.
-            </p>
-          </div>
+          </FormField>
         </div>
       </ModalBody>
       <ModalFooter>

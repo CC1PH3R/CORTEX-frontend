@@ -3,6 +3,7 @@ import { Search, Users, CheckSquare, Square } from 'lucide-react';
 import ClientService from '../../../../services/admin/client.service';
 import PackageService from '../../../../services/admin/package.service';
 import useToast from '../../../../hooks/useToast';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 
 export default function RecipientSelector({ onSelectionChange, selectedIds = [] }) {
   const [clients, setClients] = useState([]);
@@ -166,8 +167,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
       <div className="border border-gray-200 rounded-lg overflow-hidden max-h-96 overflow-y-auto">
         {loading ? (
           <div className="text-center py-8 text-gray-500">
-            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-            <p className="text-sm">Loading clients...</p>
+            <LoadingSpinner size="sm" text="Loading clients..." />
           </div>
         ) : filteredClients.length === 0 ? (
           <div className="text-center py-12 text-gray-500">

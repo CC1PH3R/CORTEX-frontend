@@ -5,6 +5,9 @@ import RecipientSelector from './components/RecipientSelector';
 import MessageComposer from './components/MessageComposer';
 import BulkSMSService from '../../../services/admin/bulkSms.service';
 import useToast from '../../../hooks/useToast';
+import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { Button } from '../../../components/ui/Button';
+import { FormField } from '../../../components/ui/Form';
 
 const STEPS = [
   { id: 1, name: 'Select Recipients', icon: Users },
@@ -211,10 +214,7 @@ export default function BulkSMS() {
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Compose Message</h2>
               
               {/* Campaign Name */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Campaign Name *
-                </label>
+              <FormField label="Campaign Name" required className="mb-6">
                 <input
                   type="text"
                   value={campaignName}
@@ -222,7 +222,7 @@ export default function BulkSMS() {
                   placeholder="e.g., January Network Maintenance Notice"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
                 />
-              </div>
+              </FormField>
 
               <MessageComposer
                 message={message}
@@ -239,7 +239,7 @@ export default function BulkSMS() {
               
               {loadingPreview ? (
                 <div className="flex items-center justify-center py-12">
-                  <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                  <LoadingSpinner text="Preparing preview..." />
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -297,42 +297,36 @@ export default function BulkSMS() {
 
         {/* Navigation Buttons */}
         <div className="flex items-center justify-between">
-          <button
+          <Button
+            variant="outline"
+            size="lg"
             onClick={handleBack}
             disabled={currentStep === 1}
-            className="flex items-center gap-2 px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
           >
             <ArrowLeft size={18} />
             Back
-          </button>
+          </Button>
 
           {currentStep < 3 ? (
-            <button
+            <Button
+              size="lg"
               onClick={handleNext}
               disabled={(currentStep === 1 && !canProceedToStep2) || (currentStep === 2 && !canProceedToStep3)}
-              className="flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
             >
               Next
               <ArrowRight size={18} />
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              variant="success"
+              size="lg"
               onClick={handleSend}
-              disabled={sending || loadingPreview}
-              className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+              disabled={loadingPreview}
+              loading={sending}
             >
-              {sending ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <Send size={18} />
-                  Send SMS
-                </>
-              )}
-            </button>
+              {!sending && <Send size={18} />}
+              {sending ? 'Sending...' : 'Send SMS'}
+            </Button>
           )}
         </div>
       </div>

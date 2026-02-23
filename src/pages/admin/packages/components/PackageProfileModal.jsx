@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package as PackageIcon, Users, CheckCircle, AlertCircle, Wifi, DollarSign, Calendar, Edit2, Trash2, Lock } from 'lucide-react';
+import { Package as PackageIcon, Users, CheckCircle, AlertCircle, Wifi, DollarSign, Calendar, Trash2, Lock } from 'lucide-react';
 import PackageService from '../../../../services/admin/package.service';
 import ClientService from '../../../../services/admin/client.service';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
@@ -12,7 +12,7 @@ import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
 import useToast from '../../../../hooks/useToast';
 import useModal from '../../../../hooks/useModal';
 
-export default function PackageProfileModal({ isOpen, packageId, onClose, onUpdate, onDelete }) {
+export default function PackageProfileModal({ isOpen, packageId, onClose, onDelete }) {
   const [packageData, setPackageData] = useState(null);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,11 +66,6 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onUpda
     } finally {
       setDeleting(false);
     }
-  };
-
-  const handleEdit = () => {
-    onUpdate(packageData);
-    onClose();
   };
 
   const getStatusBadge = (status) => {
@@ -242,7 +237,7 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onUpda
         </ModalBody>
 
         {/* Footer Actions */}
-        <ModalFooter className="justify-between">
+        <ModalFooter>
           <Button
             variant="danger"
             onClick={confirmModal.open}
@@ -251,11 +246,6 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onUpda
           >
             <Trash2 size={16} />
             Delete Package
-          </Button>
-          
-          <Button onClick={handleEdit}>
-            <Edit2 size={16} />
-            Edit Package
           </Button>
         </ModalFooter>
     </Modal>

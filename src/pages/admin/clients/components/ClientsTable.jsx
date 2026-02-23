@@ -1,15 +1,20 @@
+import { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
-import { useState } from 'react';
-import { CheckCircle, AlertCircle, Edit2, Wallet, Trash2 } from 'lucide-react';
+import { CheckCircle, AlertCircle, Edit2, Wallet, Users } from 'lucide-react';
 import { Badge } from '../../../../components/ui/Badge';
 import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
 import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
-import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
+import SearchInput from '../../../../components/ui/SearchInput';
+import EmptyState from '../../../../components/ui/EmptyState';
+import { Button } from '../../../../components/ui/Button';
 import GraceStatusBadge from './GraceStatusBadge';
 import { formatDate, formatBalance } from '../../../../utils/formatters';
+import useSearch from '../../../../hooks/useSearch';
+import useSorting from '../../../../hooks/useSorting';
+import usePagination from '../../../../hooks/usePagination';
 
 function getRouterStatusBadge(status) {
-  const statusLower = status.toLowerCase();
+  const statusLower = status?.toLowerCase();
   if (statusLower === 'enabled') {
     return <Badge variant="success" size="sm" icon={<CheckCircle size={12} />}>Enabled</Badge>;
   } else if (statusLower === 'disabled') {
@@ -23,70 +28,93 @@ function getPackageDisplayName(pkg) {
   return pkg.displayName || pkg.profileName || 'Unknown Package';
 }
 
-export default function ClientsTable({ 
-  paginatedClients, 
-  filteredClients,
-  loading, 
-  loadingEdit,
-  sortField, 
-  sortDirection, 
-  onSort, 
-  currentPage, 
-  totalPages, 
-  totalItems, 
-  itemsPerPage, 
-  onPageChange,
-  onOpenProfile, 
-  onEditClient,
-  onDeleteClient
-}) {
-  const [confirmDelete, setConfirmDelete] = useState(null); // { id, account }
-  const [deleting, setDeleting] = useState(false);
+export default function ClientsTable({ clients, loading, loadingEdit, onOpenProfile, onEditClient }) {
+  const [statusFilter, setStatusFilter] = useState('all');
+  const safeClients = useMemo(() => (Array.isArray(clients) ? clients : []), [clients]);
 
-  const handleDeleteClick = (e, client) => {
-    e.stopPropagation();
-    setConfirmDelete({ id: client.id, account: client.account });
-  };
+  const { searchTerm, setSearchTerm, clearSearch, filteredData: searchedClients } = useSearch(
+    safeClients,
+    ['account', 'username', 'phone', 'location']
+  );
 
-  const handleConfirm = async () => {
-    const { id } = confirmDelete;
-    setDeleting(true);
-    try {
-      await onDeleteClient(id);
-    } finally {
-      setDeleting(false);
-      setConfirmDelete(null);
-    }
-  };
+  const statusFilteredClients = useMemo(() => {
+    if (statusFilter === 'all') return searchedClients || [];
+    return (searchedClients || []).filter(c => c.routerStatus?.toLowerCase() === statusFilter);
+  }, [searchedClients, statusFilter]);
+
+  const { sortedData, sortKey, sortDirection, handleSort } = useSorting(statusFilteredClients, 'account');
+
+  const { currentPage, totalPages, startIndex, endIndex, goToPage, itemsPerPage } =
+    usePagination(sortedData?.length || 0, 50);
+
+  const paginatedClients = useMemo(
+    () => (sortedData || []).slice(startIndex, endIndex),
+    [sortedData, startIndex, endIndex]
+  );
+
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      {/* Toolbar */}
+      <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
+            onClear={() => { clearSearch(); goToPage(1); }}
+            placeholder="Search account, username, phone..."
+            disabled={loading}
+            className="flex-1 min-w-40"
+          />
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }}
+            className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+          >
+            <option value="all">All Statuses</option>
+            <option value="enabled">Enabled</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        </div>
+        <p className="text-xs text-gray-500">
+          {loading
+            ? 'Loading clients...'
+            : `Showing ${Math.min(startIndex + 1, sortedData?.length || 0)}\u2013${Math.min(endIndex, sortedData?.length || 0)} of ${sortedData?.length || 0} clients`
+          }
+        </p>
+      </div>
+
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <TableHeaderCell sortable sortKey="account" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Account</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="username" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Username</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="phone" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Phone</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="location" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Location</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="package" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Package</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="subscriptionStart" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Subscription Start</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="subscriptionEnd" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Subscription End</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="creditBalance" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Credit Balance</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="account" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Account</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="username" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Username</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="phone" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Phone</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="location" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Location</TableHeaderCell>
+              <TableHeaderCell>Package</TableHeaderCell>
+              <TableHeaderCell>Sub Start</TableHeaderCell>
+              <TableHeaderCell>Sub End</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="creditBalance" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Credit Balance</TableHeaderCell>
               <TableHeaderCell>Grace Status</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="routerStatus" currentSort={sortField} sortDirection={sortDirection} onSort={onSort}>Router Status</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="routerStatus" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Router Status</TableHeaderCell>
               <TableHeaderCell>Actions</TableHeaderCell>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {loading ? (
-              <SkeletonTableRows rowCount={10} columnCount={10} />
+              <SkeletonTableRows rowCount={10} columnCount={11} />
             ) : paginatedClients.length === 0 ? (
               <tr>
-                <td colSpan="10" className="px-6 py-12 text-center text-gray-500">
-                  {filteredClients.length === 0 ? 
-                    'No clients found matching your search.' : 
-                    'No clients found. Add a client to get started.'
-                  }
+                <td colSpan="11">
+                  <EmptyState
+                    icon={<Users className="w-16 h-16 text-gray-400" />}
+                    title="No clients found"
+                    description={
+                      searchTerm || statusFilter !== 'all'
+                        ? 'No clients match your search criteria.'
+                        : 'No clients found. Add a client to get started.'
+                    }
+                  />
                 </td>
               </tr>
             ) : (
@@ -155,26 +183,15 @@ export default function ClientsTable({
                     {getRouterStatusBadge(client.routerStatus)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onEditClient(client.id);
-                        }}
-                        disabled={loadingEdit}
-                        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium disabled:opacity-50"
-                      >
-                        <Edit2 size={14} />
-                        Edit
-                      </button>
-                      <button
-                        onClick={(e) => handleDeleteClick(e, client)}
-                        className="inline-flex items-center gap-1 text-sm text-red-500 hover:text-red-700 font-medium"
-                      >
-                        <Trash2 size={14} />
-                        Delete
-                      </button>
-                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={loadingEdit}
+                      onClick={(e) => { e.stopPropagation(); onEditClient(client.id); }}
+                    >
+                      <Edit2 size={14} />
+                      Edit
+                    </Button>
                   </td>
                 </tr>
               ))
@@ -187,40 +204,19 @@ export default function ClientsTable({
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={totalItems}
+          totalItems={sortedData?.length || 0}
           itemsPerPage={itemsPerPage}
-          onPageChange={onPageChange}
+          onPageChange={goToPage}
         />
       )}
-
-      <ConfirmDialog
-        isOpen={!!confirmDelete}
-        onConfirm={handleConfirm}
-        onCancel={() => setConfirmDelete(null)}
-        title="Delete Client?"
-        message={`${confirmDelete?.account} will be permanently deleted.\n\nThe PPP secret will be removed from MikroTik. Payment and subscription history is preserved for records.`}
-        confirmLabel="Delete Client"
-        variant="danger"
-        loading={deleting}
-      />
     </div>
   );
 }
 
 ClientsTable.propTypes = {
-  paginatedClients: PropTypes.array.isRequired,
-  filteredClients: PropTypes.array.isRequired,
+  clients: PropTypes.array.isRequired,
   loading: PropTypes.bool.isRequired,
   loadingEdit: PropTypes.bool.isRequired,
-  sortField: PropTypes.string.isRequired,
-  sortDirection: PropTypes.string.isRequired,
-  onSort: PropTypes.func.isRequired,
-  currentPage: PropTypes.number.isRequired,
-  totalPages: PropTypes.number.isRequired,
-  totalItems: PropTypes.number.isRequired,
-  itemsPerPage: PropTypes.number.isRequired,
-  onPageChange: PropTypes.func.isRequired,
   onOpenProfile: PropTypes.func.isRequired,
   onEditClient: PropTypes.func.isRequired,
-  onDeleteClient: PropTypes.func.isRequired
 };

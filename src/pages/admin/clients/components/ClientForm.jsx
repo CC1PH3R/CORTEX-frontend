@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { User, Phone, Lock, Package as PackageIcon } from 'lucide-react';
-import { toast } from 'react-hot-toast';
 import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { FormField } from '../../../../components/ui/Form';
+import useToast from '../../../../hooks/useToast';
 import { Button } from '../../../../components/ui/Button';
 import ClientService from '../../../../services/admin/client.service';
 import PackageService from '../../../../services/admin/package.service';
 
 export default function ClientForm({ isOpen = false, client = null, onClose, onSuccess }) {
+  const toast = useToast();
   const isEditMode = !!client;
 
   const [formData, setFormData] = useState({
@@ -27,6 +29,22 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
   useEffect(() => {
     fetchPackages();
   }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        account: client?.account || '',
+        username: client?.username || '',
+        password: '',
+        phone: client?.phone || '254',
+        location: client?.location || '',
+        packageId: client?.packageId?.toString() || '',
+        service: client?.service || 'pppoe'
+      });
+      setError('');
+      setFieldErrors({});
+    }
+  }, [isOpen, client?.id]);
 
   const fetchPackages = async () => {
     try {
@@ -289,10 +307,12 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
           {/* Account ID Field */}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-              Account ID {!isEditMode && <span className="text-red-500">*</span>}
-            </label>
+          <FormField
+            label="Account ID"
+            required={!isEditMode}
+            error={fieldErrors.account}
+            helperText={isEditMode ? 'Account ID cannot be changed after creation' : 'MikroTik PPPoE Account ID (e.g, NET001, PPP-001)'}
+          >
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -312,26 +332,15 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 }`}
               />
             </div>
-            {fieldErrors.account && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.account}</p>
-            )}
-            {!isEditMode && (
-              <p className="mt-1 text-xs text-gray-500">
-                MikroTik PPPoE Account ID (e.g, NET001, PPP-001)
-              </p>
-            )}
-            {isEditMode && (
-              <p className="mt-1 text-xs text-gray-500">
-                Account ID cannot be changed after creation
-              </p>
-            )}
-          </div>
+          </FormField>
 
           {/* Username Field */}
-          <div>
-            <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
-              Username {<span className="text-red-500">*</span>}
-            </label>
+          <FormField
+            label="Username"
+            required
+            error={fieldErrors.username}
+            helperText="Client name (can include spaces)"
+          >
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -345,20 +354,16 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 }`}
               />
             </div>
-            {fieldErrors.username && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.username}</p>
-            )}
-            <p className="mt-1 text-xs text-gray-500">
-              Client name (can include spaces)
-            </p>
-          </div>
+          </FormField>
 
           {/* Password Field - Hidden in edit mode */}
           {!isEditMode && (
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                Password <span className="text-red-500">*</span>
-              </label>
+            <FormField
+              label="Password"
+              required
+              error={fieldErrors.password}
+              helperText="Minimum 6 characters"
+            >
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
                 <input
@@ -373,20 +378,15 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                   }`}
                 />
               </div>
-              {fieldErrors.password && (
-                <p className="mt-1 text-xs text-red-600">{fieldErrors.password}</p>
-              )}
-              <p className="mt-1 text-xs text-gray-500">
-                Minimum 6 characters
-              </p>
-            </div>
+            </FormField>
           )}
 
           {/* Phone Field */}
-          <div>
-            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-              Phone Number
-            </label>
+          <FormField
+            label="Phone Number"
+            error={fieldErrors.phone}
+            helperText="Format: 254XXXXXXXXX (12 digits total)"
+          >
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -401,19 +401,14 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 }`}
               />
             </div>
-            {fieldErrors.phone && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.phone}</p>
-            )}
-            <p className="mt-1 text-xs text-gray-500">
-              Format: 254XXXXXXXXX (12 digits total)
-            </p>
-          </div>
+          </FormField>
 
           {/* Location Field */}
-          <div>
-            <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-2">
-              Location
-            </label>
+          <FormField
+            label="Location"
+            error={fieldErrors.location}
+            helperText="Client's physical location (optional)"
+          >
             <input
               id="location"
               type="text"
@@ -424,19 +419,15 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 fieldErrors.location ? 'border-red-300 bg-red-50' : 'border-gray-300'
               }`}
             />
-            {fieldErrors.location && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.location}</p>
-            )}
-            <p className="mt-1 text-xs text-gray-500">
-              Client's physical location (optional)
-            </p>
-          </div>
+          </FormField>
 
           {/* Package Field */}
-          <div>
-            <label htmlFor="package" className="block text-sm font-medium text-gray-700 mb-2">
-              Package <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="Package"
+            required
+            error={fieldErrors.packageId}
+            helperText={formData.packageId ? `Router Profile: ${packages.find(p => p.id === parseInt(formData.packageId))?.profileName}` : undefined}
+          >
             <div className="relative">
               <PackageIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
               <select
@@ -456,23 +447,11 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 ))}
               </select>
             </div>
-            {fieldErrors.packageId && (
-              <p className="mt-1 text-xs text-red-600">{fieldErrors.packageId}</p>
-            )}
-             {/* Show selected package's router profile as technical detail */}
-            {formData.packageId && (
-              <p className="mt-1 text-xs text-gray-400">
-                Router Profile: {packages.find(p => p.id === parseInt(formData.packageId))?.profileName}
-              </p>
-            )}
-          </div>
+          </FormField>
 
           {/* Service Field (Read-only) */}
           {!isEditMode && (
-            <div>
-              <label htmlFor="service" className="block text-sm font-medium text-gray-700 mb-2">
-                Service Type
-              </label>
+            <FormField label="Service Type" helperText="Default service type for all clients">
               <input
                 id="service"
                 type="text"
@@ -480,10 +459,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 readOnly
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed"
               />
-              <p className="mt-1 text-xs text-gray-500">
-                Default service type for all clients
-              </p>
-            </div>
+            </FormField>
           )}
         </div>
 

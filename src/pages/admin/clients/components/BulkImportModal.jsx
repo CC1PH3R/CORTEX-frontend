@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
-import { toast } from 'react-hot-toast';
 import SyncService from '../../../../services/admin/sync.service';
+import useToast from '../../../../hooks/useToast';
 import { Button } from '../../../../components/ui/Button';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import SearchInput from '../../../../components/ui/SearchInput';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 
 export default function BulkImportModal({ isOpen, onClose, existingClients, onImportSuccess }) {
+  const toast = useToast();
   const [routerClients, setRouterClients] = useState([]);
   const [selectedClients, setSelectedClients] = useState(new Set());
   const [loadingRouterClients, setLoadingRouterClients] = useState(false);

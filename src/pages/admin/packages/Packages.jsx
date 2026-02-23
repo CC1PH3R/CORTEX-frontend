@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { RefreshCw, Filter, Plus, Edit2, Trash2 } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { RefreshCw, Plus, Edit2, Package } from 'lucide-react';
 import PackageService from '../../../services/admin/package.service';
 import SyncService from '../../../services/admin/sync.service';
 import PackageForm from './components/PackageForm';
@@ -7,12 +7,14 @@ import PackageProfileModal from './components/PackageProfileModal';
 import SyncPreviewModal from './components/SyncPreviewModal';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
-import { TableHeaderCell } from '../../../components/ui/Table';
+import { TableHeaderCell, Pagination } from '../../../components/ui/Table';
 import SkeletonTableRows from '../../../components/ui/Table/SkeletonTableRows';
 import SearchInput from '../../../components/ui/SearchInput';
-import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import EmptyState from '../../../components/ui/EmptyState';
+import { StatCard } from '../../../components/ui/Card';
 import useModal from '../../../hooks/useModal';
 import useSorting from '../../../hooks/useSorting';
+import usePagination from '../../../hooks/usePagination';
 import useSearch from '../../../hooks/useSearch';
 import useToast from '../../../hooks/useToast';
 
@@ -22,8 +24,6 @@ export default function Packages() {
   const [loading, setLoading] = useState(true);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [selectedPackageId, setSelectedPackageId] = useState(null);
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
   const [previewProfiles, setPreviewProfiles] = useState([]);
   const [syncing, setSyncing] = useState(false);
   const [testingProfiles, setTestingProfiles] = useState(false);
@@ -33,7 +33,6 @@ export default function Packages() {
   const formModal = useModal();
   const profileModal = useModal();
   const syncModal = useModal();
-  const confirmModal = useModal();
 
   // Search & sort
   const { searchTerm, setSearchTerm, clearSearch, filteredData: searchedPackages } = useSearch(
@@ -46,6 +45,18 @@ export default function Packages() {
     return true;
   });
   const { sortedData: sortedPackages, sortKey, sortDirection, handleSort } = useSorting(statusFilteredPackages);
+
+  const { currentPage, totalPages, startIndex, endIndex, goToPage, itemsPerPage } =
+    usePagination(sortedPackages?.length || 0, 25);
+
+  const paginatedPackages = useMemo(
+    () => (sortedPackages || []).slice(startIndex, endIndex),
+    [sortedPackages, startIndex, endIndex]
+  );
+
+  // Stats
+  const activePackages = packages.filter(p => (p.subscriptionCount || 0) > 0).length;
+  const totalClients = packages.reduce((sum, p) => sum + (p.clientCount || 0), 0);
 
   useEffect(() => {
     fetchPackages();
@@ -83,28 +94,6 @@ export default function Packages() {
     fetchPackages();
     formModal.close();
     setSelectedPackage(null);
-  };
-
-  const handleDeleteClick = (pkg) => {
-    setPendingDelete(pkg);
-    confirmModal.open();
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!pendingDelete) return;
-    setDeleting(true);
-    try {
-      await PackageService.delete(pendingDelete.id);
-      toast.success('Package deleted successfully');
-      confirmModal.close();
-      setPendingDelete(null);
-      fetchPackages();
-    } catch (error) {
-      const errorMsg = error.response?.data?.details || error.response?.data?.error || 'Failed to delete package';
-      toast.error(errorMsg);
-    } finally {
-      setDeleting(false);
-    }
   };
 
   const handleSyncClick = async () => {
@@ -172,39 +161,68 @@ export default function Packages() {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <SearchInput
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          onClear={clearSearch}
-          placeholder="Search packages..."
-          className="flex-1"
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <StatCard
+          label="Total Packages"
+          value={packages.length}
+          subLabel="All packages"
+          color="blue"
+          icon={<Package className="w-4 h-4" />}
         />
-        <div className="relative w-full sm:w-48">
-          <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active Only</option>
-            <option value="inactive">Inactive Only</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Results count */}
-      <div className="text-sm text-gray-600">
-        {loading
-          ? 'Loading packages...'
-          : `Showing ${sortedPackages.length} of ${packages.length} packages`
-        }
+        <StatCard
+          label="In Use"
+          value={activePackages}
+          subLabel="With active subscriptions"
+          color="green"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+        />
+        <StatCard
+          label="Not In Use"
+          value={packages.length - activePackages}
+          subLabel="No active subscriptions"
+          color="gray"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
+        />
+        <StatCard
+          label="Total Clients"
+          value={totalClients}
+          subLabel="Across all packages"
+          color="amber"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+        />
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        {/* Toolbar */}
+        <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchInput
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
+              onClear={() => { clearSearch(); goToPage(1); }}
+              placeholder="Search packages..."
+              disabled={loading}
+              className="flex-1 min-w-40"
+            />
+            <select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }}
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active Only</option>
+              <option value="inactive">Inactive Only</option>
+            </select>
+          </div>
+          <p className="text-xs text-gray-500">
+            {loading
+              ? 'Loading packages...'
+              : `Showing ${Math.min(startIndex + 1, sortedPackages?.length || 0)}\u2013${Math.min(endIndex, sortedPackages?.length || 0)} of ${sortedPackages?.length || 0} packages`
+            }
+          </p>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
@@ -221,17 +239,22 @@ export default function Packages() {
             <tbody className="bg-white divide-y divide-gray-200">
               {loading ? (
                 <SkeletonTableRows rowCount={10} columnCount={7} />
-              ) : sortedPackages.length === 0 ? (
+              ) : paginatedPackages.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
-                    {searchTerm || statusFilter !== 'all' ? 
-                      'No packages found matching your search.' : 
-                      'No packages found. Create a package or sync from router to get started.'
-                    }
+                  <td colSpan="7">
+                    <EmptyState
+                      icon={<Package className="w-16 h-16 text-gray-400" />}
+                      title="No packages found"
+                      description={
+                        searchTerm || statusFilter !== 'all'
+                          ? 'No packages match your search criteria.'
+                          : 'No packages found. Create a package or sync from router to get started.'
+                      }
+                    />
                   </td>
                 </tr>
               ) : (
-                sortedPackages.map((pkg) => (
+                paginatedPackages.map((pkg) => (
                   <tr 
                     key={pkg.id}
                     onClick={() => handleViewProfile(pkg)}
@@ -283,17 +306,6 @@ export default function Packages() {
                           <Edit2 size={14} />
                           Edit
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => { e.stopPropagation(); handleDeleteClick(pkg); }}
-                          disabled={(pkg.clientCount || 0) > 0}
-                          title={(pkg.clientCount || 0) > 0 ? 'Cannot delete package with active clients' : 'Delete package'}
-                          className="text-red-600 hover:text-red-800 hover:bg-red-50"
-                        >
-                          <Trash2 size={14} />
-                          Delete
-                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -302,6 +314,15 @@ export default function Packages() {
             </tbody>
           </table>
         </div>
+        {totalPages > 1 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={sortedPackages?.length || 0}
+            itemsPerPage={itemsPerPage}
+            onPageChange={goToPage}
+          />
+        )}
       </div>
 
       {/* Package Form Modal */}
@@ -317,7 +338,6 @@ export default function Packages() {
         isOpen={profileModal.isOpen && !!selectedPackageId}
         packageId={selectedPackageId}
         onClose={() => { profileModal.close(); setSelectedPackageId(null); }}
-        onUpdate={(pkg) => { setSelectedPackage(pkg); formModal.open(); }}
         onDelete={fetchPackages}
       />
 
@@ -328,25 +348,6 @@ export default function Packages() {
         onClose={() => { syncModal.close(); setPreviewProfiles([]); }}
         onConfirm={handleConfirmSync}
         loading={syncing}
-      />
-
-      {/* Delete Confirmation */}
-      <ConfirmDialog
-        isOpen={confirmModal.isOpen}
-        title="Delete Package"
-        message={
-          <>
-            Are you sure you want to delete "{pendingDelete?.displayName || pendingDelete?.profileName}"?
-            <br />
-            <br />
-            This action cannot be undone.
-          </>
-        }
-        confirmLabel="Delete"
-        variant="danger"
-        loading={deleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => { confirmModal.close(); setPendingDelete(null); }}
       />
     </div>
   );

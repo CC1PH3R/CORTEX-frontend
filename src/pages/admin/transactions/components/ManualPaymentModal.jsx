@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AlertCircle, DollarSign, User, Phone, Hash, FileText } from 'lucide-react';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import { Button } from '../../../../components/ui/Button';
+import { FormField } from '../../../../components/ui/Form';
 
 export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
   const [formData, setFormData] = useState({
@@ -13,6 +14,13 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setFormData({ mpesaCode: '', amount: '', name: '', phone: '', billRefNumber: '' });
+      setErrors({});
+    }
+  }, [isOpen]);
 
   const validateForm = () => {
     const newErrors = {};
@@ -109,10 +117,13 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
           {/* Form Fields */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* M-Pesa Code */}
-          <div className="col-span-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              M-Pesa Code <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="M-Pesa Code"
+            required
+            error={errors.mpesaCode}
+            helperText="The transaction ID from the M-Pesa confirmation message"
+            className="col-span-1"
+          >
             <div className="relative">
               <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -125,18 +136,14 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
             }`}
               />
             </div>
-            {errors.mpesaCode && (
-              <p className="text-red-600 text-xs mt-1">{errors.mpesaCode}</p>
-            )}
-            <p className="text-xs text-gray-500 mt-1">
-              The transaction ID from the M-Pesa confirmation message
-            </p>
-          </div>
+          </FormField>
           {/* Amount */}
-          <div className="col-span-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Amount (KES) <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="Amount (KES)"
+            required
+            error={errors.amount}
+            className="col-span-1"
+          >
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -151,15 +158,15 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
             }`}
               />
             </div>
-            {errors.amount && (
-              <p className="text-red-600 text-xs mt-1">{errors.amount}</p>
-            )}
-          </div>
+          </FormField>
           {/* Bill Reference */}
-          <div className="col-span-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Bill Reference (Account) <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="Bill Reference (Account)"
+            required
+            error={errors.billRefNumber}
+            helperText="The account number provided in the M-Pesa transaction"
+            className="col-span-1"
+          >
             <div className="relative">
               <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -172,18 +179,14 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
             }`}
               />
             </div>
-            {errors.billRefNumber && (
-              <p className="text-red-600 text-xs mt-1">{errors.billRefNumber}</p>
-            )}
-            <p className="text-xs text-gray-500 mt-1">
-              The account number provided in the M-Pesa transaction
-            </p>
-          </div>
+          </FormField>
           {/* Payer Name */}
-          <div className="col-span-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              First Name <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="First Name"
+            required
+            error={errors.name}
+            className="col-span-1"
+          >
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -196,15 +199,15 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
             }`}
               />
             </div>
-            {errors.name && (
-              <p className="text-red-600 text-xs mt-1">{errors.name}</p>
-            )}
-          </div>
+          </FormField>
           {/* Phone Number */}
-          <div className="col-span-1">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Phone Number <span className="text-red-500">*</span>
-            </label>
+          <FormField
+            label="Phone Number"
+            required
+            error={errors.phone}
+            helperText="Format: 254XXXXXXXXX (e.g., 254712345678)"
+            className="col-span-1"
+          >
             <div className="relative">
               <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
               <input
@@ -226,13 +229,7 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }) {
             }`}
               />
             </div>
-            {errors.phone && (
-              <p className="text-red-600 text-xs mt-1">{errors.phone}</p>
-            )}
-            <p className="text-xs text-gray-500 mt-1">
-              Format: 254XXXXXXXXX (e.g., 254712345678)
-            </p>
-          </div>
+          </FormField>
           </div>
         </ModalBody>
         <ModalFooter>

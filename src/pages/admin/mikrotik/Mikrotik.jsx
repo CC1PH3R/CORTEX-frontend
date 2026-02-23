@@ -2,9 +2,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
 import MikroTikService from '../../../services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
-import toast from 'react-hot-toast';
+import useToast from '../../../hooks/useToast';
 
 const MikroTikPage = () => {
+  const toast = useToast();
   const [health, setHealth] = useState({
     cpuLoad: 'N/A',
     freeMemory: 'N/A',
