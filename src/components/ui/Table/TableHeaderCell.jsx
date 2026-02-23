@@ -1,0 +1,57 @@
+import PropTypes from 'prop-types';
+import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
+
+export default function TableHeaderCell({
+  children,
+  sortable = false,
+  sortKey,
+  currentSort,
+  sortDirection,
+  onSort,
+  align = 'left',
+  className = ''
+}) {
+  const alignStyles = {
+    left: 'text-left',
+    center: 'text-center',
+    right: 'text-right'
+  };
+
+  const handleSort = () => {
+    if (sortable && onSort && sortKey) {
+      onSort(sortKey);
+    }
+  };
+
+  const isSorted = sortable && currentSort === sortKey;
+  const SortIcon = isSorted
+    ? sortDirection === 'asc'
+      ? ChevronUp
+      : ChevronDown
+    : ChevronsUpDown;
+
+  return (
+    <th
+      className={`px-6 py-3 ${alignStyles[align]} text-xs font-medium text-gray-500 uppercase tracking-wider ${sortable ? 'cursor-pointer select-none hover:bg-gray-100' : ''} ${className}`}
+      onClick={handleSort}
+    >
+      <div className="flex items-center gap-2">
+        {children}
+        {sortable && (
+          <SortIcon className={`w-4 h-4 ${isSorted ? 'text-blue-600' : 'text-gray-400'}`} />
+        )}
+      </div>
+    </th>
+  );
+}
+
+TableHeaderCell.propTypes = {
+  children: PropTypes.node.isRequired,
+  sortable: PropTypes.bool,
+  sortKey: PropTypes.string,
+  currentSort: PropTypes.string,
+  sortDirection: PropTypes.oneOf(['asc', 'desc']),
+  onSort: PropTypes.func,
+  align: PropTypes.oneOf(['left', 'center', 'right']),
+  className: PropTypes.string
+};

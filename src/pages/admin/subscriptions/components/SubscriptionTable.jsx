@@ -1,134 +1,105 @@
-import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { useMemo } from 'react';
+import { Calendar } from 'lucide-react';
+import { Badge } from '../../../../components/ui/Badge';
+import { TableHeaderCell, Pagination, SkeletonTableRows } from '../../../../components/ui/Table';
+import SearchInput from '../../../../components/ui/SearchInput';
+import EmptyState from '../../../../components/ui/EmptyState';
+import useSorting from '../../../../hooks/useSorting';
+import usePagination from '../../../../hooks/usePagination';
+import useSearch from '../../../../hooks/useSearch';
+import { formatDate, getDaysRemaining } from '../../../../utils/formatters';
 
-const statusColors = {
-  ACTIVE: 'bg-green-100 text-green-800 border-green-200',
-  PENDING_ACTIVATION: 'bg-orange-100, text-orange-800 border-orange-200',
-  EXPIRED: 'bg-gray-100 text-gray-800 border-gray-200'
+const STATUS_CONFIG = {
+  ACTIVE:             { variant: 'success', label: 'Active' },
+  PENDING_ACTIVATION: { variant: 'warning', label: 'Pending Activation' },
+  EXPIRED:            { variant: 'default', label: 'Expired' },
 };
 
-export default function SubscriptionTable({ subscriptions }) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [sortField, setSortField] = useState('createdAt');
-  const [sortDirection, setSortDirection] = useState('desc');
+export default function SubscriptionTable({
+  subscriptions, loading,
+  statusFilter, onStatusChange,
+  dateRange, onDateRangeChange,
+  customStartDate, onCustomStartChange,
+  customEndDate, onCustomEndChange,
+}) {
+  const safeData = useMemo(
+    () => (Array.isArray(subscriptions) ? subscriptions : []),
+    [subscriptions]
+  );
 
-  // Safety check
-  if (!subscriptions || !Array.isArray(subscriptions)) {
-    console.error("Subscriptions is not an array:", subscriptions);
-    return (
-      <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
-        <p className="text-gray-500">No subscription data available</p>
-      </div>
-    );
-  }
+  const { searchTerm, setSearchTerm, clearSearch, filteredData: searchedData } = useSearch(
+    safeData,
+    ['client.account', 'client.username', 'client.phone', 'package.profileName', 'status']
+  );
 
-  // Sort subscriptions
-  let sortedSubscriptions = [...subscriptions];
-  if (sortField) {
-    sortedSubscriptions.sort((a, b) => {
-      let aVal = a[sortField];
-      let bVal = b[sortField];
-      
-      // Handle nested objects
-      if (sortField === 'clientName') {
-        aVal = a.client?.name || '';
-        bVal = b.client?.name || '';
-      } else if (sortField === 'packageName') {
-        aVal = a.package?.profileName || '';
-        bVal = b.package?.profileName || '';
-      }
-      
-      // Convert to comparable values
-      if (typeof aVal === 'string') {
-        aVal = aVal.toLowerCase();
-        bVal = bVal.toLowerCase();
-      } else if (aVal instanceof Date || typeof aVal === 'string') {
-        aVal = new Date(aVal).getTime();
-        bVal = new Date(bVal).getTime();
-      }
-      
-      if (sortDirection === 'asc') {
-        return aVal < bVal ? -1 : aVal > bVal ? 1 : 0;
-      } else {
-        return aVal > bVal ? -1 : aVal < bVal ? 1 : 0;
-      }
-    });
-  }
+  const { sortedData, sortKey, sortDirection, handleSort } = useSorting(
+    searchedData,
+    'createdAt',
+    'desc'
+  );
 
-  // Pagination
-  const totalPages = Math.ceil(sortedSubscriptions.length / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const paginatedSubs = sortedSubscriptions.slice(startIndex, startIndex + pageSize);
+  const { currentPage, totalPages, startIndex, endIndex, goToPage, itemsPerPage, setPageSize } =
+    usePagination(sortedData?.length || 0, 10);
 
-  const handleSort = (field) => {
-    if (sortField === field) {
-      setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortField(field);
-      setSortDirection('asc');
-    }
-  };
-
-  const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
-    try {
-      return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-      });
-    } catch (e) {
-      return 'Invalid Date';
-    }
-  };
-
-  const getDaysRemaining = (endDate) => {
-    if (!endDate) return null;
-    const end = new Date(endDate);
-    const now = new Date();
-    const diffTime = end - now;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
-  };
-
-  if (subscriptions.length === 0) {
-    return (
-      <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-        <Calendar size={48} className="mx-auto text-gray-400 mb-4" />
-        <p className="text-gray-500 text-lg">No subscriptions found</p>
-        <p className="text-gray-400 text-sm mt-2">
-          Subscriptions will appear here when payments are processed
-        </p>
-      </div>
-    );
-  }
+  const paginatedData = useMemo(
+    () => (sortedData || []).slice(startIndex, endIndex),
+    [sortedData, startIndex, endIndex]
+  );
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      {/* Header */}
-      <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-600">
-            Showing {startIndex + 1}-{Math.min(startIndex + pageSize, sortedSubscriptions.length)} of {sortedSubscriptions.length} subscriptions
-          </p>
-          <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600">Show:</label>
+      {/* Header toolbar */}
+      <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchInput
+            value={searchTerm}
+            onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
+            onClear={() => { clearSearch(); goToPage(1); }}
+            placeholder="Search account, username, package..."
+            disabled={loading}
+            className="flex-1 min-w-40"
+          />
+          {onStatusChange && (
             <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="text-sm border border-gray-300 rounded px-2 py-1 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              value={statusFilter}
+              onChange={(e) => { onStatusChange(e.target.value); goToPage(1); }}
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
             >
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
+              <option value="ALL">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="EXPIRED">Expired</option>
+              <option value="PENDING_ACTIVATION">Pending Activation</option>
             </select>
-          </div>
+          )}
+          {onDateRangeChange && (
+            <select
+              value={dateRange}
+              onChange={(e) => { onDateRangeChange(e.target.value); goToPage(1); }}
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+            >
+              <option value="current_month">Current Month</option>
+              <option value="last_month">Last Month</option>
+              <option value="last_3_months">Last 3 Months</option>
+              <option value="custom">Custom Range</option>
+              <option value="all">All Time</option>
+            </select>
+          )}
+          {dateRange === 'custom' && onCustomStartChange && (
+            <>
+              <input type="date" value={customStartDate} onChange={(e) => onCustomStartChange(e.target.value)}
+                className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+              <span className="text-xs text-gray-400">to</span>
+              <input type="date" value={customEndDate} onChange={(e) => onCustomEndChange(e.target.value)}
+                className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+            </>
+          )}
         </div>
+        <p className="text-xs text-gray-500">
+          {loading
+            ? 'Loading subscriptions...'
+            : `Showing ${Math.min(startIndex + 1, sortedData?.length || 0)}–${Math.min(endIndex, sortedData?.length || 0)} of ${sortedData?.length || 0} subscriptions`
+          }
+        </p>
       </div>
 
       {/* Table */}
@@ -136,196 +107,89 @@ export default function SubscriptionTable({ subscriptions }) {
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-               <th 
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => handleSort('account')}
-              >
-                <div className="flex items-center gap-1">
-                  Account 
-                  {sortField === 'clientName' && (
-                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </div>
-              </th>
-              <th 
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => handleSort('clientName')}
-              >
-                <div className="flex items-center gap-1">
-                  Username 
-                  {sortField === 'clientName' && (
-                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </div>
-              </th>
-              <th 
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => handleSort('packageName')}
-              >
-                <div className="flex items-center gap-1">
-                  Package
-                  {sortField === 'packageName' && (
-                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </div>
-              </th>
-              <th 
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => handleSort('startDate')}
-              >
-                <div className="flex items-center gap-1">
-                  Start Date
-                  {sortField === 'startDate' && (
-                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </div>
-              </th>
-              <th 
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => handleSort('endDate')}
-              >
-                <div className="flex items-center gap-1">
-                  End Date
-                  {sortField === 'endDate' && (
-                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </div>
-              </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Days Remaining
-              </th>
-              <th 
-                className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => handleSort('status')}
-              >
-                <div className="flex items-center gap-1">
-                  Status
-                  {sortField === 'status' && (
-                    <span className="text-blue-600">{sortDirection === 'asc' ? '↑' : '↓'}</span>
-                  )}
-                </div>
-              </th>
+              <TableHeaderCell sortable sortKey="client.account" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Account</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="client.username" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Username</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="package.profileName" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Package</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="startDate" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Start Date</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="endDate" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>End Date</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="daysRemaining" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Days Remaining</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="status" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Status</TableHeaderCell>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {paginatedSubs.map((sub) => {
-              const daysRemaining = getDaysRemaining(sub.endDate);
-              const isExpiringSoon = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
-              
-              return (
-                <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">
+            {loading ? (
+              <SkeletonTableRows rowCount={10} columnCount={7} />
+            ) : paginatedData.length === 0 ? (
+              <tr>
+                <td colSpan="7">
+                  <EmptyState
+                    icon={<Calendar className="w-16 h-16 text-gray-400" />}
+                    title="No subscriptions found"
+                    description={
+                      searchTerm
+                        ? 'No subscriptions match your search criteria.'
+                        : 'Subscriptions will appear here when payments are processed.'
+                    }
+                  />
+                </td>
+              </tr>
+            ) : (
+              paginatedData.map((sub) => {
+                const daysRemaining = getDaysRemaining(sub.endDate);
+                const isExpiringSoon = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
+                const statusCfg = STATUS_CONFIG[sub.status] || { variant: 'default', label: sub.status || 'UNKNOWN' };
+
+                return (
+                  <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                       {sub.client?.account || 'N/A'}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">
-                      {sub.client?.username || 'N/A'}
-                    </div>
-                    {sub.client?.phone && (
-                      <div className="text-xs text-gray-500">{sub.client.phone}</div>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
-                      {sub.package?.profileName || 'N/A'}
-                    </div>
-                    {sub.package?.speed && (
-                      <div className="text-xs text-gray-500">{sub.package.speed} Mbps</div>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatDate(sub.startDate)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                    {formatDate(sub.endDate)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {daysRemaining !== null ? (
-                      <div className="text-sm">
-                        {daysRemaining > 0 ? (
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">{sub.client?.username || 'N/A'}</div>
+                      {sub.client?.phone && <div className="text-xs text-gray-500">{sub.client.phone}</div>}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-900">{sub.package?.profileName || 'N/A'}</div>
+                      {sub.package?.speed && <div className="text-xs text-gray-500">{sub.package.speed} Mbps</div>}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatDate(sub.startDate, 'short')}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                      {formatDate(sub.endDate, 'short')}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                      {daysRemaining !== null ? (
+                        daysRemaining > 0 ? (
                           <span className={isExpiringSoon ? 'text-orange-600 font-medium' : 'text-gray-900'}>
                             {daysRemaining} days
                           </span>
                         ) : (
                           <span className="text-gray-500">Expired</span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-gray-400">-</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full border ${statusColors[sub.status] || 'bg-gray-100 text-gray-800 border-gray-200'}`}>
-                      {sub.status || 'UNKNOWN'}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
+                        )
+                      ) : (
+                        <span className="text-gray-400">—</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <Badge variant={statusCfg.variant}>{statusCfg.label}</Badge>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-600">
-              Page {currentPage} of {totalPages}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft size={16} />
-                Previous
-              </button>
-              
-              {/* Page numbers */}
-              <div className="hidden sm:flex items-center gap-1">
-                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                  let pageNum;
-                  if (totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (currentPage <= 3) {
-                    pageNum = i + 1;
-                  } else if (currentPage >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i;
-                  } else {
-                    pageNum = currentPage - 2 + i;
-                  }
-                  
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`px-3 py-2 text-sm rounded-lg transition-colors ${
-                        currentPage === pageNum
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white border border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-              </div>
-              
-              <button
-                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                disabled={currentPage === totalPages}
-                className="inline-flex items-center gap-1 px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-              >
-                Next
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={sortedData?.length || 0}
+          itemsPerPage={itemsPerPage}
+          onPageChange={goToPage}
+        />
       )}
     </div>
   );

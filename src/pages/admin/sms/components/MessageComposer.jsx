@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { MessageSquare, Sparkles, Type, AlertCircle } from 'lucide-react';
 import BulkSMSService from '../../../../services/admin/bulkSms.service';
-import toast from 'react-hot-toast';
+import useToast from '../../../../hooks/useToast';
+import { FormField } from '../../../../components/ui/Form';
 
 export default function MessageComposer({ 
   message, 
@@ -9,6 +10,7 @@ export default function MessageComposer({
   selectedTemplate, 
   onTemplateChange 
 }) {
+  const toast = useToast();
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showVariableHelp, setShowVariableHelp] = useState(false);
@@ -70,10 +72,7 @@ export default function MessageComposer({
   return (
     <div className="space-y-4">
       {/* Template Selector */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Choose Template (Optional)
-        </label>
+      <FormField label="Choose Template" helperText="Optional — select a pre-written message or write a custom one">
         {loading ? (
           <div className="h-10 bg-gray-100 animate-pulse rounded-lg"></div>
         ) : (
@@ -101,7 +100,7 @@ export default function MessageComposer({
             )}
           </select>
         )}
-      </div>
+      </FormField>
 
       {/* Variables Quick Insert */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
@@ -150,7 +149,7 @@ export default function MessageComposer({
       {/* Message Textarea */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="text-sm font-medium text-gray-700">
             Message *
           </label>
           <div className="flex items-center gap-3 text-xs">

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import TransactionService from '../../../services/admin/transaction.service';
 import TransactionTable from './components/TransactionTable';
 import FixPaymentModal from './components/FixPaymentModal';
 import CorrectionHistoryModal from './components/CorrectionHistoryModal';
 import ManualPaymentModal from './components/ManualPaymentModal';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { Button } from '../../../components/ui/Button';
+import useModal from '../../../hooks/useModal';
+import useToast from '../../../hooks/useToast';
 import { RefreshCw, AlertCircle, Plus } from 'lucide-react';
 
 export default function Transactions() {
@@ -14,13 +15,13 @@ export default function Transactions() {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reconciling, setReconciling] = useState(false);
-  
-  // Modal states
-  const [fixModalOpen, setFixModalOpen] = useState(false);
-  const [historyModalOpen, setHistoryModalOpen] = useState(false);
-  const [manualModalOpen, setManualModalOpen] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [correctionHistory, setCorrectionHistory] = useState([]);
+
+  const toast = useToast();
+  const fixModal = useModal();
+  const historyModal = useModal();
+  const manualModal = useModal();
 
   useEffect(() => {
     fetchData();
@@ -64,7 +65,7 @@ export default function Transactions() {
 
   const handleFixPayment = (payment) => {
     setSelectedPayment(payment);
-    setFixModalOpen(true);
+    fixModal.open();
   };
 
   const handleSubmitCorrection = async (correctedBillRef, reason) => {
@@ -80,7 +81,7 @@ export default function Transactions() {
       toast.success('Payment corrected! Processing...', { id: loadingToast });
       
       // Close modal
-      setFixModalOpen(false);
+      fixModal.close();
       setSelectedPayment(null);
       
       // Wait a moment for user to see success message
@@ -110,7 +111,7 @@ export default function Transactions() {
     try {
       const response = await TransactionService.getCorrectionHistory(payment.id);
       setCorrectionHistory(response.data || []);
-      setHistoryModalOpen(true);
+      historyModal.open();
     } catch (error) {
       console.error('Failed to fetch history:', error);
       toast.error('Failed to load correction history');
@@ -128,7 +129,7 @@ export default function Transactions() {
         duration: 5000 
       });
       
-      setManualModalOpen(false);
+      manualModal.close();
       
       // Refresh data
       await fetchData();
@@ -142,14 +143,6 @@ export default function Transactions() {
   const stuckCount = transactions.filter(t => t.status === 'STUCK').length;
   const pendingCount = transactions.filter(t => t.status === 'PENDING').length;
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <LoadingSpinner size="lg" text="Loading transactions..." />
-      </div>
-    );
-  }
-
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
@@ -162,24 +155,17 @@ export default function Transactions() {
         </div>
         
         <div className="flex items-center gap-3">
-          {/* Manual Entry Button */}
-          <button
-            onClick={() => setManualModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
-          >
+          <Button variant="success" onClick={() => manualModal.open()}>
             <Plus size={18} />
             Add Payment
-          </button>
-
-          {/* Reconcile Button */}
-          <button
+          </Button>
+          <Button
             onClick={handleReconcile}
             disabled={reconciling || pendingCount === 0}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
           >
             <RefreshCw size={18} className={reconciling ? 'animate-spin' : ''} />
             {reconciling ? 'Reconciling...' : `Reconcile Now (${pendingCount})`}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -206,40 +192,31 @@ export default function Transactions() {
         onFixPayment={handleFixPayment}
         onViewHistory={handleViewHistory}
         initialFilter={searchParams.get('filter')}
+        loading={loading}
       />
 
       {/* Fix Payment Modal */}
-      {fixModalOpen && selectedPayment && (
-        <FixPaymentModal
-          payment={selectedPayment}
-          onClose={() => {
-            setFixModalOpen(false);
-            setSelectedPayment(null);
-          }}
-          onSubmit={handleSubmitCorrection}
-        />
-      )}
+      <FixPaymentModal
+        isOpen={fixModal.isOpen && !!selectedPayment}
+        payment={selectedPayment}
+        onClose={() => { fixModal.close(); setSelectedPayment(null); }}
+        onSubmit={handleSubmitCorrection}
+      />
 
       {/* Correction History Modal */}
-      {historyModalOpen && selectedPayment && (
-        <CorrectionHistoryModal
-          payment={selectedPayment}
-          corrections={correctionHistory}
-          onClose={() => {
-            setHistoryModalOpen(false);
-            setSelectedPayment(null);
-            setCorrectionHistory([]);
-          }}
-        />
-      )}
+      <CorrectionHistoryModal
+        isOpen={historyModal.isOpen && !!selectedPayment}
+        payment={selectedPayment}
+        corrections={correctionHistory}
+        onClose={() => { historyModal.close(); setSelectedPayment(null); setCorrectionHistory([]); }}
+      />
 
       {/* Manual Payment Modal */}
-      {manualModalOpen && (
-        <ManualPaymentModal
-          onClose={() => setManualModalOpen(false)}
-          onSubmit={handleManualPayment}
-        />
-      )}
+      <ManualPaymentModal
+        isOpen={manualModal.isOpen}
+        onClose={manualModal.close}
+        onSubmit={handleManualPayment}
+      />
     </div>
   );
 }

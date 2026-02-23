@@ -1,27 +1,73 @@
 import { useState, useEffect } from 'react';
-import { Shield, CheckCircle, XCircle, RefreshCw, LogOut, Clock, Monitor, MapPin } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin } from 'lucide-react';
 import AuditLogService from '../../../services/admin/auditLog.service';
+import { StatCard } from '../../../components/ui/Card';
+import { Badge } from '../../../components/ui/Badge';
+import { Button } from '../../../components/ui/Button';
+import { Pagination } from '../../../components/ui/Table';
+import EmptyState from '../../../components/ui/EmptyState';
+import useToast from '../../../hooks/useToast';
+import { formatDate } from '../../../utils/formatters';
+
+const EVENT_CONFIG = {
+  LOGIN_SUCCESS: {
+    icon: CheckCircle,
+    iconClass: 'text-green-600',
+    label: 'Login',
+    badge: 'success',
+  },
+  LOGIN_FAILED: {
+    icon: XCircle,
+    iconClass: 'text-red-600',
+    label: 'Login Failed',
+    badge: 'danger',
+  },
+  LOGOUT: {
+    icon: LogOut,
+    iconClass: 'text-gray-500',
+    label: 'Logout',
+    badge: 'default',
+  },
+  TOKEN_REFRESH: {
+    icon: RefreshCw,
+    iconClass: 'text-blue-600',
+    label: 'Session Refreshed',
+    badge: 'info',
+  },
+};
+
+const getBrowserInfo = (ua) => {
+  if (!ua) return 'Unknown';
+  if (ua.includes('Chrome'))  return 'Chrome';
+  if (ua.includes('Firefox')) return 'Firefox';
+  if (ua.includes('Safari') && !ua.includes('Chrome')) return 'Safari';
+  if (ua.includes('Edge'))    return 'Edge';
+  return 'Browser';
+};
+
+const getDeviceInfo = (ua) => {
+  if (!ua) return 'Unknown';
+  if (ua.includes('Mobile')) return 'Mobile';
+  if (ua.includes('Tablet')) return 'Tablet';
+  return 'Desktop';
+};
 
 export default function ActivityLogs() {
-  const [logs, setLogs] = useState([]);
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [logs, setLogs]           = useState([]);
+  const [stats, setStats]         = useState(null);
+  const [loading, setLoading]     = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [filter, setFilter] = useState('all'); // all, success, failed
+  const [totalPages, setTotalPages]   = useState(1);
+  const [filter, setFilter]       = useState('all');
+  const toast = useToast();
   const itemsPerPage = 20;
 
-  useEffect(() => {
-    fetchData();
-  }, [currentPage, filter]);
+  useEffect(() => { fetchData(); }, [currentPage, filter]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-
-      // Fetch logs and stats in parallel
-      const [logsResponse, statsResponse] = await Promise.all([
+      const [logsRes, statsRes] = await Promise.all([
         AuditLogService.getLogs({
           page: currentPage,
           limit: itemsPerPage,
@@ -29,10 +75,9 @@ export default function ActivityLogs() {
         }),
         AuditLogService.getStats(30)
       ]);
-
-      setLogs(logsResponse.data);
-      setTotalPages(logsResponse.pagination.totalPages);
-      setStats(statsResponse.data);
+      setLogs(logsRes.data);
+      setTotalPages(logsRes.pagination.totalPages);
+      setStats(statsRes.data);
     } catch (error) {
       console.error('Error fetching activity logs:', error);
       toast.error('Failed to load activity logs');
@@ -41,355 +86,141 @@ export default function ActivityLogs() {
     }
   };
 
-  const getEventIcon = (eventType) => {
-    switch (eventType) {
-      case 'LOGIN_SUCCESS':
-        return <CheckCircle className="text-green-600" size={18} />;
-      case 'LOGIN_FAILED':
-        return <XCircle className="text-red-600" size={18} />;
-      case 'LOGOUT':
-        return <LogOut className="text-gray-600" size={18} />;
-      case 'TOKEN_REFRESH':
-        return <RefreshCw className="text-blue-600" size={18} />;
-      default:
-        return <Shield className="text-gray-600" size={18} />;
-    }
-  };
-
-  const getEventLabel = (eventType) => {
-    switch (eventType) {
-      case 'LOGIN_SUCCESS':
-        return 'Login';
-      case 'LOGIN_FAILED':
-        return 'Login Failed';
-      case 'LOGOUT':
-        return 'Logout';
-      case 'TOKEN_REFRESH':
-        return 'Session Refreshed';
-      default:
-        return eventType.replace(/_/g, ' ');
-    }
-  };
-
-  const getStatusBadge = (success) => {
-    if (success) {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
-          <CheckCircle size={12} />
-          Success
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-        <XCircle size={12} />
-        Failed
-      </span>
-    );
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInSeconds = Math.floor((now - date) / 1000);
-
-    // Less than 1 minute
-    if (diffInSeconds < 60) {
-      return 'Just now';
-    }
-
-    // Less than 1 hour
-    if (diffInSeconds < 3600) {
-      const minutes = Math.floor(diffInSeconds / 60);
-      return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;
-    }
-
-    // Less than 24 hours
-    if (diffInSeconds < 86400) {
-      const hours = Math.floor(diffInSeconds / 3600);
-      return `${hours} hour${hours > 1 ? 's' : ''} ago`;
-    }
-
-    // Less than 7 days
-    if (diffInSeconds < 604800) {
-      const days = Math.floor(diffInSeconds / 86400);
-      return `${days} day${days > 1 ? 's' : ''} ago`;
-    }
-
-    // Default format
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
-  const getBrowserInfo = (userAgent) => {
-    if (!userAgent) return 'Unknown Browser';
-    
-    // Simple browser detection
-    if (userAgent.includes('Chrome')) return 'Chrome';
-    if (userAgent.includes('Firefox')) return 'Firefox';
-    if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) return 'Safari';
-    if (userAgent.includes('Edge')) return 'Edge';
-    if (userAgent.includes('Opera')) return 'Opera';
-    
-    return 'Unknown Browser';
-  };
-
-  const getDeviceInfo = (userAgent) => {
-    if (!userAgent) return 'Unknown Device';
-    
-    if (userAgent.includes('Mobile')) return 'Mobile';
-    if (userAgent.includes('Tablet')) return 'Tablet';
-    return 'Desktop';
-  };
+  const FILTERS = [
+    { key: 'all',     label: 'All Activity' },
+    { key: 'success', label: 'Successful'   },
+    { key: 'failed',  label: 'Failed'       },
+  ];
 
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Account Activity</h1>
-          <p className="text-sm text-gray-600 mt-1">
-            View your login history and security events
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Account Activity</h1>
+        <p className="text-sm text-gray-500 mt-1">Login history and security events — last 30 days</p>
       </div>
 
-      {/* Stats Cards */}
+      {/* Stats */}
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Total Logins</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {stats.totalLogins}
-                </p>
-              </div>
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <CheckCircle className="text-blue-600" size={24} />
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 mt-2">{stats.period}</p>
-          </div>
-
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Failed Attempts</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {stats.failedLogins}
-                </p>
-              </div>
-              <div className="p-3 bg-red-50 rounded-lg">
-                <XCircle className="text-red-600" size={24} />
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 mt-2">{stats.period}</p>
-          </div>
-
-          <div className="bg-white rounded-lg border border-gray-200 p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Success Rate</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">
-                  {stats.successRate}%
-                </p>
-              </div>
-              <div className="p-3 bg-green-50 rounded-lg">
-                <Shield className="text-green-600" size={24} />
-              </div>
-            </div>
-            <p className="text-xs text-gray-500 mt-2">{stats.period}</p>
-          </div>
+        <div className="grid grid-cols-3 gap-4">
+          <StatCard
+            label="Total Logins"
+            value={stats.totalLogins}
+            subLabel={stats.period}
+            color="blue"
+            icon={<CheckCircle className="w-4 h-4" />}
+          />
+          <StatCard
+            label="Failed Attempts"
+            value={stats.failedLogins}
+            subLabel={stats.period}
+            color="red"
+            icon={<XCircle className="w-4 h-4" />}
+          />
+          <StatCard
+            label="Success Rate"
+            value={`${stats.successRate}%`}
+            subLabel={stats.period}
+            color="green"
+            icon={<Shield className="w-4 h-4" />}
+          />
         </div>
       )}
 
-      {/* Filter */}
+      {/* Filter tabs */}
       <div className="flex items-center gap-2">
-        <button
-          onClick={() => {
-            setFilter('all');
-            setCurrentPage(1);
-          }}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            filter === 'all'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-          }`}
-        >
-          All Activity
-        </button>
-        <button
-          onClick={() => {
-            setFilter('success');
-            setCurrentPage(1);
-          }}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            filter === 'success'
-              ? 'bg-green-600 text-white'
-              : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-          }`}
-        >
-          Successful
-        </button>
-        <button
-          onClick={() => {
-            setFilter('failed');
-            setCurrentPage(1);
-          }}
-          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-            filter === 'failed'
-              ? 'bg-red-600 text-white'
-              : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-          }`}
-        >
-          Failed
-        </button>
+        {FILTERS.map(f => (
+          <Button
+            key={f.key}
+            size="sm"
+            variant={filter === f.key ? 'primary' : 'outline'}
+            onClick={() => { setFilter(f.key); setCurrentPage(1); }}
+          >
+            {f.label}
+          </Button>
+        ))}
       </div>
 
-      {/* Activity List */}
-      <div className="bg-white rounded-lg border border-gray-200">
+      {/* Activity feed */}
+      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-            <p className="text-sm text-gray-600 mt-4">Loading activity...</p>
-          </div>
-        ) : logs.length === 0 ? (
-          <div className="p-12 text-center">
-            <Shield className="mx-auto text-gray-400" size={48} />
-            <p className="text-gray-600 mt-4">No activity found</p>
-          </div>
-        ) : (
-          <div className="divide-y divide-gray-200">
-            {logs.map((log) => (
-              <div key={log.id} className="p-4 hover:bg-gray-50 transition-colors">
-                <div className="flex items-start gap-3">
-                  {/* Icon */}
-                  <div className="flex-shrink-0 mt-1">
-                    {getEventIcon(log.eventType)}
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-sm font-medium text-gray-900">
-                            {getEventLabel(log.eventType)}
-                          </p>
-                          {getStatusBadge(log.success)}
-                        </div>
-
-                        {/* Device & Location Info */}
-                        <div className="flex items-center gap-4 mt-2 text-xs text-gray-600">
-                          <div className="flex items-center gap-1">
-                            <Monitor size={12} />
-                            <span>
-                              {getBrowserInfo(log.userAgent)} • {getDeviceInfo(log.userAgent)}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <MapPin size={12} />
-                            <span>{log.ipAddress}</span>
-                          </div>
-                        </div>
-
-                        {/* Error Message (for failed attempts) */}
-                        {!log.success && log.errorMessage && (
-                          <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs text-red-800">
-                            {log.errorMessage}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Timestamp */}
-                      <div className="flex items-center gap-1 text-xs text-gray-500 flex-shrink-0">
-                        <Clock size={12} />
-                        <span>{formatDate(log.createdAt)}</span>
-                      </div>
-                    </div>
-                  </div>
+          <div className="divide-y divide-gray-100">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-5 py-3 animate-pulse">
+                <div className="w-5 h-5 bg-gray-200 rounded-full shrink-0" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3 bg-gray-200 rounded w-1/4" />
+                  <div className="h-2.5 bg-gray-100 rounded w-1/3" />
                 </div>
+                <div className="h-2.5 bg-gray-100 rounded w-16" />
               </div>
             ))}
           </div>
+        ) : logs.length === 0 ? (
+          <EmptyState
+            icon={<Shield className="w-16 h-16 text-gray-400" />}
+            title="No activity found"
+            description="Security events will appear here."
+          />
+        ) : (
+          <div className="divide-y divide-gray-100">
+            {logs.map((log) => {
+              const cfg = EVENT_CONFIG[log.eventType] ?? {
+                icon: Shield,
+                iconClass: 'text-gray-500',
+                label: log.eventType.replace(/_/g, ' '),
+                badge: 'default',
+              };
+              const Icon = cfg.icon;
+              return (
+                <div key={log.id} className="flex items-start gap-3 px-5 py-3 hover:bg-gray-50 transition-colors">
+                  <Icon size={16} className={`shrink-0 mt-0.5 ${cfg.iconClass}`} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium text-gray-900">{cfg.label}</span>
+                      <Badge variant={cfg.badge} size="sm">
+                        {log.success ? 'Success' : 'Failed'}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500">
+                      <span className="flex items-center gap-1">
+                        <Monitor size={11} />
+                        {getBrowserInfo(log.userAgent)} · {getDeviceInfo(log.userAgent)}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MapPin size={11} />
+                        {log.ipAddress}
+                      </span>
+                    </div>
+                    {!log.success && log.errorMessage && (
+                      <p className="mt-1 text-xs text-red-700 bg-red-50 border border-red-100 rounded px-2 py-1">
+                        {log.errorMessage}
+                      </p>
+                    )}
+                  </div>
+                  <span className="flex items-center gap-1 text-xs text-gray-400 shrink-0 mt-0.5">
+                    <Clock size={11} />
+                    {formatDate(log.createdAt)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         )}
 
-        {/* Pagination */}
         {totalPages > 1 && (
-          <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-              <div className="text-sm text-gray-700">
-                Page {currentPage} of {totalPages}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                  disabled={currentPage === 1}
-                  className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Previous
-                </button>
-
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  let pageNum;
-                  if (totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (currentPage <= 3) {
-                    pageNum = i + 1;
-                  } else if (currentPage >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i;
-                  } else {
-                    pageNum = currentPage - 2 + i;
-                  }
-
-                  return (
-                    <button
-                      key={pageNum}
-                      onClick={() => setCurrentPage(pageNum)}
-                      className={`px-3 py-1 text-sm border rounded-md transition-colors ${
-                        currentPage === pageNum
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'border-gray-300 hover:bg-gray-50'
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-
-                <button
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  className="px-3 py-1 text-sm border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+          <div className="border-t border-gray-200">
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={currentPage === totalPages ? (totalPages - 1) * itemsPerPage + logs.length : totalPages * itemsPerPage}
+              itemsPerPage={itemsPerPage}
+              onPageChange={(p) => { setCurrentPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            />
           </div>
         )}
       </div>
-
-      {/* Security Notice 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex items-start gap-3">
-          <Shield className="text-blue-600 flex-shrink-0 mt-0.5" size={20} />
-          <div>
-            <h3 className="text-sm font-semibold text-blue-900">Security Tip</h3>
-            <p className="text-sm text-blue-800 mt-1">
-              If you notice any suspicious activity or unrecognized login attempts, please change your password immediately and contact support.
-            </p>
-          </div>
-        </div>
-      </div>
-      */}
-      
     </div>
   );
 }
+

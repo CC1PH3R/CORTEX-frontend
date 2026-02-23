@@ -1,29 +1,62 @@
-import { useState, useEffect } from 'react';
-import { RefreshCw, Search, Filter, Plus, Edit2, Trash2, Eye } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { useState, useEffect, useMemo } from 'react';
+import { RefreshCw, Plus, Edit2, Package } from 'lucide-react';
 import PackageService from '../../../services/admin/package.service';
 import SyncService from '../../../services/admin/sync.service';
 import PackageForm from './components/PackageForm';
 import PackageProfileModal from './components/PackageProfileModal';
 import SyncPreviewModal from './components/SyncPreviewModal';
+import { Button } from '../../../components/ui/Button';
+import { Badge } from '../../../components/ui/Badge';
+import { TableHeaderCell, Pagination } from '../../../components/ui/Table';
+import SkeletonTableRows from '../../../components/ui/Table/SkeletonTableRows';
+import SearchInput from '../../../components/ui/SearchInput';
+import EmptyState from '../../../components/ui/EmptyState';
+import { StatCard } from '../../../components/ui/Card';
+import useModal from '../../../hooks/useModal';
+import useSorting from '../../../hooks/useSorting';
+import usePagination from '../../../hooks/usePagination';
+import useSearch from '../../../hooks/useSearch';
+import useToast from '../../../hooks/useToast';
 
 export default function Packages() {
   const [packages, setPackages] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [loading, setLoading] = useState(false);
-  
-  // Modals
-  const [showFormModal, setShowFormModal] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [selectedPackageId, setSelectedPackageId] = useState(null);
-  
-  // Sync
-  const [syncPreviewOpen, setSyncPreviewOpen] = useState(false);
   const [previewProfiles, setPreviewProfiles] = useState([]);
   const [syncing, setSyncing] = useState(false);
   const [testingProfiles, setTestingProfiles] = useState(false);
+
+  // Hooks
+  const toast = useToast();
+  const formModal = useModal();
+  const profileModal = useModal();
+  const syncModal = useModal();
+
+  // Search & sort
+  const { searchTerm, setSearchTerm, clearSearch, filteredData: searchedPackages } = useSearch(
+    packages,
+    ['profileName', 'displayName']
+  );
+  const statusFilteredPackages = (searchedPackages || []).filter(pkg => {
+    if (statusFilter === 'active') return (pkg.subscriptionCount || 0) > 0;
+    if (statusFilter === 'inactive') return (pkg.subscriptionCount || 0) === 0;
+    return true;
+  });
+  const { sortedData: sortedPackages, sortKey, sortDirection, handleSort } = useSorting(statusFilteredPackages);
+
+  const { currentPage, totalPages, startIndex, endIndex, goToPage, itemsPerPage } =
+    usePagination(sortedPackages?.length || 0, 25);
+
+  const paginatedPackages = useMemo(
+    () => (sortedPackages || []).slice(startIndex, endIndex),
+    [sortedPackages, startIndex, endIndex]
+  );
+
+  // Stats
+  const activePackages = packages.filter(p => (p.subscriptionCount || 0) > 0).length;
+  const totalClients = packages.reduce((sum, p) => sum + (p.clientCount || 0), 0);
 
   useEffect(() => {
     fetchPackages();
@@ -42,70 +75,35 @@ export default function Packages() {
     }
   };
 
-  const filteredPackages = packages.filter(pkg => {
-    const matchesSearch = 
-      pkg.profileName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      pkg.displayName?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    let matchesStatus = true;
-    if (statusFilter === 'active') {
-      matchesStatus = (pkg.subscriptionCount || 0) > 0;
-    } else if (statusFilter === 'inactive') {
-      matchesStatus = (pkg.subscriptionCount || 0) === 0;
-    }
-    
-    return matchesSearch && matchesStatus;
-  });
-
   const handleCreateClick = () => {
     setSelectedPackage(null);
-    setShowFormModal(true);
+    formModal.open();
   };
 
   const handleEditClick = (pkg) => {
     setSelectedPackage(pkg);
-    setShowFormModal(true);
+    formModal.open();
   };
 
   const handleViewProfile = (pkg) => {
     setSelectedPackageId(pkg.id);
-    setShowProfileModal(true);
+    profileModal.open();
   };
 
   const handleFormSuccess = () => {
     fetchPackages();
-    setShowFormModal(false);
+    formModal.close();
     setSelectedPackage(null);
-  };
-
-  const handleDelete = async (pkg) => {
-    if (!window.confirm(
-      `Are you sure you want to delete "${pkg.displayName || pkg.profileName}"?\n\n` +
-      `This action cannot be undone.`
-    )) {
-      return;
-    }
-
-    try {
-      await PackageService.delete(pkg.id);
-      toast.success('Package deleted successfully');
-      fetchPackages();
-    } catch (error) {
-      const errorMsg = error.response?.data?.details || error.response?.data?.error || 'Failed to delete package';
-      toast.error(errorMsg);
-    }
   };
 
   const handleSyncClick = async () => {
     setTestingProfiles(true);
     const toastId = toast.loading('Checking router for profiles...');
-    
     try {
       const result = await SyncService.testProfiles();
-      
       if (result.success && result.profiles) {
         setPreviewProfiles(result.profiles);
-        setSyncPreviewOpen(true);
+        syncModal.open();
         toast.success(`Found ${result.profiles.length} profile(s)`, { id: toastId });
       } else {
         toast.error('No profiles found on router', { id: toastId });
@@ -121,13 +119,11 @@ export default function Packages() {
   const handleConfirmSync = async () => {
     setSyncing(true);
     const toastId = toast.loading('Syncing profiles from router...');
-    
     try {
       const result = await SyncService.syncProfiles();
-      
       if (result.success) {
         toast.success(`Successfully imported ${result.count} package(s)`, { id: toastId });
-        setSyncPreviewOpen(false);
+        syncModal.close();
         setPreviewProfiles([]);
         await fetchPackages();
       }
@@ -150,105 +146,115 @@ export default function Packages() {
           </p>
         </div>
         <div className="flex gap-2">
-          <button
+          <Button
             onClick={handleSyncClick}
             disabled={testingProfiles}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+            className="bg-purple-600 hover:bg-purple-700 focus:ring-purple-500 text-white"
           >
             <RefreshCw size={18} className={testingProfiles ? 'animate-spin' : ''} />
             Sync from Router
-          </button>
-          <button
-            onClick={handleCreateClick}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
+          </Button>
+          <Button onClick={handleCreateClick}>
             <Plus size={18} />
             Create Package
-          </button>
+          </Button>
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            type="text"
-            placeholder="Search packages..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-          />
-        </div>
-        <div className="relative w-full sm:w-48">
-          <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active Only</option>
-            <option value="inactive">Inactive Only</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Results count */}
-      <div className="text-sm text-gray-600">
-        Showing {filteredPackages.length} of {packages.length} packages
+      {/* Stats */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <StatCard
+          label="Total Packages"
+          value={packages.length}
+          subLabel="All packages"
+          color="blue"
+          icon={<Package className="w-4 h-4" />}
+        />
+        <StatCard
+          label="In Use"
+          value={activePackages}
+          subLabel="With active subscriptions"
+          color="green"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+        />
+        <StatCard
+          label="Not In Use"
+          value={packages.length - activePackages}
+          subLabel="No active subscriptions"
+          color="gray"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
+        />
+        <StatCard
+          label="Total Clients"
+          value={totalClients}
+          subLabel="Across all packages"
+          color="amber"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+        />
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        {/* Toolbar */}
+        <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchInput
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
+              onClear={() => { clearSearch(); goToPage(1); }}
+              placeholder="Search packages..."
+              disabled={loading}
+              className="flex-1 min-w-40"
+            />
+            <select
+              value={statusFilter}
+              onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }}
+              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active Only</option>
+              <option value="inactive">Inactive Only</option>
+            </select>
+          </div>
+          <p className="text-xs text-gray-500">
+            {loading
+              ? 'Loading packages...'
+              : `Showing ${Math.min(startIndex + 1, sortedPackages?.length || 0)}\u2013${Math.min(endIndex, sortedPackages?.length || 0)} of ${sortedPackages?.length || 0} packages`
+            }
+          </p>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Display Name
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Profile Name
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Speed
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Price
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Duration
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Clients
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
+                <TableHeaderCell sortable sortKey="displayName" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Display Name</TableHeaderCell>
+                <TableHeaderCell sortable sortKey="profileName" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Profile Name</TableHeaderCell>
+                <TableHeaderCell sortable sortKey="speed" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Speed</TableHeaderCell>
+                <TableHeaderCell sortable sortKey="price" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Price</TableHeaderCell>
+                <TableHeaderCell sortable sortKey="duration" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Duration</TableHeaderCell>
+                <TableHeaderCell sortable sortKey="clientCount" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Clients</TableHeaderCell>
+                <TableHeaderCell>Actions</TableHeaderCell>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {loading ? (
+                <SkeletonTableRows rowCount={10} columnCount={7} />
+              ) : paginatedPackages.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
-                      Loading packages...
-                    </div>
-                  </td>
-                </tr>
-              ) : filteredPackages.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-gray-500">
-                    {searchTerm || statusFilter !== 'all' ? 
-                      'No packages found matching your search.' : 
-                      'No packages found. Create a package or sync from router to get started.'
-                    }
+                  <td colSpan="7">
+                    <EmptyState
+                      icon={<Package className="w-16 h-16 text-gray-400" />}
+                      title="No packages found"
+                      description={
+                        searchTerm || statusFilter !== 'all'
+                          ? 'No packages match your search criteria.'
+                          : 'No packages found. Create a package or sync from router to get started.'
+                      }
+                    />
                   </td>
                 </tr>
               ) : (
-                filteredPackages.map((pkg) => (
+                paginatedPackages.map((pkg) => (
                   <tr 
                     key={pkg.id}
                     onClick={() => handleViewProfile(pkg)}
@@ -281,50 +287,25 @@ export default function Packages() {
                           {pkg.clientCount || 0}
                         </span>
                         {(pkg.clientCount || 0) > 0 && (
-                          <span className={`px-2 py-1 text-xs rounded-full ${
-                            (pkg.subscriptionCount || 0) > 0
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-600'
-                          }`}>
+                          <Badge
+                            variant={(pkg.subscriptionCount || 0) > 0 ? 'success' : 'default'}
+                            size="sm"
+                          >
                             {(pkg.subscriptionCount || 0) > 0 ? 'Active' : 'Inactive'}
-                          </span>
+                          </Badge>
                         )}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                      <div className="flex items-center gap-4">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleViewProfile(pkg);
-                          }}
-                          className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-800 font-medium"
-                        >
-                          <Eye size={14} />
-                          View
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditClick(pkg);
-                          }}
-                          className="inline-flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 font-medium"
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => { e.stopPropagation(); handleEditClick(pkg); }}
                         >
                           <Edit2 size={14} />
                           Edit
-                        </button>
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete(pkg);
-                          }}
-                          disabled={(pkg.clientCount || 0) > 0}
-                          className="inline-flex items-center gap-1 text-sm text-red-600 hover:text-red-800 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                          title={(pkg.clientCount || 0) > 0 ? 'Cannot delete package with clients' : 'Delete package'}
-                        >
-                          <Trash2 size={14} />
-                          Delete
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -333,55 +314,41 @@ export default function Packages() {
             </tbody>
           </table>
         </div>
+        {totalPages > 1 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={sortedPackages?.length || 0}
+            itemsPerPage={itemsPerPage}
+            onPageChange={goToPage}
+          />
+        )}
       </div>
 
       {/* Package Form Modal */}
-      {showFormModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div 
-            className="absolute inset-0 bg-gray-900/20 backdrop-blur-sm"
-            onClick={() => setShowFormModal(false)}
-          />
-          <div className="relative">
-            <PackageForm
-              pkg={selectedPackage}
-              onClose={() => setShowFormModal(false)}
-              onSuccess={handleFormSuccess}
-            />
-          </div>
-        </div>
-      )}
+      <PackageForm
+        isOpen={formModal.isOpen}
+        pkg={selectedPackage}
+        onClose={() => { formModal.close(); setSelectedPackage(null); }}
+        onSuccess={handleFormSuccess}
+      />
 
       {/* Package Profile Modal */}
-      {showProfileModal && selectedPackageId && (
-        <PackageProfileModal
-          packageId={selectedPackageId}
-          onClose={() => {
-            setShowProfileModal(false);
-            setSelectedPackageId(null);
-          }}
-          onUpdate={(pkg) => {
-            setSelectedPackage(pkg);
-            setShowFormModal(true);
-          }}
-          onDelete={() => {
-            fetchPackages();
-          }}
-        />
-      )}
+      <PackageProfileModal
+        isOpen={profileModal.isOpen && !!selectedPackageId}
+        packageId={selectedPackageId}
+        onClose={() => { profileModal.close(); setSelectedPackageId(null); }}
+        onDelete={fetchPackages}
+      />
 
       {/* Sync Preview Modal */}
-      {syncPreviewOpen && (
-        <SyncPreviewModal
-          profiles={previewProfiles}
-          onClose={() => {
-            setSyncPreviewOpen(false);
-            setPreviewProfiles([]);
-          }}
-          onConfirm={handleConfirmSync}
-          loading={syncing}
-        />
-      )}
+      <SyncPreviewModal
+        isOpen={syncModal.isOpen}
+        profiles={previewProfiles}
+        onClose={() => { syncModal.close(); setPreviewProfiles([]); }}
+        onConfirm={handleConfirmSync}
+        loading={syncing}
+      />
     </div>
   );
 }
