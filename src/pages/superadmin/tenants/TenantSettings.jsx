@@ -241,7 +241,7 @@ const TenantSettings = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" onClick={() => navigate('/superadmin/tenants')}>
+          <Button variant="ghost" onClick={() => navigate(`/superadmin/tenants/${tenantId}`)}>
             <ArrowLeft size={20} />
           </Button>
           <div>
