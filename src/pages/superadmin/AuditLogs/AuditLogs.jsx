@@ -6,6 +6,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import { Card, CardBody } from '../../../components/ui/Card';
 import { Pagination } from '../../../components/ui/Table';
 import Button from '../../../components/ui/Button/Button';
+import AuditLogFilters from './components/AuditLogFilters';
 import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
@@ -20,19 +21,33 @@ const AuditLogs = () => {
     total: 0,
     pages: 0
   });
+  const [filters, setFilters] = useState({
+    tenantId: '',
+    eventType: '',
+    success: '',
+    search: ''
+  });
   
   useEffect(() => {
     loadAuditLogs();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagination.page, pagination.limit]);
+  }, [pagination.page, pagination.limit, filters]);
 
   const loadAuditLogs = async () => {
     setLoading(true);
     
     const params = {
       page: pagination.page,
-      limit: pagination.limit
+      limit: pagination.limit,
+      ...filters
     };
+
+    // Remove empty filters
+    Object.keys(params).forEach(key => {
+      if (params[key] === '' || params[key] === null) {
+        delete params[key];
+      }
+    });
 
     const result = await auditService.getAuditLogs(params);
     
@@ -51,6 +66,11 @@ const AuditLogs = () => {
   const handleRefresh = () => {
     loadAuditLogs();
     toast.success('Audit logs refreshed');
+  };
+
+  const handleFilterChange = (newFilters) => {
+    setFilters(newFilters);
+    setPagination(prev => ({ ...prev, page: 1 }));
   };
 
   const handlePageChange = (newPage) => {
@@ -89,6 +109,13 @@ const AuditLogs = () => {
 
       {/* Stats Cards */}
       <AuditStatsCards stats={stats} />
+
+      {/* Filters */}
+      <AuditLogFilters
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        loading={loading}
+      />
 
       {/* Audit Log Table */}
       {loading && logs.length === 0 ? (
