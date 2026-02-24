@@ -21,9 +21,9 @@ const TenantGrowthChart = ({ data }) => {
   };
 
   const chartData = Object.entries(monthlyData)
-    .map(([month, count]) => ({ month: formatMonth(month), count }))
-    .sort((a, b) => a.month.localeCompare(b.month))
-    .slice(-6);
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-6)
+    .map(([month, count]) => ({ month: formatMonth(month), count }));
 
   const totalNew = chartData.reduce((sum, d) => sum + d.count, 0);
 
