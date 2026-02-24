@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Server, Smartphone, MessageSquare, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 
 import { tenantService } from '../../../services/superadmin';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
