@@ -1,9 +1,11 @@
 import { TrendingUp } from 'lucide-react';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
+import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 
 const TenantGrowthChart = ({ data }) => {
-  if (!data || data.length === 0) {
-    return null;
-  }
+  if (!data || data.length === 0) return null;
 
   // Group by month and count
   const monthlyData = data.reduce((acc, item) => {
@@ -13,69 +15,44 @@ const TenantGrowthChart = ({ data }) => {
     return acc;
   }, {});
 
-  // Convert to array and sort
-  const chartData = Object.entries(monthlyData)
-    .map(([month, count]) => ({ month, count }))
-    .sort((a, b) => a.month.localeCompare(b.month))
-    .slice(-6); // Last 6 months
-
-  const maxCount = Math.max(...chartData.map(d => d.count), 1);
-
-  // Format month label
   const formatMonth = (monthStr) => {
     const [year, month] = monthStr.split('-');
-    const date = new Date(year, month - 1);
-    return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    return new Date(year, month - 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
   };
 
+  const chartData = Object.entries(monthlyData)
+    .map(([month, count]) => ({ month: formatMonth(month), count }))
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .slice(-6);
+
+  const totalNew = chartData.reduce((sum, d) => sum + d.count, 0);
+
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-2">
-          <TrendingUp size={20} className="text-green-600" />
-          <h3 className="text-lg font-semibold text-gray-900">Tenant Growth</h3>
-        </div>
-        <span className="text-sm text-gray-600">Last 6 months</span>
-      </div>
-
-      <div className="flex items-end justify-between h-64 gap-4">
-        {chartData.map((item, index) => {
-          const height = (item.count / maxCount) * 100;
-          return (
-            <div key={index} className="flex-1 flex flex-col items-center gap-2">
-              {/* Bar */}
-              <div className="w-full flex flex-col justify-end h-48">
-                <div
-                  className="w-full bg-gradient-to-t from-green-600 to-green-400 rounded-t-lg transition-all duration-500 hover:from-green-700 hover:to-green-500 cursor-pointer relative group"
-                  style={{ height: `${height}%`, minHeight: item.count > 0 ? '4px' : '0' }}
-                >
-                  {/* Tooltip */}
-                  <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                    {item.count} tenant{item.count !== 1 ? 's' : ''}
-                  </div>
-                </div>
-              </div>
-
-              {/* Count Label */}
-              <div className="text-center">
-                <div className="text-sm font-medium text-gray-900">{item.count}</div>
-                <div className="text-xs text-gray-500">{formatMonth(item.month)}</div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Summary */}
-      <div className="mt-6 pt-4 border-t border-gray-200">
-        <div className="flex items-center justify-between text-sm">
+    <Card>
+      <CardHeader
+        title="Tenant Growth"
+        icon={<TrendingUp size={20} className="text-green-600" />}
+        action={<span className="text-sm text-gray-600">Last 6 months</span>}
+      />
+      <CardBody>
+        <ResponsiveContainer width="100%" height={256}>
+          <BarChart data={chartData} margin={{ top: 4, right: 8, left: 0, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="month" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
+            <Tooltip
+              formatter={(value) => [value, 'New Tenants']}
+              contentStyle={{ borderRadius: '8px', fontSize: '12px' }}
+            />
+            <Bar dataKey="count" fill="#16a34a" radius={[4, 4, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+        <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between text-sm">
           <span className="text-gray-600">Total new tenants (6 months)</span>
-          <span className="font-semibold text-gray-900">
-            {chartData.reduce((sum, item) => sum + item.count, 0)}
-          </span>
+          <span className="font-semibold text-gray-900">{totalNew}</span>
         </div>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 };
 

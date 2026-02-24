@@ -1,15 +1,24 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { ArrowLeft, Server, Smartphone, MessageSquare, Save, Loader2, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Server, Smartphone, MessageSquare, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 
 import { tenantService } from '../../../services/superadmin';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import useToast from '../../../hooks/useToast';
+import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button/Button';
+import { FormField, Input, Select } from '../../../components/ui/Form';
+
+const MPESA_ENV_OPTIONS = [
+  { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },
+  { value: 'https://api.safaricom.co.ke',     label: 'Production' },
+];
 
 // Manage tenant integration credentials and configurations
 const TenantSettings = () => {
   const { tenantId } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -45,6 +54,7 @@ const TenantSettings = () => {
 
   useEffect(() => {
     loadTenantSettings();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId]);
 
   // Load tenant and credentials
@@ -168,12 +178,13 @@ const TenantSettings = () => {
         case 'mpesa':
           result = await tenantService.testMpesaConnection(parseInt(tenantId));
           break;
-        case 'africastalking':
+        case 'africastalking': {
           // For SMS, we need a test phone number
           const testPhone = prompt('Enter phone number to test SMS (format: +254XXXXXXXXX):');
           if (!testPhone) return;
           result = await tenantService.testAfricasTalking(parseInt(tenantId), testPhone);
           break;
+        }
         default:
           throw new Error('Invalid integration');
       }
@@ -230,12 +241,9 @@ const TenantSettings = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate(`/superadmin/tenants/${tenantId}`)}
-            className="p-2 hover:bg-gray-100 rounded-md transition-colors"
-          >
+          <Button variant="ghost" onClick={() => navigate('/superadmin/tenants')}>
             <ArrowLeft size={20} />
-          </button>
+          </Button>
           <div>
             <h1 className="text-2xl font-bold text-gray-800">
               Tenant Settings
@@ -246,318 +254,274 @@ const TenantSettings = () => {
           </div>
         </div>
 
-        <button
-          onClick={loadTenantSettings}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
-        >
+        <Button variant="outline" onClick={loadTenantSettings}>
           <RefreshCw size={18} />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {/* MikroTik Router Settings */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-50 rounded-lg">
-              <Server size={24} className="text-blue-600" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">MikroTik Router</h3>
-              <p className="text-sm text-gray-600">Configure router connection</p>
+      <Card>
+        <CardHeader
+          title="MikroTik Router"
+          subtitle="Configure router connection"
+          actions={
+            testResults.mikrotik && (
+              <div className="flex items-center gap-2">
+                {testResults.mikrotik.success ? (
+                  <CheckCircle size={20} className="text-green-600" />
+                ) : (
+                  <XCircle size={20} className="text-red-600" />
+                )}
+                <span className={`text-sm ${testResults.mikrotik.success ? 'text-green-600' : 'text-red-600'}`}>
+                  {testResults.mikrotik.message}
+                </span>
+              </div>
+            )
+          }
+        />
+        <CardBody>
+          <div className="space-y-4">
+            <FormField label="Router ID" helperText="ID of the router configured in the system">
+              <Input
+                name="routerId"
+                value={credentialsData.mikrotik.routerId}
+                onChange={(e) => handleChange('mikrotik', 'routerId', e.target.value)}
+                placeholder="e.g., 1"
+              />
+            </FormField>
+
+            <div className="flex gap-3">
+              <Button
+                variant="success"
+                onClick={() => handleSave('mikrotik')}
+                loading={saving}
+                disabled={!credentialsData.mikrotik.routerId}
+              >
+                <Save size={18} />
+                Save
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleTest('mikrotik')}
+                loading={testing.mikrotik}
+                disabled={!credentialsData.mikrotik.routerId}
+              >
+                <TestTube size={18} />
+                Test Connection
+              </Button>
             </div>
           </div>
-
-          {testResults.mikrotik && (
-            <div className="flex items-center gap-2">
-              {testResults.mikrotik.success ? (
-                <CheckCircle size={20} className="text-green-600" />
-              ) : (
-                <XCircle size={20} className="text-red-600" />
-              )}
-              <span className={`text-sm ${testResults.mikrotik.success ? 'text-green-600' : 'text-red-600'}`}>
-                {testResults.mikrotik.message}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Router ID
-            </label>
-            <input
-              type="text"
-              value={credentialsData.mikrotik.routerId}
-              onChange={(e) => handleChange('mikrotik', 'routerId', e.target.value)}
-              placeholder="e.g., 1"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              ID of the router configured in the system
-            </p>
-          </div>
-
-          <div className="flex gap-3">
-            <button
-              onClick={() => handleSave('mikrotik')}
-              disabled={saving || !credentialsData.mikrotik.routerId}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-              Save
-            </button>
-
-            <button
-              onClick={() => handleTest('mikrotik')}
-              disabled={testing.mikrotik || !credentialsData.mikrotik.routerId}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {testing.mikrotik ? <Loader2 size={18} className="animate-spin" /> : <TestTube size={18} />}
-              Test Connection
-            </button>
-          </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* M-Pesa Settings */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-green-50 rounded-lg">
-              <Smartphone size={24} className="text-green-600" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">M-Pesa Payment Gateway</h3>
-              <p className="text-sm text-gray-600">Configure M-Pesa integration</p>
-            </div>
-          </div>
-
-          {testResults.mpesa && (
-            <div className="flex items-center gap-2">
-              {testResults.mpesa.success ? (
-                <CheckCircle size={20} className="text-green-600" />
-              ) : (
-                <XCircle size={20} className="text-red-600" />
-              )}
-              <span className={`text-sm ${testResults.mpesa.success ? 'text-green-600' : 'text-red-600'}`}>
-                {testResults.mpesa.message}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {/* Environment */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Environment
-            </label>
-            <select
-              value={credentialsData.mpesa.env}
-              onChange={(e) => handleChange('mpesa', 'env', e.target.value)}
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            >
-              <option value="https://sandbox.safaricom.co.ke">Sandbox (Testing)</option>
-              <option value="https://api.safaricom.co.ke">Production</option>
-            </select>
-          </div>
-
-          {/* Consumer Key */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Consumer Key
-            </label>
-            <div className="relative">
-              <input
-                type={showSecrets.mpesaConsumerKey ? 'text' : 'password'}
-                value={credentialsData.mpesa.consumerKey}
-                onChange={(e) => handleChange('mpesa', 'consumerKey', e.target.value)}
-                placeholder="Enter consumer key"
-                className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+      <Card>
+        <CardHeader
+          title="M-Pesa Payment Gateway"
+          subtitle="Configure M-Pesa integration"
+          actions={
+            testResults.mpesa && (
+              <div className="flex items-center gap-2">
+                {testResults.mpesa.success ? (
+                  <CheckCircle size={20} className="text-green-600" />
+                ) : (
+                  <XCircle size={20} className="text-red-600" />
+                )}
+                <span className={`text-sm ${testResults.mpesa.success ? 'text-green-600' : 'text-red-600'}`}>
+                  {testResults.mpesa.message}
+                </span>
+              </div>
+            )
+          }
+        />
+        <CardBody>
+          <div className="space-y-4">
+            {/* Environment */}
+            <FormField label="Environment">
+              <Select
+                name="env"
+                value={credentialsData.mpesa.env}
+                onChange={(e) => handleChange('mpesa', 'env', e.target.value)}
+                options={MPESA_ENV_OPTIONS}
+                placeholder=""
               />
-              <button
-                type="button"
-                onClick={() => toggleSecret('mpesaConsumerKey')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                {showSecrets.mpesaConsumerKey ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
+            </FormField>
 
-          {/* Consumer Secret */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Consumer Secret
-            </label>
-            <div className="relative">
-              <input
-                type={showSecrets.mpesaConsumerSecret ? 'text' : 'password'}
-                value={credentialsData.mpesa.consumerSecret}
-                onChange={(e) => handleChange('mpesa', 'consumerSecret', e.target.value)}
-                placeholder="Enter consumer secret"
-                className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            {/* Consumer Key */}
+            <FormField label="Consumer Key">
+              <div className="relative">
+                <Input
+                  type={showSecrets.mpesaConsumerKey ? 'text' : 'password'}
+                  value={credentialsData.mpesa.consumerKey}
+                  onChange={(e) => handleChange('mpesa', 'consumerKey', e.target.value)}
+                  placeholder="Enter consumer key"
+                  className="pr-10"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('mpesaConsumerKey')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.mpesaConsumerKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
+            </FormField>
+
+            {/* Consumer Secret */}
+            <FormField label="Consumer Secret">
+              <div className="relative">
+                <Input
+                  type={showSecrets.mpesaConsumerSecret ? 'text' : 'password'}
+                  value={credentialsData.mpesa.consumerSecret}
+                  onChange={(e) => handleChange('mpesa', 'consumerSecret', e.target.value)}
+                  placeholder="Enter consumer secret"
+                  className="pr-10"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('mpesaConsumerSecret')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.mpesaConsumerSecret ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
+            </FormField>
+
+            {/* Shortcode */}
+            <FormField label="Business Shortcode">
+              <Input
+                name="shortcode"
+                value={credentialsData.mpesa.shortcode}
+                onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
+                placeholder="e.g., 174379"
               />
-              <button
-                type="button"
-                onClick={() => toggleSecret('mpesaConsumerSecret')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+            </FormField>
+
+            <div className="flex gap-3">
+              <Button
+                variant="success"
+                onClick={() => handleSave('mpesa')}
+                loading={saving}
+                disabled={!credentialsData.mpesa.consumerKey}
               >
-                {showSecrets.mpesaConsumerSecret ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+                <Save size={18} />
+                Save
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleTest('mpesa')}
+                loading={testing.mpesa}
+                disabled={!credentialsData.mpesa.consumerKey}
+              >
+                <TestTube size={18} />
+                Test Connection
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleRegisterMpesaWebhooks}
+                loading={testing.mpesaRegister}
+                disabled={!credentialsData.mpesa.consumerKey}
+              >
+                <RefreshCw size={18} />
+                Register Webhooks
+              </Button>
             </div>
           </div>
-
-          {/* Shortcode */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Business Shortcode
-            </label>
-            <input
-              type="text"
-              value={credentialsData.mpesa.shortcode}
-              onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
-              placeholder="e.g., 174379"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-          </div>
-
-          <div className="flex gap-3">
-            <button
-              onClick={() => handleSave('mpesa')}
-              disabled={saving || !credentialsData.mpesa.consumerKey}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-              Save
-            </button>
-
-            <button
-              onClick={() => handleTest('mpesa')}
-              disabled={testing.mpesa || !credentialsData.mpesa.consumerKey}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {testing.mpesa ? <Loader2 size={18} className="animate-spin" /> : <TestTube size={18} />}
-              Test Connection
-            </button>
-
-            <button
-              onClick={handleRegisterMpesaWebhooks}
-              disabled={testing.mpesaRegister || !credentialsData.mpesa.consumerKey}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {testing.mpesaRegister ? <Loader2 size={18} className="animate-spin" /> : <RefreshCw size={18} />}
-              Register Webhooks
-            </button>
-          </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Africa's Talking Settings */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-50 rounded-lg">
-              <MessageSquare size={24} className="text-purple-600" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">Africa's Talking SMS</h3>
-              <p className="text-sm text-gray-600">Configure SMS notifications</p>
-            </div>
-          </div>
+      <Card>
+        <CardHeader
+          title="Africa's Talking SMS"
+          subtitle="Configure SMS notifications"
+          actions={
+            testResults.africastalking && (
+              <div className="flex items-center gap-2">
+                {testResults.africastalking.success ? (
+                  <CheckCircle size={20} className="text-green-600" />
+                ) : (
+                  <XCircle size={20} className="text-red-600" />
+                )}
+                <span className={`text-sm ${testResults.africastalking.success ? 'text-green-600' : 'text-red-600'}`}>
+                  {testResults.africastalking.message}
+                </span>
+              </div>
+            )
+          }
+        />
+        <CardBody>
+          <div className="space-y-4">
+            {/* API Key */}
+            <FormField label="API Key">
+              <div className="relative">
+                <Input
+                  type={showSecrets.atApiKey ? 'text' : 'password'}
+                  value={credentialsData.africastalking.apiKey}
+                  onChange={(e) => handleChange('africastalking', 'apiKey', e.target.value)}
+                  placeholder="Enter API key"
+                  className="pr-10"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('atApiKey')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.atApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
+            </FormField>
 
-          {testResults.africastalking && (
-            <div className="flex items-center gap-2">
-              {testResults.africastalking.success ? (
-                <CheckCircle size={20} className="text-green-600" />
-              ) : (
-                <XCircle size={20} className="text-red-600" />
-              )}
-              <span className={`text-sm ${testResults.africastalking.success ? 'text-green-600' : 'text-red-600'}`}>
-                {testResults.africastalking.message}
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-4">
-          {/* API Key */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              API Key
-            </label>
-            <div className="relative">
-              <input
-                type={showSecrets.atApiKey ? 'text' : 'password'}
-                value={credentialsData.africastalking.apiKey}
-                onChange={(e) => handleChange('africastalking', 'apiKey', e.target.value)}
-                placeholder="Enter API key"
-                className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            {/* Username */}
+            <FormField label="Username">
+              <Input
+                name="username"
+                value={credentialsData.africastalking.username}
+                onChange={(e) => handleChange('africastalking', 'username', e.target.value)}
+                placeholder="e.g., sandbox"
               />
-              <button
-                type="button"
-                onClick={() => toggleSecret('atApiKey')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+            </FormField>
+
+            {/* Sender ID */}
+            <FormField label="Sender ID" helperText="The name that appears as sender (11 characters max)">
+              <Input
+                name="senderId"
+                value={credentialsData.africastalking.senderId}
+                onChange={(e) => handleChange('africastalking', 'senderId', e.target.value)}
+                placeholder="e.g., CORTEX"
+              />
+            </FormField>
+
+            <div className="flex gap-3">
+              <Button
+                variant="success"
+                onClick={() => handleSave('africastalking')}
+                loading={saving}
+                disabled={!credentialsData.africastalking.apiKey}
               >
-                {showSecrets.atApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
+                <Save size={18} />
+                Save
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => handleTest('africastalking')}
+                loading={testing.africastalking}
+                disabled={!credentialsData.africastalking.apiKey}
+              >
+                <TestTube size={18} />
+                Send Test SMS
+              </Button>
             </div>
           </div>
-
-          {/* Username */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Username
-            </label>
-            <input
-              type="text"
-              value={credentialsData.africastalking.username}
-              onChange={(e) => handleChange('africastalking', 'username', e.target.value)}
-              placeholder="e.g., sandbox"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-          </div>
-
-          {/* Sender ID */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sender ID
-            </label>
-            <input
-              type="text"
-              value={credentialsData.africastalking.senderId}
-              onChange={(e) => handleChange('africastalking', 'senderId', e.target.value)}
-              placeholder="e.g., CORTEX"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              The name that appears as sender (11 characters max)
-            </p>
-          </div>
-
-          <div className="flex gap-3">
-            <button
-              onClick={() => handleSave('africastalking')}
-              disabled={saving || !credentialsData.africastalking.apiKey}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
-              Save
-            </button>
-
-            <button
-              onClick={() => handleTest('africastalking')}
-              disabled={testing.africastalking || !credentialsData.africastalking.apiKey}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {testing.africastalking ? <Loader2 size={18} className="animate-spin" /> : <TestTube size={18} />}
-              Send Test SMS
-            </button>
-          </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Security Notice */}
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">

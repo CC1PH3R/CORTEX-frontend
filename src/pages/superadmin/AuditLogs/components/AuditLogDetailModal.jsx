@@ -1,4 +1,5 @@
-import { X, Calendar, User, MapPin, Monitor, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Calendar, User, MapPin, Monitor, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
+import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
 
 const AuditLogDetailModal = ({ log, onClose }) => {
   // Format timestamp with full details
@@ -31,16 +32,15 @@ const AuditLogDetailModal = ({ log, onClose }) => {
     try {
       const parsed = typeof metadata === 'string' ? JSON.parse(metadata) : metadata;
       return JSON.stringify(parsed, null, 2);
-    } catch (e) {
+    } catch {
       return JSON.stringify(metadata, null, 2);
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black/20 backdrop-blur-sm bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+    <Modal isOpen={!!log} onClose={onClose} size="lg">
+      {/* Header */}
+      <ModalHeader>
           <div>
             <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
               {log.success ? (
@@ -52,16 +52,10 @@ const AuditLogDetailModal = ({ log, onClose }) => {
             </h2>
             <p className="text-sm text-gray-600 mt-1">Log ID: {log.id}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X size={20} />
-          </button>
-        </div>
+      </ModalHeader>
 
-        {/* Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-88px)]">
+      {/* Content */}
+      <ModalBody>
           <div className="space-y-6">
             {/* Status Banner */}
             <div className={`rounded-lg p-4 ${
@@ -209,19 +203,8 @@ const AuditLogDetailModal = ({ log, onClose }) => {
               </div>
             )}
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t border-gray-200 bg-gray-50">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-gray-700 hover:bg-gray-200 rounded-lg transition-colors font-medium"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
+      </ModalBody>
+    </Modal>
   );
 };
 

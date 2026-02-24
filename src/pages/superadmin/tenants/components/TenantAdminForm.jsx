@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { User, Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import { validateEmail, validateUsername, validatePassword, validateMatch } from '../../../../utils/validators';
+import { FormField, Input } from '../../../../components/ui/Form';
+import Button from '../../../../components/ui/Button/Button';
 
 // Step 2: Create admin user for the tenant
 const TenantAdminForm = ({ data, onChange }) => {
@@ -34,53 +37,41 @@ const TenantAdminForm = ({ data, onChange }) => {
     const newErrors = { ...errors };
 
     switch (name) {
-      case 'adminUsername':
-        if (!value) {
-          newErrors.adminUsername = 'Username is required';
-        } else if (value.length < 3) {
-          newErrors.adminUsername = 'Username must be at least 3 characters';
-        } else {
-          delete newErrors.adminUsername;
+      case 'adminUsername': {
+        const error = validateUsername(value);
+        if (error) newErrors.adminUsername = error;
+        else delete newErrors.adminUsername;
+        break;
+      }
+      case 'adminEmail': {
+        const error = validateEmail(value);
+        if (error) newErrors.adminEmail = error;
+        else delete newErrors.adminEmail;
+        break;
+      }
+      case 'adminPassword': {
+        const error = validatePassword(value, { minLength: 8 });
+        if (error) newErrors.adminPassword = error;
+        else delete newErrors.adminPassword;
+
+        // Cross-field: re-validate confirmPassword
+        if (data.confirmPassword) {
+          const matchError = validateMatch(value, data.confirmPassword, 'Passwords');
+          if (matchError) newErrors.confirmPassword = matchError;
+          else delete newErrors.confirmPassword;
         }
         break;
-
-      case 'adminEmail':
-        if (!value) {
-          newErrors.adminEmail = 'Email is required';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-          newErrors.adminEmail = 'Invalid email format';
-        } else {
-          delete newErrors.adminEmail;
-        }
-        break;
-
-      case 'adminPassword':
-        if (!value) {
-          newErrors.adminPassword = 'Password is required';
-        } else if (value.length < 8) {
-          newErrors.adminPassword = 'Password must be at least 8 characters';
-        } else {
-          delete newErrors.adminPassword;
-        }
-
-        // Check confirm password match
-        if (data.confirmPassword && value !== data.confirmPassword) {
-          newErrors.confirmPassword = 'Passwords do not match';
-        } else if (data.confirmPassword) {
-          delete newErrors.confirmPassword;
-        }
-        break;
-
-      case 'confirmPassword':
+      }
+      case 'confirmPassword': {
         if (!value) {
           newErrors.confirmPassword = 'Please confirm your password';
-        } else if (value !== data.adminPassword) {
-          newErrors.confirmPassword = 'Passwords do not match';
         } else {
-          delete newErrors.confirmPassword;
+          const matchError = validateMatch(data.adminPassword, value, 'Passwords');
+          if (matchError) newErrors.confirmPassword = matchError;
+          else delete newErrors.confirmPassword;
         }
         break;
-
+      }
       default:
         break;
     }
@@ -108,94 +99,66 @@ const TenantAdminForm = ({ data, onChange }) => {
       </div>
 
       {/* Username */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Username <span className="text-red-500">*</span>
-        </label>
+      <FormField label="Username" required error={errors.adminUsername}>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <User size={18} className="text-gray-400" />
           </div>
-          <input
+          <Input
             type="text"
             name="adminUsername"
             value={data.adminUsername}
             onChange={handleChange}
             placeholder="e.g., admin"
-            className={`block w-full pl-10 pr-3 py-2 border ${
-              errors.adminUsername ? 'border-red-500' : 'border-gray-300'
-            } rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500`}
+            hasError={!!errors.adminUsername}
+            className="pl-10"
           />
         </div>
-        {errors.adminUsername && (
-          <p className="mt-1 text-sm text-red-500 flex items-center gap-1">
-            <AlertCircle size={14} />
-            {errors.adminUsername}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Email */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Email <span className="text-red-500">*</span>
-        </label>
+      <FormField label="Email" required error={errors.adminEmail}>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Mail size={18} className="text-gray-400" />
           </div>
-          <input
+          <Input
             type="email"
             name="adminEmail"
             value={data.adminEmail}
             onChange={handleChange}
             placeholder="admin@example.com"
-            className={`block w-full pl-10 pr-3 py-2 border ${
-              errors.adminEmail ? 'border-red-500' : 'border-gray-300'
-            } rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500`}
+            hasError={!!errors.adminEmail}
+            className="pl-10"
           />
         </div>
-        {errors.adminEmail && (
-          <p className="mt-1 text-sm text-red-500 flex items-center gap-1">
-            <AlertCircle size={14} />
-            {errors.adminEmail}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       {/* Password */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Password <span className="text-red-500">*</span>
-        </label>
+      <FormField label="Password" required error={errors.adminPassword}>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Lock size={18} className="text-gray-400" />
           </div>
-          <input
+          <Input
             type={showPassword ? 'text' : 'password'}
             name="adminPassword"
             value={data.adminPassword}
             onChange={handleChange}
             placeholder="Enter password"
-            className={`block w-full pl-10 pr-10 py-2 border ${
-              errors.adminPassword ? 'border-red-500' : 'border-gray-300'
-            } rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500`}
+            hasError={!!errors.adminPassword}
+            className="pl-10 pr-10"
           />
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+            className="absolute inset-y-0 right-0 px-3"
+            aria-label="Toggle password visibility"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
+          </Button>
         </div>
-        {errors.adminPassword && (
-          <p className="mt-1 text-sm text-red-500 flex items-center gap-1">
-            <AlertCircle size={14} />
-            {errors.adminPassword}
-          </p>
-        )}
 
         {/* Password Strength */}
         {data.adminPassword && (
@@ -216,50 +179,46 @@ const TenantAdminForm = ({ data, onChange }) => {
             </p>
           </div>
         )}
-      </div>
+      </FormField>
 
       {/* Confirm Password */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Confirm Password <span className="text-red-500">*</span>
-        </label>
+      <FormField
+        label="Confirm Password"
+        required
+        error={errors.confirmPassword}
+      >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <Lock size={18} className="text-gray-400" />
           </div>
-          <input
+          <Input
             type={showConfirmPassword ? 'text' : 'password'}
             name="confirmPassword"
             value={data.confirmPassword}
             onChange={handleChange}
             placeholder="Confirm password"
-            className={`block w-full pl-10 pr-10 py-2 border ${
-              errors.confirmPassword ? 'border-red-500' : 
-              data.confirmPassword && !errors.confirmPassword ? 'border-green-500' : 
-              'border-gray-300'
-            } rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500`}
+            hasError={!!errors.confirmPassword}
+            className={`pl-10 pr-10 ${
+              data.confirmPassword && !errors.confirmPassword ? 'border-green-500' : ''
+            }`}
           />
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+            className="absolute inset-y-0 right-0 px-3"
+            aria-label="Toggle confirmation visibility"
           >
             {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-          </button>
+          </Button>
         </div>
-        {errors.confirmPassword && (
-          <p className="mt-1 text-sm text-red-500 flex items-center gap-1">
-            <AlertCircle size={14} />
-            {errors.confirmPassword}
-          </p>
-        )}
         {data.confirmPassword && !errors.confirmPassword && data.adminPassword && (
           <p className="mt-1 text-sm text-green-600 flex items-center gap-1">
             <CheckCircle size={14} />
             Passwords match
           </p>
         )}
-      </div>
+      </FormField>
 
       {/* Info Box */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

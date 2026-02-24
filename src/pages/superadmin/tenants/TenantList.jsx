@@ -1,14 +1,35 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { Building2, Search, Filter, Plus, MoreVertical, RefreshCw, AlertCircle, CheckCircle, XCircle, Trash2 } from 'lucide-react';
+import { Building2, Search, Filter, Plus, RefreshCw } from 'lucide-react';
 
 import { tenantService } from '../../../services/superadmin';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import TenantDetailsModal from './components/TenantDetailsModal';
+import useToast from '../../../hooks/useToast';
+import { Card, CardBody } from '../../../components/ui/Card';
+import { StatusBadge } from '../../../components/ui/Badge';
+import {
+  Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell, Pagination
+} from '../../../components/ui/Table';
+import Button from '../../../components/ui/Button/Button';
+import EmptyState from '../../../components/ui/EmptyState';
+import { Input, Select } from '../../../components/ui/Form';
+import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+
+const TENANT_STATUS_OPTIONS = [
+  { value: 'ALL', label: 'All Status' },
+  { value: 'ACTIVE', label: 'Active' },
+  { value: 'SUSPENDED', label: 'Suspended' },
+  { value: 'CANCELLED', label: 'Cancelled' },
+];
+
+const TENANT_STATUS_MAP = {
+  SUSPENDED: { variant: 'warning', label: 'Suspended' },
+};
 
 const TenantList = () => {
   const navigate = useNavigate();
+  const toast = useToast();
 
   // State
   const [tenants, setTenants] = useState([]);
@@ -22,13 +43,22 @@ const TenantList = () => {
     total: 0,
     pages: 0
   });
-  const [activeDropdown, setActiveDropdown] = useState(null);
-  
+  const [actionLoading, setActionLoading] = useState({});
+
+  // Confirm dialog state
+  const [confirmDialog, setConfirmDialog] = useState({
+    open: false, title: '', message: '', variant: 'danger',
+    confirmLabel: 'Confirm', onConfirm: null, loading: false,
+  });
+  const closeConfirmDialog = () =>
+    setConfirmDialog(prev => ({ ...prev, open: false, loading: false }));
+
   // Modal state
   const [selectedTenant, setSelectedTenant] = useState(null);
 
   useEffect(() => {
     loadTenants();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pagination.page, statusFilter]);
 
   // Load tenants with current filters
@@ -80,7 +110,6 @@ const TenantList = () => {
 
   const handleTenantClick = (tenant) => {
     setSelectedTenant(tenant);
-    setActiveDropdown(null); // Close any open dropdown
   };
 
   const handleCloseModal = () => {
@@ -91,14 +120,26 @@ const TenantList = () => {
     loadTenants();
   };
 
-  const handleStatusChange = async (tenantId, newStatus) => {
-    if (!window.confirm(`Are you sure you want to change this tenant's status to ${newStatus}?`)) {
-      return;
-    }
+  const handleStatusChange = (tenantId, tenantName, newStatus) => {
+    const isSuspend = newStatus === 'SUSPENDED';
+    setConfirmDialog({
+      open: true,
+      title: isSuspend ? 'Suspend Tenant' : 'Activate Tenant',
+      message: isSuspend
+        ? `Suspend "${tenantName}"? They will lose access to the platform.`
+        : `Activate "${tenantName}"?`,
+      variant: isSuspend ? 'warning' : 'info',
+      confirmLabel: isSuspend ? 'Suspend' : 'Activate',
+      onConfirm: () => doStatusChange(tenantId, newStatus),
+      loading: false,
+    });
+  };
 
+  const doStatusChange = async (tenantId, newStatus) => {
+    setConfirmDialog(prev => ({ ...prev, loading: true }));
+    setActionLoading(prev => ({ ...prev, [`status-${tenantId}`]: true }));
     try {
       const result = await tenantService.updateTenantStatus(tenantId, newStatus);
-
       if (result.success) {
         toast.success(result.message);
         loadTenants();
@@ -108,21 +149,29 @@ const TenantList = () => {
     } catch (error) {
       console.error('Status change error:', error);
       toast.error('Failed to update tenant status');
+    } finally {
+      setActionLoading(prev => ({ ...prev, [`status-${tenantId}`]: false }));
+      closeConfirmDialog();
     }
+  };
 
-    setActiveDropdown(null);
-    };
+  const handleDelete = (tenantId, tenantName) => {
+    setConfirmDialog({
+      open: true,
+      title: 'Delete Tenant',
+      message: `Delete "${tenantName}"? This will mark them as CANCELLED and cannot be undone.`,
+      variant: 'danger',
+      confirmLabel: 'Delete',
+      onConfirm: () => doDelete(tenantId),
+      loading: false,
+    });
+  };
 
-  const handleDelete = async (tenantId, tenantName) => {
-    if (!window.confirm(
-      `Are you sure you want to delete tenant "${tenantName}"? This will mark them as CANCELLED.`
-    )) {
-      return;
-    }
-
+  const doDelete = async (tenantId) => {
+    setConfirmDialog(prev => ({ ...prev, loading: true }));
+    setActionLoading(prev => ({ ...prev, [`delete-${tenantId}`]: true }));
     try {
       const result = await tenantService.deleteTenant(tenantId);
-
       if (result.success) {
         toast.success(result.message);
         loadTenants();
@@ -132,96 +181,12 @@ const TenantList = () => {
     } catch (error) {
       console.error('Delete tenant error:', error);
       toast.error('Failed to delete tenant');
+    } finally {
+      setActionLoading(prev => ({ ...prev, [`delete-${tenantId}`]: false }));
+      closeConfirmDialog();
     }
-
-    setActiveDropdown(null);
   };
 
-  
-  // Status badge component
-  const StatusBadge = ({ status }) => {
-    const styles = {
-      ACTIVE: 'bg-green-100 text-green-700 border-green-200',
-      SUSPENDED: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-      CANCELLED: 'bg-red-100 text-red-700 border-red-200'
-    };
-
-    const icons = {
-      ACTIVE: CheckCircle,
-      SUSPENDED: AlertCircle,
-      CANCELLED: XCircle
-    };
-
-    const Icon = icons[status] || AlertCircle;
-
-    return (
-      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border ${styles[status]}`}>
-        <Icon size={12} />
-        {status}
-      </span>
-    );
-  };
-
-  // Actions dropdown component
-  const ActionsDropdown = ({ tenant }) => {
-    const isOpen = activeDropdown === tenant.id;
-
-    return (
-      <div className="relative">
-        <button
-          onClick={() => setActiveDropdown(isOpen ? null : tenant.id)}
-          className="p-2 hover:bg-gray-100 rounded-md transition-colors"
-        >
-          <MoreVertical size={16} />
-        </button>
-
-        {isOpen && (
-          <>
-            {/* Backdrop */}
-            <div
-              className="fixed inset-0 z-10"
-              onClick={() => setActiveDropdown(null)}
-            />
-
-            {/* Dropdown menu */}
-            <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20">
-              <div className="border-t border-gray-100 my-1" />
-
-              {tenant.status !== 'ACTIVE' && (
-                <button
-                  onClick={() => handleStatusChange(tenant.id, 'ACTIVE')}
-                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
-                >
-                  <CheckCircle size={14} />
-                  Activate
-                </button>
-              )}
-
-              {tenant.status === 'ACTIVE' && (
-                <button
-                  onClick={() => handleStatusChange(tenant.id, 'SUSPENDED')}
-                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50"
-                >
-                  <AlertCircle size={14} />
-                  Suspend
-                </button>
-              )}
-
-              <div className="border-t border-gray-100 my-1" />
-
-              <button
-                onClick={() => handleDelete(tenant.id, tenant.displayName)}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-b-lg"
-              >
-                <Trash2 size={14} />
-                Delete
-              </button>
-            </div>
-          </>
-        )}
-      </div>
-    );
-  };
 
   // Loading state
   if (loading && tenants.length === 0) {
@@ -238,226 +203,156 @@ const TenantList = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Tenants</h1>
-          <p className="text-gray-600 mt-1">
-            Manage ISP tenants and their configurations
-          </p>
+          <p className="text-gray-600 mt-1">Manage ISP tenants and their configurations</p>
         </div>
-
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
-          >
+          <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
             <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
             Refresh
-          </button>
-
-          <button
-            onClick={() => navigate('/superadmin/tenants/new')}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-          >
+          </Button>
+          <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
             <Plus size={18} />
             Add Tenant
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="flex flex-col md:flex-row gap-4">
-          {/* Search */}
-          <form onSubmit={handleSearch} className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search by name or subdomain..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+      <Card>
+        <CardBody>
+          <div className="flex flex-col md:flex-row gap-4">
+            <form onSubmit={handleSearch} className="flex-1">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                <Input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search by name or subdomain..."
+                  className="pl-10"
+                />
+              </div>
+            </form>
+            <div className="flex items-center gap-2">
+              <Filter size={18} className="text-gray-400" />
+              <Select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPagination({ ...pagination, page: 1 });
+                }}
+                options={TENANT_STATUS_OPTIONS}
               />
             </div>
-          </form>
-
-          {/* Status Filter */}
-          <div className="flex items-center gap-2">
-            <Filter size={18} className="text-gray-400" />
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPagination({ ...pagination, page: 1 });
-              }}
-              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            >
-              <option value="ALL">All Status</option>
-              <option value="ACTIVE">Active</option>
-              <option value="SUSPENDED">Suspended</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
           </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Tenants Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="text-left py-3 px-4 text-sm font-semibold text-gray-700">
-                  Tenant
-                </th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">
-                  Status
-                </th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">
-                  Users
-                </th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">
-                  Clients
-                </th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">
-                  Packages
-                </th>
-                <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">
-                  Price/Client
-                </th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">
-                  Created
-                </th>
-                <th className="text-center py-3 px-4 text-sm font-semibold text-gray-700">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {tenants.length === 0 ? (
-                <tr>
-                  <td colSpan="8" className="py-12 text-center text-gray-500">
-                    <Building2 className="mx-auto h-12 w-12 text-gray-400 mb-3" />
-                    <p className="text-lg font-medium">No tenants found</p>
-                    <p className="text-sm mt-1">
-                      {searchTerm || statusFilter !== 'ALL'
-                        ? 'Try adjusting your filters'
-                        : 'Get started by adding your first tenant'}
-                    </p>
-                  </td>
-                </tr>
-              ) : (
-                tenants.map((tenant) => (
-                  <tr
-                    key={tenant.id}
-                    className="hover:bg-gray-50 transition-colors cursor-pointer"
-                    onClick={() => handleTenantClick(tenant)}
-                  >
-                    {/* Tenant Info */}
-                    <td className="py-3 px-4">
+      <Card>
+        {tenants.length === 0 ? (
+          <EmptyState
+            icon={<Building2 className="w-16 h-16 text-gray-400" />}
+            title="No tenants found"
+            description={
+              searchTerm || statusFilter !== 'ALL'
+                ? 'Try adjusting your filters'
+                : 'Get started by adding your first tenant'
+            }
+          />
+        ) : (
+          <>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell>Tenant</TableHeaderCell>
+                  <TableHeaderCell align="center">Status</TableHeaderCell>
+                  <TableHeaderCell align="center">Users</TableHeaderCell>
+                  <TableHeaderCell align="center">Clients</TableHeaderCell>
+                  <TableHeaderCell align="center">Packages</TableHeaderCell>
+                  <TableHeaderCell align="right">Price/Client</TableHeaderCell>
+                  <TableHeaderCell align="center">Created</TableHeaderCell>
+                  <TableHeaderCell align="center">Actions</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tenants.map((tenant) => (
+                  <TableRow key={tenant.id} onClick={() => handleTenantClick(tenant)}>
+                    <TableCell>
                       <div className="flex items-center gap-3">
                         <div className="p-2 bg-green-50 rounded-lg">
                           <Building2 size={20} className="text-green-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-800">
-                            {tenant.displayName}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            {tenant.subdomain}.cortexautobill.com
-                          </p>
+                          <p className="text-sm font-medium text-gray-800">{tenant.displayName}</p>
+                          <p className="text-xs text-gray-500">{tenant.subdomain}.cortexautobill.com</p>
                         </div>
                       </div>
-                    </td>
-
-                    {/* Status */}
-                    <td className="py-3 px-4 text-center">
-                      <StatusBadge status={tenant.status} />
-                    </td>
-
-                    {/* Users */}
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-sm text-gray-800">
-                        {tenant._count?.users || 0}
-                      </span>
-                    </td>
-
-                    {/* Clients */}
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-sm text-gray-800">
-                        {tenant._count?.clients || 0}
-                      </span>
-                    </td>
-
-                    {/* Packages */}
-                    <td className="py-3 px-4 text-center">
-                      <span className="text-sm text-gray-800">
-                        {tenant._count?.packages || 0}
-                      </span>
-                    </td>
-
-                    {/* Price per Client */}
-                    <td className="py-3 px-4 text-right">
-                      <span className="text-sm font-medium text-gray-800">
-                        KES {tenant.pricePerClient.toLocaleString()}
-                      </span>
-                    </td>
-
-                    {/* Created Date */}
-                    <td className="py-3 px-4 text-center">
+                    </TableCell>
+                    <TableCell align="center">
+                      <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} />
+                    </TableCell>
+                    <TableCell align="center">{tenant._count?.users || 0}</TableCell>
+                    <TableCell align="center">{tenant._count?.clients || 0}</TableCell>
+                    <TableCell align="center">{tenant._count?.packages || 0}</TableCell>
+                    <TableCell align="right">
+                      <span className="font-medium">KES {tenant.pricePerClient.toLocaleString()}</span>
+                    </TableCell>
+                    <TableCell align="center">
                       <span className="text-xs text-gray-500">
                         {new Date(tenant.createdAt).toLocaleDateString()}
                       </span>
-                    </td>
-
-                    {/* Actions */}
-                    <td
-                      className="py-3 px-4 text-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <ActionsDropdown tenant={tenant} />
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination */}
-        {pagination.pages > 1 && (
-          <div className="border-t border-gray-200 px-4 py-3 flex items-center justify-between">
-            <div className="text-sm text-gray-600">
-              Showing {((pagination.page - 1) * pagination.limit) + 1} to{' '}
-              {Math.min(pagination.page * pagination.limit, pagination.total)} of{' '}
-              {pagination.total} tenants
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPagination({ ...pagination, page: pagination.page - 1 })}
-                disabled={pagination.page === 1}
-                className="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-
-              <span className="text-sm text-gray-600">
-                Page {pagination.page} of {pagination.pages}
-              </span>
-
-              <button
-                onClick={() => setPagination({ ...pagination, page: pagination.page + 1 })}
-                disabled={pagination.page === pagination.pages}
-                className="px-3 py-1 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
-            </div>
-          </div>
+                    </TableCell>
+                    <TableCell align="center" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-center gap-2">
+                        {tenant.status === 'ACTIVE' ? (
+                          <Button
+                            variant="warning"
+                            size="xs"
+                            loading={actionLoading[`status-${tenant.id}`]}
+                            onClick={() => handleStatusChange(tenant.id, tenant.displayName, 'SUSPENDED')}
+                          >
+                            Suspend
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="success"
+                            size="xs"
+                            loading={actionLoading[`status-${tenant.id}`]}
+                            onClick={() => handleStatusChange(tenant.id, tenant.displayName, 'ACTIVE')}
+                          >
+                            Activate
+                          </Button>
+                        )}
+                        <Button
+                          variant="danger"
+                          size="xs"
+                          loading={actionLoading[`delete-${tenant.id}`]}
+                          onClick={() => handleDelete(tenant.id, tenant.displayName)}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {pagination.pages > 1 && (
+              <div className="border-t border-gray-200 px-4 py-3">
+                <Pagination
+                  currentPage={pagination.page}
+                  totalPages={pagination.pages}
+                  totalItems={pagination.total}
+                  itemsPerPage={pagination.limit}
+                  onPageChange={(page) => setPagination({ ...pagination, page })}
+                />
+              </div>
+            )}
+          </>
         )}
-      </div>
+      </Card>
 
-      {/* Tenant Details Modal */}
       {selectedTenant && (
         <TenantDetailsModal
           tenant={selectedTenant}
@@ -465,6 +360,17 @@ const TenantList = () => {
           onUpdate={handleModalUpdate}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={confirmDialog.open}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        variant={confirmDialog.variant}
+        confirmLabel={confirmDialog.confirmLabel}
+        loading={confirmDialog.loading}
+        onConfirm={() => confirmDialog.onConfirm?.()}
+        onCancel={closeConfirmDialog}
+      />
     </div>
   );
 };

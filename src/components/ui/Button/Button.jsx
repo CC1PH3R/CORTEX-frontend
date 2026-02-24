@@ -10,6 +10,8 @@ export default function Button({
   onClick,
   children,
   className = '',
+  icon,
+  iconPosition = 'left',
   ...props
 }) {
   const baseStyles = 'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
@@ -43,7 +45,9 @@ export default function Button({
       {...props}
     >
       {loading && <Loader2 className="animate-spin" size={16} />}
+      {!loading && icon && iconPosition === 'left' && icon}
       {children}
+      {!loading && icon && iconPosition === 'right' && icon}
     </button>
   );
 }
@@ -55,6 +59,8 @@ Button.propTypes = {
   disabled: PropTypes.bool,
   type: PropTypes.oneOf(['button', 'submit', 'reset']),
   onClick: PropTypes.func,
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
+  children: PropTypes.node,
+  className: PropTypes.string,
+  icon: PropTypes.node,
+  iconPosition: PropTypes.oneOf(['left', 'right'])
 };

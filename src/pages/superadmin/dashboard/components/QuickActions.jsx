@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Plus, Settings, Activity, BarChart3, Shield, DollarSign } from 'lucide-react';
+import Button from '../../../../components/ui/Button/Button';
 
 const QuickActions = () => {
   const navigate = useNavigate();
@@ -62,16 +63,17 @@ const QuickActions = () => {
           const colorClass = colorVariants[action.color];
           
           return (
-            <button
+            <Button
               key={action.label}
+              variant="ghost"
               onClick={action.onClick}
-              className={`flex flex-col items-center gap-2 p-4 rounded-lg border transition-colors ${colorClass}`}
+              className={`flex-col gap-2 p-4 rounded-lg border transition-colors ${colorClass}`}
             >
               <IconComponent size={20} />
               <span className="text-xs font-medium text-center">
                 {action.label}
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>

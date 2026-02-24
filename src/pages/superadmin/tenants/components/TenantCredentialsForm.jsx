@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Server, Smartphone, MessageSquare, AlertCircle, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import { Server, Smartphone, MessageSquare, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Card, CardBody } from '../../../../components/ui/Card';
+import { FormField, Input, Select } from '../../../../components/ui/Form';
+import Button from '../../../../components/ui/Button/Button';
+
+const MPESA_ENV_OPTIONS = [
+  { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },
+  { value: 'https://api.safaricom.co.ke',     label: 'Production' },
+];
 
 // Step 3: Configure integration credentials (all optional)
 const TenantCredentialsForm = ({ data, onChange }) => {
@@ -35,7 +43,8 @@ const TenantCredentialsForm = ({ data, onChange }) => {
       </div>
 
       {/* MikroTik Section */}
-      <div className="border border-gray-200 rounded-lg p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-blue-50 rounded-lg">
             <Server size={24} className="text-blue-600" />
@@ -46,25 +55,20 @@ const TenantCredentialsForm = ({ data, onChange }) => {
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Router ID
-          </label>
-          <input
-            type="text"
-            value={data.mikrotik.routerId}
-            onChange={(e) => handleChange('mikrotik', 'routerId', e.target.value)}
-            placeholder="e.g., starlight"
-            className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-          />
-          <p className="mt-1 text-xs text-gray-500">
-            ID of the router configured in the system
-          </p>
-        </div>
-      </div>
+          <FormField label="Router ID" helperText="ID of the router configured in the system">
+            <Input
+              name="routerId"
+              value={data.mikrotik.routerId}
+              onChange={(e) => handleChange('mikrotik', 'routerId', e.target.value)}
+              placeholder="e.g., starlight"
+            />
+          </FormField>
+        </CardBody>
+      </Card>
 
       {/* M-Pesa Section */}
-      <div className="border border-gray-200 rounded-lg p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-green-50 rounded-lg">
             <Smartphone size={24} className="text-green-600" />
@@ -76,88 +80,73 @@ const TenantCredentialsForm = ({ data, onChange }) => {
         </div>
 
         <div className="space-y-4">
-          {/* Environment */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Environment
-            </label>
-            <select
-              value={data.mpesa.env}
-              onChange={(e) => handleChange('mpesa', 'env', e.target.value)}
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            >
-              <option value="https://sandbox.safaricom.co.ke">Sandbox (Testing)</option>
-              <option value="https://api.safaricom.co.ke">Production</option>
-            </select>
-          </div>
-
-          {/* Consumer Key */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Consumer Key
-            </label>
-            <div className="relative">
-              <input
-                type={showSecrets.mpesaConsumerKey ? 'text' : 'password'}
-                value={data.mpesa.consumerKey}
-                onChange={(e) => handleChange('mpesa', 'consumerKey', e.target.value)}
-                placeholder="Enter consumer key"
-                className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            <FormField label="Environment">
+              <Select
+                name="env"
+                value={data.mpesa.env}
+                onChange={(e) => handleChange('mpesa', 'env', e.target.value)}
+                options={MPESA_ENV_OPTIONS}
+                placeholder=""
               />
-              <button
-                type="button"
-                onClick={() => toggleSecret('mpesaConsumerKey')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                {showSecrets.mpesaConsumerKey ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
+            </FormField>
 
-          {/* Consumer Secret */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Consumer Secret
-            </label>
-            <div className="relative">
-              <input
-                type={showSecrets.mpesaConsumerSecret ? 'text' : 'password'}
-                value={data.mpesa.consumerSecret}
-                onChange={(e) => handleChange('mpesa', 'consumerSecret', e.target.value)}
-                placeholder="Enter consumer secret"
-                className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            <FormField label="Consumer Key">
+              <div className="relative">
+                <Input
+                  type={showSecrets.mpesaConsumerKey ? 'text' : 'password'}
+                  value={data.mpesa.consumerKey}
+                  onChange={(e) => handleChange('mpesa', 'consumerKey', e.target.value)}
+                  placeholder="Enter consumer key"
+                  className="pr-10"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('mpesaConsumerKey')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.mpesaConsumerKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
+            </FormField>
+
+            <FormField label="Consumer Secret">
+              <div className="relative">
+                <Input
+                  type={showSecrets.mpesaConsumerSecret ? 'text' : 'password'}
+                  value={data.mpesa.consumerSecret}
+                  onChange={(e) => handleChange('mpesa', 'consumerSecret', e.target.value)}
+                  placeholder="Enter consumer secret"
+                  className="pr-10"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('mpesaConsumerSecret')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.mpesaConsumerSecret ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
+            </FormField>
+
+            <FormField label="Business Shortcode" helperText="Your M-Pesa till/paybill number">
+              <Input
+                name="shortcode"
+                value={data.mpesa.shortcode}
+                onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
+                placeholder="e.g., 174379"
               />
-              <button
-                type="button"
-                onClick={() => toggleSecret('mpesaConsumerSecret')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                {showSecrets.mpesaConsumerSecret ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          {/* Shortcode */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Business Shortcode
-            </label>
-            <input
-              type="text"
-              value={data.mpesa.shortcode}
-              onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
-              placeholder="e.g., 174379"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              Your M-Pesa till/paybill number
-            </p>
-          </div>
+            </FormField>
         </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Africa's Talking Section */}
-      <div className="border border-gray-200 rounded-lg p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-purple-50 rounded-lg">
             <MessageSquare size={24} className="text-purple-600" />
@@ -169,61 +158,47 @@ const TenantCredentialsForm = ({ data, onChange }) => {
         </div>
 
         <div className="space-y-4">
-          {/* API Key */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              API Key
-            </label>
-            <div className="relative">
-              <input
-                type={showSecrets.atApiKey ? 'text' : 'password'}
-                value={data.africastalking.apiKey}
-                onChange={(e) => handleChange('africastalking', 'apiKey', e.target.value)}
-                placeholder="Enter API key"
-                className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+            <FormField label="API Key">
+              <div className="relative">
+                <Input
+                  type={showSecrets.atApiKey ? 'text' : 'password'}
+                  value={data.africastalking.apiKey}
+                  onChange={(e) => handleChange('africastalking', 'apiKey', e.target.value)}
+                  placeholder="Enter API key"
+                  className="pr-10"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('atApiKey')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.atApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
+            </FormField>
+
+            <FormField label="Username">
+              <Input
+                name="username"
+                value={data.africastalking.username}
+                onChange={(e) => handleChange('africastalking', 'username', e.target.value)}
+                placeholder="e.g., sandbox"
               />
-              <button
-                type="button"
-                onClick={() => toggleSecret('atApiKey')}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
-              >
-                {showSecrets.atApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
+            </FormField>
 
-          {/* Username */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Username
-            </label>
-            <input
-              type="text"
-              value={data.africastalking.username}
-              onChange={(e) => handleChange('africastalking', 'username', e.target.value)}
-              placeholder="e.g., sandbox"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-          </div>
-
-          {/* Sender ID */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Sender ID
-            </label>
-            <input
-              type="text"
-              value={data.africastalking.senderId}
-              onChange={(e) => handleChange('africastalking', 'senderId', e.target.value)}
-              placeholder="e.g., CORTEX"
-              className="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              The name that appears as sender (11 characters max)
-            </p>
-          </div>
+            <FormField label="Sender ID" helperText="The name that appears as sender (11 characters max)">
+              <Input
+                name="senderId"
+                value={data.africastalking.senderId}
+                onChange={(e) => handleChange('africastalking', 'senderId', e.target.value)}
+                placeholder="e.g., CORTEX"
+              />
+            </FormField>
         </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Info Box */}
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">

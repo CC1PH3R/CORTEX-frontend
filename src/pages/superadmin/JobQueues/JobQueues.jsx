@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
 import { queueService } from '../../../services/superadmin';
-import toast from 'react-hot-toast';
+import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import EmptyState from '../../../components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button/Button';
 import QueueHealthSummary from './components/QueueHealthSummary';
 import QueueStatsCard from './components/QueueStatsCard';
 import { RefreshCw, ExternalLink, AlertCircle, Activity } from 'lucide-react';
 
 const JobQueues = () => {
+  const toast = useToast();
   const [queueHealth, setQueueHealth] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showDashboard, setShowDashboard] = useState(true);
@@ -16,6 +20,7 @@ const JobQueues = () => {
     // Auto-refresh every 30 seconds
     const interval = setInterval(loadQueueHealth, 30000);
     return () => clearInterval(interval);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadQueueHealth = async () => {
@@ -50,10 +55,10 @@ const JobQueues = () => {
 
   if (!queueHealth) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-gray-500">
-        <AlertCircle size={48} className="mb-4" />
-        <p>No queue health data available</p>
-      </div>
+      <EmptyState
+        icon={<AlertCircle size={48} />}
+        title="No queue health data available"
+      />
     );
   }
 
@@ -68,21 +73,21 @@ const JobQueues = () => {
           <p className="text-gray-600 mt-1">Monitor background job processing with BullMQ</p>
         </div>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="primary"
+            icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
             onClick={handleRefresh}
-            disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium disabled:opacity-50"
+            loading={loading}
           >
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             Refresh
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
+            icon={<ExternalLink size={16} />}
             onClick={openDashboardInNewTab}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm font-medium"
           >
-            <ExternalLink size={16} />
             Open in New Tab
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -102,85 +107,68 @@ const JobQueues = () => {
       </div>
 
       {/* Dashboard Toggle */}
-      <div className="bg-white rounded-lg border border-gray-200 p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Activity size={20} className="text-green-600" />
-            <div>
-              <h3 className="font-semibold text-gray-900">BullMQ Board Dashboard</h3>
-              <p className="text-sm text-gray-600">Interactive queue management interface</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setShowDashboard(!showDashboard)}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-          >
-            {showDashboard ? 'Hide Dashboard' : 'Show Dashboard'}
-          </button>
-        </div>
-      </div>
+      <Card>
+        <CardHeader
+          title="BullMQ Board Dashboard"
+          description="Interactive queue management interface"
+          icon={<Activity size={20} className="text-green-600" />}
+          action={
+            <Button variant="ghost" size="sm" onClick={() => setShowDashboard(!showDashboard)}>
+              {showDashboard ? 'Hide Dashboard' : 'Show Dashboard'}
+            </Button>
+          }
+        />
+      </Card>
 
-      {/* BullMQ Board Dashboard (iframe) */}
       {showDashboard && (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <div className="bg-gray-50 border-b border-gray-200 px-6 py-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">Live Queue Dashboard</h3>
-              <span className="text-xs text-gray-500">
-                Powered by BullMQ Board
-              </span>
+        <Card className="overflow-hidden">
+          <CardHeader
+            title="Live Queue Dashboard"
+            action={<span className="text-xs text-gray-500">Powered by BullMQ Board</span>}
+          />
+          <CardBody className="p-0">
+            <div className="relative" style={{ height: '800px' }}>
+              <iframe
+                src={queueService.getDashboardUrl()}
+                className="w-full h-full border-0"
+                title="BullMQ Queue Dashboard"
+                sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"
+              />
             </div>
-          </div>
-          <div className="relative" style={{ height: '800px' }}>
-            <iframe
-              src={queueService.getDashboardUrl()}
-              className="w-full h-full border-0"
-              title="BullMQ Queue Dashboard"
-              sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals"
-            />
-          </div>
-        </div>
+          </CardBody>
+        </Card>
       )}
 
-      {/* Queue Descriptions */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h3 className="font-semibold text-blue-900 mb-3">Queue Descriptions</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h4 className="text-sm font-medium text-blue-900">payment-processing</h4>
-            <p className="text-sm text-blue-800">M-Pesa payment reconciliation (every 5 min)</p>
+      <Card className="bg-blue-50 border-blue-200">
+        <CardBody>
+          <h3 className="font-semibold text-blue-900 mb-3">Queue Descriptions</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              { name: 'payment-processing', desc: "M-Pesa payment reconciliation (every 5 min)" },
+              { name: 'subscription-expiry', desc: 'Subscription expiry checks (daily at midnight)' },
+              { name: 'sms-sending', desc: "SMS notifications via Africa's Talking" },
+              { name: 'activation-retry', desc: 'Retry failed client activations (every 10 min)' },
+              { name: 'monthly-billing', desc: 'Monthly billing cycle processing (1st of month)' },
+              { name: 'scheduled-jobs', desc: 'Cron-like scheduled tasks' },
+            ].map(({ name, desc }) => (
+              <div key={name}>
+                <h4 className="text-sm font-medium text-blue-900">{name}</h4>
+                <p className="text-sm text-blue-800">{desc}</p>
+              </div>
+            ))}
           </div>
-          <div>
-            <h4 className="text-sm font-medium text-blue-900">subscription-expiry</h4>
-            <p className="text-sm text-blue-800">Subscription expiry checks (daily at midnight)</p>
-          </div>
-          <div>
-            <h4 className="text-sm font-medium text-blue-900">sms-sending</h4>
-            <p className="text-sm text-blue-800">SMS notifications via Africa's Talking</p>
-          </div>
-          <div>
-            <h4 className="text-sm font-medium text-blue-900">activation-retry</h4>
-            <p className="text-sm text-blue-800">Retry failed client activations (every 10 min)</p>
-          </div>
-          <div>
-            <h4 className="text-sm font-medium text-blue-900">monthly-billing</h4>
-            <p className="text-sm text-blue-800">Monthly billing cycle processing (1st of month)</p>
-          </div>
-          <div>
-            <h4 className="text-sm font-medium text-blue-900">scheduled-jobs</h4>
-            <p className="text-sm text-blue-800">Cron-like scheduled tasks</p>
-          </div>
-        </div>
-      </div>
+        </CardBody>
+      </Card>
 
-      {/* Info Banner */}
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-        <p className="text-sm text-gray-700">
-          <span className="font-medium">Note:</span> The dashboard auto-refreshes every 30 seconds. 
-          Use the BullMQ Board interface below for detailed job inspection, retry, and cleanup operations.
-          For manual operations, click "Open in New Tab" to access the full dashboard.
-        </p>
-      </div>
+      <Card className="bg-gray-50 border-gray-200">
+        <CardBody>
+          <p className="text-sm text-gray-700">
+            <span className="font-medium">Note:</span> The dashboard auto-refreshes every 30 seconds.
+            Use the BullMQ Board interface below for detailed job inspection, retry, and cleanup operations.
+            For manual operations, click "Open in New Tab" to access the full dashboard.
+          </p>
+        </CardBody>
+      </Card>
     </div>
   );
 };

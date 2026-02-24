@@ -1,18 +1,23 @@
 import { useState, useEffect } from 'react';
 import { analyticsService } from '../../../services/superadmin';
-import toast from 'react-hot-toast';
+import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import EmptyState from '../../../components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button/Button';
 import AnalyticsSummaryCard from './components/AnalyticsSummaryCard';
 import TenantGrowthChart from './components/TenantGrowthChart';
 import MetricsGrid from './components/MetricsGrid';
 import { RefreshCw, TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
 
 const PlatformAnalytics = () => {
+  const toast = useToast();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadAnalytics();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadAnalytics = async () => {
@@ -37,10 +42,10 @@ const PlatformAnalytics = () => {
 
   if (!analytics) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-gray-500">
-        <AlertCircle size={48} className="mb-4" />
-        <p>No analytics data available</p>
-      </div>
+      <EmptyState
+        icon={<AlertCircle size={48} />}
+        title="No analytics data available"
+      />
     );
   }
 
@@ -57,37 +62,33 @@ const PlatformAnalytics = () => {
 
   const summaryCards = [
     {
-      title: 'Total Tenants',
+      label: 'Total Tenants',
       value: overview.totalTenants,
-      subtitle: `${overview.activeTenants} active (${activeRate}%)`,
-      icon: Building2,
+      subLabel: `${overview.activeTenants} active (${activeRate}%)`,
+      icon: <Building2 size={24} />,
       color: 'blue',
-      trend: null
     },
     {
-      title: 'Active Clients',
+      label: 'Active Clients',
       value: overview.activeClients.toLocaleString(),
-      subtitle: `${overview.totalClients.toLocaleString()} total clients`,
-      icon: Users,
+      subLabel: `${overview.totalClients.toLocaleString()} total clients`,
+      icon: <Users size={24} />,
       color: 'green',
-      trend: null
     },
     {
-      title: 'Total Payments',
+      label: 'Total Payments',
       value: overview.totalPayments.toLocaleString(),
-      subtitle: `KSH ${overview.monthlyRevenue.toLocaleString()} this month`,
-      icon: DollarSign,
+      subLabel: `KSH ${overview.monthlyRevenue.toLocaleString()} this month`,
+      icon: <DollarSign size={24} />,
       color: 'purple',
-      trend: null
     },
     {
-      title: 'Avg Clients/Tenant',
+      label: 'Avg Clients/Tenant',
       value: clientsPerTenant,
-      subtitle: 'Active clients per tenant',
-      icon: Activity,
-      color: 'orange',
-      trend: null
-    }
+      subLabel: 'Active clients per tenant',
+      icon: <Activity size={24} />,
+      color: 'amber',
+    },
   ];
 
   return (
@@ -98,13 +99,14 @@ const PlatformAnalytics = () => {
           <h1 className="text-2xl font-bold text-gray-900">Platform Analytics</h1>
           <p className="text-gray-600 mt-1">Performance metrics across all tenants</p>
         </div>
-        <button
+        <Button
+          variant="outline"
+          icon={<RefreshCw size={16} />}
           onClick={loadAnalytics}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+          loading={loading}
         >
-          <RefreshCw size={16} />
           Refresh Data
-        </button>
+        </Button>
       </div>
 
       {/* Summary Cards */}
@@ -125,89 +127,76 @@ const PlatformAnalytics = () => {
       {/* Additional Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Platform Health */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Activity size={20} className="text-green-600" />
-            Platform Health
-          </h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Tenant Status</span>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-green-600">
-                  {overview.activeTenants} Active
-                </span>
-                <span className="text-xs text-gray-400">•</span>
-                <span className="text-sm font-medium text-yellow-600">
-                  {overview.suspendedTenants} Suspended
+        <Card>
+          <CardHeader
+            title="Platform Health"
+            icon={<Activity size={20} className="text-green-600" />}
+          />
+          <CardBody>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                <span className="text-sm text-gray-600">Tenant Status</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-medium text-green-600">{overview.activeTenants} Active</span>
+                  <span className="text-xs text-gray-400">•</span>
+                  <span className="text-sm font-medium text-yellow-600">{overview.suspendedTenants} Suspended</span>
+                </div>
+              </div>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                <span className="text-sm text-gray-600">Active Rate</span>
+                <span className="text-sm font-medium text-gray-900">{activeRate}%</span>
+              </div>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                <span className="text-sm text-gray-600">Total Admin Users</span>
+                <span className="text-sm font-medium text-gray-900">{overview.totalUsers}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">Avg Clients per Tenant</span>
+                <span className="text-sm font-medium text-gray-900">{clientsPerTenant}</span>
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+
+        {/* Revenue Insights */}
+        <Card>
+          <CardHeader
+            title="Revenue Insights"
+            icon={<TrendingUp size={20} className="text-green-600" />}
+          />
+          <CardBody>
+            <div className="space-y-4">
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                <span className="text-sm text-gray-600">Monthly Revenue</span>
+                <span className="text-sm font-bold text-gray-900">KSH {overview.monthlyRevenue.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                <span className="text-sm text-gray-600">Total Payments Processed</span>
+                <span className="text-sm font-medium text-gray-900">{overview.totalPayments.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
+                <span className="text-sm text-gray-600">Active Clients Generating Revenue</span>
+                <span className="text-sm font-medium text-gray-900">{overview.activeClients.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-sm text-gray-600">Revenue per Active Client</span>
+                <span className="text-sm font-medium text-gray-900">
+                  KSH {overview.activeClients > 0 ? Math.round(overview.monthlyRevenue / overview.activeClients) : 0}
                 </span>
               </div>
             </div>
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Active Rate</span>
-              <span className="text-sm font-medium text-gray-900">
-                {activeRate}%
-              </span>
-            </div>
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Total Admin Users</span>
-              <span className="text-sm font-medium text-gray-900">
-                {overview.totalUsers}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Avg Clients per Tenant</span>
-              <span className="text-sm font-medium text-gray-900">
-                {clientsPerTenant}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Revenue Insights */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <TrendingUp size={20} className="text-green-600" />
-            Revenue Insights
-          </h3>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Monthly Revenue</span>
-              <span className="text-sm font-bold text-gray-900">
-                KSH {overview.monthlyRevenue.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Total Payments Processed</span>
-              <span className="text-sm font-medium text-gray-900">
-                {overview.totalPayments.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Active Clients Generating Revenue</span>
-              <span className="text-sm font-medium text-gray-900">
-                {overview.activeClients.toLocaleString()}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Revenue per Active Client</span>
-              <span className="text-sm font-medium text-gray-900">
-                KSH {overview.activeClients > 0 
-                  ? Math.round(overview.monthlyRevenue / overview.activeClients)
-                  : 0}
-              </span>
-            </div>
-          </div>
-        </div>
+          </CardBody>
+        </Card>
       </div>
 
-      {/* Info Note */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm text-blue-800">
-          <span className="font-medium">Note:</span> Analytics data is updated in real-time. 
-          Metrics include all tenants regardless of status. Use the refresh button to get the latest data.
-        </p>
-      </div>
+      <Card className="bg-blue-50 border-blue-200">
+        <CardBody>
+          <p className="text-sm text-blue-800">
+            <span className="font-medium">Note:</span> Analytics data is updated in real-time.
+            Metrics include all tenants regardless of status. Use the refresh button to get the latest data.
+          </p>
+        </CardBody>
+      </Card>
     </div>
   );
 };
