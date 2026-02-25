@@ -17,6 +17,12 @@ export default function TableHeaderCell({
     right: 'text-right'
   };
 
+  const flexAlignStyles = {
+    left: 'justify-start',
+    center: 'justify-center',
+    right: 'justify-end'
+  };
+
   const handleSort = () => {
     if (sortable && onSort && sortKey) {
       onSort(sortKey);
@@ -35,7 +41,7 @@ export default function TableHeaderCell({
       className={`px-6 py-3 ${alignStyles[align]} text-xs font-medium text-gray-500 uppercase tracking-wider ${sortable ? 'cursor-pointer select-none hover:bg-gray-100' : ''} ${className}`}
       onClick={handleSort}
     >
-      <div className="flex items-center gap-2">
+      <div className={`flex items-center gap-2 ${flexAlignStyles[align]}`}>
         {children}
         {sortable && (
           <SortIcon className={`w-4 h-4 ${isSorted ? 'text-blue-600' : 'text-gray-400'}`} />

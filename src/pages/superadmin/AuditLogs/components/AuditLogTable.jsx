@@ -1,6 +1,25 @@
 import { useState } from 'react';
 import { CheckCircle, XCircle, Eye } from 'lucide-react';
 import AuditLogDetailModal from './AuditLogDetailModal';
+import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
+import { Badge } from '../../../../components/ui/Badge';
+import Button from '../../../../components/ui/Button/Button';
+import EmptyState from '../../../../components/ui/EmptyState';
+import { Card } from '../../../../components/ui/Card';
+
+const EVENT_TYPE_VARIANT_MAP = {
+  LOGIN_SUCCESS:       'success',
+  LOGIN_FAILED:        'danger',
+  LOGOUT:              'secondary',
+  TENANT_CREATED:      'info',
+  TENANT_UPDATED:      'info',
+  TENANT_DELETED:      'danger',
+  USER_CREATED:        'primary',
+  USER_UPDATED:        'primary',
+  USER_DELETED:        'danger',
+  CREDENTIALS_UPDATED: 'warning',
+  SYSTEM_ACCESS:       'secondary',
+};
 
 const AuditLogTable = ({ logs, loading }) => {
   const [selectedLog, setSelectedLog] = useState(null);
@@ -17,25 +36,6 @@ const AuditLogTable = ({ logs, loading }) => {
       minute: '2-digit',
       second: '2-digit'
     });
-  };
-
-  // Get event type badge color
-  const getEventTypeBadge = (eventType) => {
-    const typeColors = {
-      LOGIN_SUCCESS: 'bg-green-100 text-green-700',
-      LOGIN_FAILED: 'bg-red-100 text-red-700',
-      LOGOUT: 'bg-gray-100 text-gray-700',
-      TENANT_CREATED: 'bg-blue-100 text-blue-700',
-      TENANT_UPDATED: 'bg-blue-100 text-blue-700',
-      TENANT_DELETED: 'bg-red-100 text-red-700',
-      USER_CREATED: 'bg-purple-100 text-purple-700',
-      USER_UPDATED: 'bg-purple-100 text-purple-700',
-      USER_DELETED: 'bg-red-100 text-red-700',
-      CREDENTIALS_UPDATED: 'bg-yellow-100 text-yellow-700',
-      SYSTEM_ACCESS: 'bg-indigo-100 text-indigo-700'
-    };
-
-    return typeColors[eventType] || 'bg-gray-100 text-gray-700';
   };
 
   // Format event type for display
@@ -56,130 +56,106 @@ const AuditLogTable = ({ logs, loading }) => {
     setSelectedLog(null);
   };
 
+  if (!loading && logs.length === 0) {
+    return <EmptyState title="No audit logs found" description="Try adjusting your filters" />;
+  }
+
   return (
     <>
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <Card className="overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Timestamp
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Event Type
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  User / Email
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Tenant
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  IP Address
-                </th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell>Timestamp</TableHeaderCell>
+                <TableHeaderCell>Event Type</TableHeaderCell>
+                <TableHeaderCell>User / Email</TableHeaderCell>
+                <TableHeaderCell>Tenant</TableHeaderCell>
+                <TableHeaderCell>IP Address</TableHeaderCell>
+                <TableHeaderCell align="center">Status</TableHeaderCell>
+                <TableHeaderCell align="center">Actions</TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {logs.map((log) => (
-                <tr 
-                  key={log.id} 
-                  className={`hover:bg-gray-50 transition-colors ${
-                    !log.success ? 'bg-red-50' : ''
-                  }`}
+                <TableRow
+                  key={log.id}
+                  className={`transition-colors ${!log.success ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-gray-50'}`}
                 >
-                  {/* Timestamp */}
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <TableCell className="whitespace-nowrap text-sm text-gray-900">
                     {formatTimestamp(log.createdAt)}
-                  </td>
+                  </TableCell>
 
-                  {/* Event Type */}
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 rounded-md text-xs font-medium ${getEventTypeBadge(log.eventType)}`}>
+                  <TableCell className="whitespace-nowrap">
+                    <Badge variant={EVENT_TYPE_VARIANT_MAP[log.eventType] ?? 'secondary'}>
                       {formatEventType(log.eventType)}
-                    </span>
-                  </td>
+                    </Badge>
+                  </TableCell>
 
-                  {/* User / Email */}
-                  <td className="px-6 py-4">
-                    <div>
-                      {log.user ? (
-                        <>
-                          <div className="text-sm font-medium text-gray-900">
-                            {log.user.username}
-                          </div>
-                          <div className="text-xs text-gray-500">
-                            {log.user.email}
-                          </div>
-                        </>
-                      ) : log.email ? (
-                        <div className="text-sm text-gray-700">{log.email}</div>
-                      ) : (
-                        <span className="text-sm text-gray-400">N/A</span>
-                      )}
-                    </div>
-                  </td>
+                  <TableCell>
+                    {log.user ? (
+                      <>
+                        <div className="text-sm font-medium text-gray-900">{log.user.username}</div>
+                        <div className="text-xs text-gray-500">{log.user.email}</div>
+                      </>
+                    ) : log.email ? (
+                      <div className="text-sm text-gray-700">{log.email}</div>
+                    ) : (
+                      <span className="text-sm text-gray-400">N/A</span>
+                    )}
+                  </TableCell>
 
-                  {/* Tenant */}
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <TableCell className="whitespace-nowrap">
                     {log.tenant ? (
-                      <div>
+                      <>
                         <div className="text-sm text-gray-900">{log.tenant.displayName}</div>
                         <div className="text-xs text-gray-500">ID: {log.tenantId}</div>
-                      </div>
+                      </>
                     ) : log.tenantId ? (
                       <div className="text-sm text-gray-700">Tenant {log.tenantId}</div>
                     ) : (
                       <span className="text-sm text-gray-400">Platform</span>
                     )}
-                  </td>
+                  </TableCell>
 
-                  {/* IP Address */}
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700">
+                  <TableCell className="whitespace-nowrap text-sm text-gray-700">
                     {log.ipAddress}
-                  </td>
+                  </TableCell>
 
-                  {/* Status */}
-                  <td className="px-6 py-4 whitespace-nowrap text-center">
-                    {log.success ? (
-                      <CheckCircle size={20} className="inline text-green-600" />
-                    ) : (
-                      <XCircle size={20} className="inline text-red-600" />
-                    )}
-                  </td>
+                  <TableCell align="center">
+                    <Badge variant={log.success ? 'success' : 'danger'}>
+                      {log.success ? (
+                        <><CheckCircle size={12} className="inline mr-1" />Success</>
+                      ) : (
+                        <><XCircle size={12} className="inline mr-1" />Failed</>
+                      )}
+                    </Badge>
+                  </TableCell>
 
-                  {/* Actions */}
-                  <td className="px-6 py-4 whitespace-nowrap text-center">
-                    <button
+                  <TableCell align="center">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      icon={<Eye size={14} />}
                       onClick={() => handleViewDetails(log)}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-sm font-medium text-green-600 hover:text-green-700 hover:bg-green-50 rounded-md transition-colors"
                       title="View details"
                     >
-                      <Eye size={16} />
                       Details
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
 
-        {/* Loading overlay */}
         {loading && logs.length > 0 && (
           <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" />
           </div>
         )}
-      </div>
+      </Card>
 
-      {/* Detail Modal */}
       {showDetailModal && selectedLog && (
         <AuditLogDetailModal
           log={selectedLog}

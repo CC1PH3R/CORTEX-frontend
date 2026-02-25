@@ -3,7 +3,9 @@ import PropTypes from 'prop-types';
 export default function TableCell({
   children,
   align = 'left',
-  className = ''
+  className = '',
+  colSpan,
+  onClick
 }) {
   const alignStyles = {
     left: 'text-left',
@@ -12,7 +14,11 @@ export default function TableCell({
   };
 
   return (
-    <td className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${alignStyles[align]} ${className}`}>
+    <td
+      colSpan={colSpan}
+      onClick={onClick}
+      className={`px-6 py-4 text-sm text-gray-900 align-middle ${alignStyles[align]} ${className}`}
+    >
       {children}
     </td>
   );
@@ -21,5 +27,7 @@ export default function TableCell({
 TableCell.propTypes = {
   children: PropTypes.node,
   align: PropTypes.oneOf(['left', 'center', 'right']),
-  className: PropTypes.string
+  className: PropTypes.string,
+  colSpan: PropTypes.number,
+  onClick: PropTypes.func
 };

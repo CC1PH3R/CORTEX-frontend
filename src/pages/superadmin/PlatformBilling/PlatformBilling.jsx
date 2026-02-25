@@ -1,13 +1,16 @@
 import { useState, useEffect } from 'react';
 import { billingService } from '../../../services/superadmin';
-import toast from 'react-hot-toast';
+import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import EmptyState from '../../../components/ui/EmptyState';
+import Button from '../../../components/ui/Button/Button';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import TenantRevenueTable from './components/TenantRevenueTable';
 import TenantBillingModal from './components/TenantBillingModal';
-import { DollarSign, TrendingUp, Users, AlertCircle } from 'lucide-react';
+import { RefreshCw, DollarSign, TrendingUp, Users, AlertCircle } from 'lucide-react';
 
 const PlatformBilling = () => {
+  const toast = useToast();
   const [billingData, setBillingData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedTenant, setSelectedTenant] = useState(null);
@@ -15,6 +18,7 @@ const PlatformBilling = () => {
 
   useEffect(() => {
     loadBillingData();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadBillingData = async () => {
@@ -49,10 +53,10 @@ const PlatformBilling = () => {
 
   if (!billingData) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-gray-500">
-        <AlertCircle size={48} className="mb-4" />
-        <p>No billing data available</p>
-      </div>
+      <EmptyState
+        icon={<AlertCircle size={48} />}
+        title="No billing data available"
+      />
     );
   }
 
@@ -61,33 +65,33 @@ const PlatformBilling = () => {
   // Calculate summary metrics
   const summaryCards = [
     {
-      title: 'Total Monthly Revenue',
+      label: 'Total Monthly Revenue',
       value: `KSH ${summary.totalRevenue.toLocaleString()}`,
-      icon: DollarSign,
+      icon: <DollarSign size={24} />,
       color: 'green',
-      description: 'Expected revenue this month'
+      subLabel: 'Expected revenue this month',
     },
     {
-      title: 'Active Tenants',
+      label: 'Active Tenants',
       value: summary.totalTenants,
-      icon: Users,
+      icon: <Users size={24} />,
       color: 'blue',
-      description: `${tenants.filter(t => t.activeClients > 0).length} with active clients`
+      subLabel: `${tenants.filter(t => t.activeClients > 0).length} with active clients`,
     },
     {
-      title: 'Total Active Clients',
+      label: 'Total Active Clients',
       value: summary.totalActiveClients.toLocaleString(),
-      icon: TrendingUp,
+      icon: <TrendingUp size={24} />,
       color: 'purple',
-      description: 'Across all tenants'
+      subLabel: 'Across all tenants',
     },
     {
-      title: 'Avg Revenue/Tenant',
+      label: 'Avg Revenue/Tenant',
       value: `KSH ${Math.round(summary.averageRevenuePerTenant).toLocaleString()}`,
-      icon: DollarSign,
-      color: 'orange',
-      description: 'Average monthly billing'
-    }
+      icon: <DollarSign size={24} />,
+      color: 'amber',
+      subLabel: 'Average monthly billing',
+    },
   ];
 
   return (
@@ -98,12 +102,14 @@ const PlatformBilling = () => {
           <h1 className="text-2xl font-bold text-gray-900">Platform Billing</h1>
           <p className="text-gray-600 mt-1">Monthly revenue from all tenants</p>
         </div>
-        <button
+        <Button
+          variant="outline"
+          icon={<RefreshCw size={16} />}
           onClick={loadBillingData}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium"
+          loading={loading}
         >
           Refresh Data
-        </button>
+        </Button>
       </div>
 
       {/* Summary Cards */}

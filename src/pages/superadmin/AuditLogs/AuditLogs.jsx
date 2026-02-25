@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
 import { auditService } from '../../../services/superadmin';
-import toast from 'react-hot-toast';
+import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import AuditLogFilters from './components/AuditLogFilters';
+import EmptyState from '../../../components/ui/EmptyState';
+import { Card, CardBody } from '../../../components/ui/Card';
+import { Pagination } from '../../../components/ui/Table';
+import Button from '../../../components/ui/Button/Button';
 import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
 
 const AuditLogs = () => {
+  const toast = useToast();
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({
@@ -17,33 +21,18 @@ const AuditLogs = () => {
     pages: 0
   });
   
-  // Filters
-  const [filters, setFilters] = useState({
-    tenantId: '',
-    eventType: '',
-    success: '',
-    search: ''
-  });
-
   useEffect(() => {
     loadAuditLogs();
-  }, [pagination.page, filters]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pagination.page, pagination.limit]);
 
   const loadAuditLogs = async () => {
     setLoading(true);
     
     const params = {
       page: pagination.page,
-      limit: pagination.limit,
-      ...filters
+      limit: pagination.limit
     };
-
-    // Remove empty filters
-    Object.keys(params).forEach(key => {
-      if (params[key] === '' || params[key] === null) {
-        delete params[key];
-      }
-    });
 
     const result = await auditService.getAuditLogs(params);
     
@@ -62,11 +51,6 @@ const AuditLogs = () => {
   const handleRefresh = () => {
     loadAuditLogs();
     toast.success('Audit logs refreshed');
-  };
-
-  const handleFilterChange = (newFilters) => {
-    setFilters(newFilters);
-    setPagination(prev => ({ ...prev, page: 1 })); // Reset to page 1
   };
 
   const handlePageChange = (newPage) => {
@@ -93,25 +77,18 @@ const AuditLogs = () => {
           </h1>
           <p className="text-gray-600 mt-1">Platform-wide activity tracking and security monitoring</p>
         </div>
-        <button
+        <Button
+          variant="primary"
+          icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
           onClick={handleRefresh}
-          disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium disabled:opacity-50"
+          loading={loading}
         >
-          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {/* Stats Cards */}
       <AuditStatsCards stats={stats} />
-
-      {/* Filters */}
-      <AuditLogFilters
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        loading={loading}
-      />
 
       {/* Audit Log Table */}
       {loading && logs.length === 0 ? (
@@ -119,11 +96,11 @@ const AuditLogs = () => {
           <LoadingSpinner size="lg" text="Loading audit logs..." />
         </div>
       ) : logs.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-          <AlertCircle size={48} className="mb-4" />
-          <p className="text-lg font-medium">No audit logs found</p>
-          <p className="text-sm mt-1">Try adjusting your filters</p>
-        </div>
+        <EmptyState
+          icon={<AlertCircle size={48} />}
+          title="No audit logs found"
+          description="No activity has been recorded yet"
+        />
       ) : (
         <>
           <AuditLogTable
@@ -131,74 +108,27 @@ const AuditLogs = () => {
             loading={loading}
           />
 
-          {/* Pagination */}
           {pagination.pages > 1 && (
-            <div className="bg-white rounded-lg border border-gray-200 p-4">
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-gray-600">
-                  Showing page {pagination.page} of {pagination.pages} ({pagination.total.toLocaleString()} total logs)
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handlePageChange(pagination.page - 1)}
-                    disabled={pagination.page === 1}
-                    className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Previous
-                  </button>
-                  
-                  {/* Page numbers */}
-                  <div className="flex items-center gap-1">
-                    {[...Array(Math.min(5, pagination.pages))].map((_, idx) => {
-                      let pageNum;
-                      if (pagination.pages <= 5) {
-                        pageNum = idx + 1;
-                      } else if (pagination.page <= 3) {
-                        pageNum = idx + 1;
-                      } else if (pagination.page >= pagination.pages - 2) {
-                        pageNum = pagination.pages - 4 + idx;
-                      } else {
-                        pageNum = pagination.page - 2 + idx;
-                      }
-
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => handlePageChange(pageNum)}
-                          className={`px-3 py-1.5 text-sm font-medium rounded-md ${
-                            pagination.page === pageNum
-                              ? 'bg-green-600 text-white'
-                              : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50'
-                          }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <button
-                    onClick={() => handlePageChange(pagination.page + 1)}
-                    disabled={pagination.page === pagination.pages}
-                    className="px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            </div>
+            <Pagination
+              currentPage={pagination.page}
+              totalPages={pagination.pages}
+              totalItems={pagination.total}
+              itemsPerPage={pagination.limit}
+              onPageChange={handlePageChange}
+            />
           )}
         </>
       )}
 
-      {/* Info Banner */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <p className="text-sm text-blue-800">
-          <span className="font-medium">Note:</span> Audit logs track all platform activity including authentication, 
-          tenant management, and system operations. Logs are retained for security and compliance purposes. 
-          Failed login attempts and security events are highlighted for quick identification.
-        </p>
-      </div>
+      <Card className="bg-blue-50 border-blue-200">
+        <CardBody>
+          <p className="text-sm text-blue-800">
+            <span className="font-medium">Note:</span> Audit logs track all platform activity including authentication,
+            tenant management, and system operations. Logs are retained for security and compliance purposes.
+            Failed login attempts and security events are highlighted for quick identification.
+          </p>
+        </CardBody>
+      </Card>
     </div>
   );
 };

@@ -3,7 +3,8 @@ export const validateEmail = (email) => {
     return 'Email is required';
   }
   
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  // Validates: no consecutive dots, RFC 5321 local-part chars, proper domain labels, TLD ≥ 2 alpha chars
+  const emailRegex = /^(?!.*\.{2})[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
   if (!emailRegex.test(email)) {
     return 'Invalid email address';
   }
@@ -108,8 +109,8 @@ export const validateNumber = (value, options = {}) => {
     return 'Must be a whole number';
   }
   
-  if (positive && num < 0) {
-    return 'Must be a positive number';
+  if (positive && num <= 0) {
+    return 'Must be greater than zero';
   }
   
   if (min !== undefined && num < min) {

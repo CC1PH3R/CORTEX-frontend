@@ -1,4 +1,5 @@
 import { Users, Building2, DollarSign, Activity } from 'lucide-react';
+import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 
 const MetricsGrid = ({ overview }) => {
   const metrics = [
@@ -62,13 +63,6 @@ const MetricsGrid = ({ overview }) => {
     }
   ];
 
-  const colorClasses = {
-    blue: 'bg-blue-50 text-blue-600',
-    green: 'bg-green-50 text-green-600',
-    purple: 'bg-purple-50 text-purple-600',
-    orange: 'bg-orange-50 text-orange-600'
-  };
-
   const highlightClasses = {
     green: 'text-green-700 font-semibold',
     yellow: 'text-yellow-700 font-semibold',
@@ -80,28 +74,28 @@ const MetricsGrid = ({ overview }) => {
       {metrics.map((metric, index) => {
         const IconComponent = metric.icon;
         return (
-          <div key={index} className="bg-white rounded-lg border border-gray-200 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className={`p-2 rounded-lg ${colorClasses[metric.color]}`}>
-                <IconComponent size={20} />
+          <Card key={index}>
+            <CardHeader
+              title={metric.category}
+              icon={<IconComponent size={20} />}
+            />
+            <CardBody>
+              <div className="space-y-3">
+                {metric.items.map((item, idx) => (
+                  <div key={idx} className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600">{item.label}</span>
+                    <span className={`text-sm ${
+                      item.highlight
+                        ? highlightClasses[item.highlight]
+                        : 'text-gray-900 font-medium'
+                    }`}>
+                      {item.value}{item.suffix}
+                    </span>
+                  </div>
+                ))}
               </div>
-              <h3 className="font-semibold text-gray-900">{metric.category}</h3>
-            </div>
-            <div className="space-y-3">
-              {metric.items.map((item, idx) => (
-                <div key={idx} className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">{item.label}</span>
-                  <span className={`text-sm ${
-                    item.highlight 
-                      ? highlightClasses[item.highlight]
-                      : 'text-gray-900 font-medium'
-                  }`}>
-                    {item.value}{item.suffix}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+            </CardBody>
+          </Card>
         );
       })}
     </div>

@@ -306,7 +306,7 @@ const GraceTab = ({ client, onUpdate }) => {
               loading={actionLoading}
               className="flex-1 bg-amber-600 hover:bg-amber-700 focus:ring-amber-500 text-white"
             >
-              {actionLoading ? 'Granting...' : 'Confirm & Grant'}
+              Confirm & Grant
             </Button>
           </div>
         </ModalBody>

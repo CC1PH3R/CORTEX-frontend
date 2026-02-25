@@ -1,18 +1,21 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { ArrowLeft, ArrowRight, Check, Building2, User, Settings, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Building2, User, Settings } from 'lucide-react';
 
 import { tenantService } from '../../../services/superadmin';
 import TenantBasicForm from './components/TenantBasicForm';
 import TenantAdminForm from './components/TenantAdminForm';
 import TenantCredentialsForm from './components/TenantCredentialsForm';
 import OnboardingSummary from './components/OnboardingSummary';
+import useToast from '../../../hooks/useToast';
+import { Card, CardBody } from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button/Button';
 
 // TenantOnboarding Page 
 // Multi-step wizard for creating and configuring new tenants
 const TenantOnboarding = () => {
   const navigate = useNavigate();
+  const toast = useToast();
 
   // Wizard state
   const [currentStep, setCurrentStep] = useState(1);
@@ -177,7 +180,7 @@ const TenantOnboarding = () => {
     } else if (currentStep === 3) {
       handleConfigureCredentials();
     } else if (currentStep === 4) {
-      navigate(`/superadmin/tenants/${createdTenantId}`);
+      navigate('/superadmin/tenants');
     }
   };
 
@@ -222,12 +225,9 @@ const TenantOnboarding = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate('/superadmin/tenants')}
-            className="p-2 hover:bg-gray-100 rounded-md transition-colors"
-          >
+          <Button variant="ghost" onClick={() => navigate('/superadmin/tenants')}>
             <ArrowLeft size={20} />
-          </button>
+          </Button>
           <div>
             <h1 className="text-2xl font-bold text-gray-800">Add New Tenant</h1>
             <p className="text-gray-600 mt-1">
@@ -238,7 +238,8 @@ const TenantOnboarding = () => {
       </div>
 
       {/* Progress Steps */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center justify-between">
           {steps.map((step, index) => {
             const StepIcon = step.icon;
@@ -288,10 +289,12 @@ const TenantOnboarding = () => {
             );
           })}
         </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Step Content */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <Card>
+        <CardBody>
         {currentStep === 1 && (
           <TenantBasicForm data={tenantData} onChange={setTenantData} />
         )}
@@ -314,30 +317,27 @@ const TenantOnboarding = () => {
             credentialsData={credentialsData}
           />
         )}
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Navigation Buttons */}
       <div className="flex items-center justify-between">
-        <button
+        <Button
+          variant="outline"
           onClick={handleBack}
           disabled={currentStep === 1 || loading}
-          className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           <ArrowLeft size={18} />
           Back
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="success"
           onClick={handleNext}
-          disabled={!isStepValid() || loading}
-          className="flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          disabled={!isStepValid()}
+          loading={loading}
         >
-          {loading ? (
-            <>
-              <Loader2 size={18} className="animate-spin" />
-              Processing...
-            </>
-          ) : currentStep === 4 ? (
+          {currentStep === 4 ? (
             <>
               Complete
               <Check size={18} />
@@ -348,7 +348,7 @@ const TenantOnboarding = () => {
               <ArrowRight size={18} />
             </>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   );

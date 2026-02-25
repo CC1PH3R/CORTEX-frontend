@@ -1,4 +1,5 @@
 import { Building2, User, Server, Smartphone, MessageSquare, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { Card, CardBody } from '../../../../components/ui/Card';
 
 // Step 4: Review all information before creating tenant
 const OnboardingSummary = ({ tenantData, adminData, credentialsData }) => {
@@ -23,7 +24,8 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }) => {
       </div>
 
       {/* Tenant Information */}
-      <div className="border border-gray-200 rounded-lg p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-green-50 rounded-lg">
             <Building2 size={24} className="text-green-600" />
@@ -62,10 +64,12 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }) => {
             </p>
           </div>
         </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Admin User */}
-      <div className="border border-gray-200 rounded-lg p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center gap-3 mb-4">
           <div className="p-2 bg-blue-50 rounded-lg">
             <User size={24} className="text-blue-600" />
@@ -90,10 +94,12 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }) => {
             <p className="text-sm font-medium text-gray-800">••••••••</p>
           </div>
         </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Integrations Status */}
-      <div className="border border-gray-200 rounded-lg p-6">
+      <Card>
+        <CardBody>
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-semibold text-gray-800">Integrations</h3>
@@ -163,7 +169,8 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }) => {
             )}
           </div>
         </div>
-      </div>
+        </CardBody>
+      </Card>
 
       {/* Warning/Info Boxes */}
       {credentialsCount === 0 && (
