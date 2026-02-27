@@ -29,8 +29,21 @@ class QueueService {
     // Get API base URL from environment variables
     const apiBaseURL = import.meta.env.VITE_API_URL;
 
-    // Remove '/v1' suffix to get server root
-    const serverRoot = apiBaseURL.replace(/\/v1$/, '');
+    // Derive server root from the API base URL in a robust way
+    let serverRoot;
+    try {
+      const url = new URL(apiBaseURL);
+      // If the pathname ends with '/v1', strip that suffix; otherwise fall back to origin
+      if (url.pathname.endsWith('/v1')) {
+        url.pathname = url.pathname.replace(/\/v1$/, '');
+        serverRoot = url.origin + url.pathname;
+      } else {
+        serverRoot = url.origin;
+      }
+    } catch (e) {
+      // Fallback: if apiBaseURL is not a valid absolute URL, preserve existing behavior
+      serverRoot = apiBaseURL.replace(/\/v1$/, '');
+    }
 
     // Append current JWT so the dashboard middleware can authenticate the iframe
     const token = localStorage.getItem('token');
