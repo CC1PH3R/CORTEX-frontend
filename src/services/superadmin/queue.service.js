@@ -20,17 +20,23 @@ class QueueService {
 
   /**
    * Get BullMQ dashboard URL (Client-side use)
-   * Returns the URL for the BullMQ Board UI
+   * Returns the URL for the BullMQ Board UI, with the current JWT appended
+   * as a query param so the initial iframe navigation can authenticate.
+   * The backend middleware bakes a session cookie from the token, which all
+   * subsequent Board JS requests use automatically.
    */
   getDashboardUrl() {
     // Get API base URL from environment variables
     const apiBaseURL = import.meta.env.VITE_API_URL;
-    
+
     // Remove '/v1' suffix to get server root
     const serverRoot = apiBaseURL.replace(/\/v1$/, '');
-    
-    // Queue dashboard is at /admin/queues (not under /v1/)
-    return `${serverRoot}/admin/queues`;
+
+    // Append current JWT so the dashboard middleware can authenticate the iframe
+    const token = localStorage.getItem('token');
+    const tokenParam = token ? `?token=${encodeURIComponent(token)}` : '';
+
+    return `${serverRoot}/admin/queues${tokenParam}`;
   }
 }
 
