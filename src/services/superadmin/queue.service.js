@@ -36,13 +36,14 @@ class QueueService {
       // If the pathname ends with '/v1', strip that suffix; otherwise fall back to origin
       if (url.pathname.endsWith('/v1')) {
         url.pathname = url.pathname.replace(/\/v1$/, '');
-        serverRoot = url.origin + url.pathname;
+        // Remove trailing slash if present
+        serverRoot = (url.origin + url.pathname).replace(/\/$/, '');
       } else {
         serverRoot = url.origin;
       }
     } catch (e) {
       // Fallback: if apiBaseURL is not a valid absolute URL, preserve existing behavior
-      serverRoot = apiBaseURL.replace(/\/v1$/, '');
+      serverRoot = apiBaseURL.replace(/\/v1$/, '').replace(/\/$/, '');
     }
 
     // Append current JWT so the dashboard middleware can authenticate the iframe
