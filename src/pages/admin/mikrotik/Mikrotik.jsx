@@ -78,12 +78,17 @@ const MikroTikPage = () => {
   };
 
   useEffect(() => {
+    let isMounted = true;
+
     // Initial connection check
     checkConnection(false);
 
     // Load last integrity result from cache (no router API call)
     MikroTikService.getLastIntegrity()
-      .then(res => { if (res?.success && res.data) setLastIntegrity(res.data); })
+      .then(res => {
+        if (!isMounted) return;
+        if (res?.success && res.data) setLastIntegrity(res.data);
+      })
       .catch(() => {}); // non-fatal — panel shows empty state
 
     // Set up polling interval
@@ -91,7 +96,10 @@ const MikroTikPage = () => {
       checkConnection(false);
     }, 30000); // Check every 30 seconds
 
-    return () => clearInterval(interval);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, [checkConnection]);
 
   return (
