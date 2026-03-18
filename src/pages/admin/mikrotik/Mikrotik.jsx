@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
 import MikroTikService from '../../../services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
+import IntegrityPanel from './components/IntegrityPanel';
 import useToast from '../../../hooks/useToast';
 
 const MikroTikPage = () => {
@@ -19,6 +20,7 @@ const MikroTikPage = () => {
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [lastError, setLastError] = useState(null);
+  const [lastIntegrity, setLastIntegrity] = useState(null);
 
   const checkConnection = useCallback(async (showToast = false) => {
     setIsLoading(true);
@@ -76,9 +78,14 @@ const MikroTikPage = () => {
   };
 
   useEffect(() => {
-    // Initial check
+    // Initial connection check
     checkConnection(false);
-    
+
+    // Load last integrity result from cache (no router API call)
+    MikroTikService.getLastIntegrity()
+      .then(res => { if (res?.success && res.data) setLastIntegrity(res.data); })
+      .catch(() => {}); // non-fatal — panel shows empty state
+
     // Set up polling interval
     const interval = setInterval(() => {
       checkConnection(false);
@@ -200,6 +207,11 @@ const MikroTikPage = () => {
               { label: 'Port', value: import.meta.env.VITE_REACT_APP_MIKROTIK_PORT || '8728' }
             ]}
           />
+        </div>
+
+        {/* Router Integrity Panel */}
+        <div className="mt-8">
+          <IntegrityPanel initialData={lastIntegrity} />
         </div>
       </div>
     </div>
