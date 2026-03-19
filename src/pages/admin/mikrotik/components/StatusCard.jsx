@@ -22,11 +22,11 @@ const StatusCard = ({ title, items, className = "", color = "blue", icon }) => {
       title: "text-purple-900"
     },
     orange: {
-      border: "border-l-orange-500",
-      gradient: "from-orange-50 to-white",
-      iconBg: "bg-orange-100",
-      iconText: "text-orange-600",
-      title: "text-orange-900"
+      border: "border-l-sky-500",
+      gradient: "from-sky-50 to-white",
+      iconBg: "bg-sky-100",
+      iconText: "text-sky-600",
+      title: "text-sky-900"
     }
   };
 

@@ -150,7 +150,7 @@ const ResetPassword = () => {
   // Loading state
   if (isVerifying) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 p-4 relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             src="/interconnected.webp" 
@@ -159,7 +159,7 @@ const ResetPassword = () => {
           />
         </div>
         <div className="text-center relative z-10">
-          <Loader2 className="h-12 w-12 text-orange-600 animate-spin mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 text-blue-600 animate-spin mx-auto mb-4" />
           <p className="text-neutral-900 font-medium drop-shadow-sm">Verifying reset link...</p>
         </div>
       </div>
@@ -169,7 +169,7 @@ const ResetPassword = () => {
   // Invalid token state
   if (!tokenValid) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 p-4 relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             src="/interconnected.webp" 
@@ -190,14 +190,14 @@ const ResetPassword = () => {
           <div className="space-y-3">
             <Link
               to="/forgot-password"
-              className="block w-full py-3 px-4 border border-orange-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-orange-600/90 backdrop-blur-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 transition-all text-center"
+              className="block w-full py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all text-center"
             >
               Request New Reset Link
             </Link>
             
             <Link
               to="/login"
-              className="block text-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
+              className="block text-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
             >
               <ArrowLeft className="h-4 w-4 inline mr-1" />
               Back to login
@@ -211,7 +211,7 @@ const ResetPassword = () => {
   // Success state
   if (successMessage) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 p-4 relative overflow-hidden">
         <div className="absolute inset-0 z-0">
           <img 
             src="/interconnected.webp" 
@@ -239,7 +239,7 @@ const ResetPassword = () => {
 
   // Reset password form
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 p-4 relative overflow-hidden">
       <div className="absolute inset-0 z-0">
         <img 
           src="/interconnected.webp" 
@@ -285,13 +285,13 @@ const ResetPassword = () => {
                 onChange={handlePasswordChange}
                 className={`block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border ${
                   passwordError ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
-                  'border-white/40 focus:ring-orange-500 focus:border-orange-400'
+                  'border-white/40 focus:ring-blue-500 focus:border-blue-400'
                 } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-orange-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-blue-600 transition-colors"
               >
                 {showNewPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -329,13 +329,13 @@ const ResetPassword = () => {
                 onChange={handleConfirmPasswordChange}
                 className={`block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border ${
                   confirmError ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
-                  'border-white/40 focus:ring-orange-500 focus:border-orange-400'
+                  'border-white/40 focus:ring-blue-500 focus:border-blue-400'
                 } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-orange-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-blue-600 transition-colors"
               >
                 {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -353,7 +353,7 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={isResetting || !!passwordError || !!confirmError}
-            className="w-full flex justify-center items-center py-3 px-4 border border-orange-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-orange-600/90 backdrop-blur-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
+            className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
           >
             {isResetting ? (
               <>
@@ -370,7 +370,7 @@ const ResetPassword = () => {
         <div className="mt-6">
           <Link
             to="/login"
-            className="flex items-center justify-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
+                className="flex items-center justify-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to login

@@ -107,16 +107,15 @@ export default function Clients() {
         <div className="flex gap-2">
           <Button
             onClick={importModal.open}
-            className="bg-purple-600 hover:bg-purple-700 focus:ring-purple-500 text-white"
           >
             <Upload size={18} />
             Bulk Import
           </Button>
-          <Button variant="success" onClick={exportModal.open}>
+          {/* <Button variant="success" onClick={exportModal.open}>
             <Download size={18} />
             Export
-          </Button>
-          <Button onClick={handleAddClient}>
+          </Button> */}
+          <Button variant="success" onClick={handleAddClient}>
             <Plus size={18} />
             Add Client
           </Button>

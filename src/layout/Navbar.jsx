@@ -31,11 +31,11 @@ const Navbar = ({ theme = 'admin' }) => {
   // Theme-specific colors
   const themeClasses = {
     admin: {
-      badge: 'bg-orange-100 text-orange-700 border-orange-200',
+      badge: 'bg-blue-100 text-blue-700 border-blue-200',
       button: 'text-red-600 hover:text-red-800 hover:bg-red-50',
-      menuButton: 'text-gray-600 hover:text-orange-600 hover:bg-orange-50',
-      userIcon: 'bg-orange-100 text-orange-600 hover:bg-orange-200',
-      menuLink: 'hover:bg-orange-50'
+      menuButton: 'text-gray-600 hover:text-blue-600 hover:bg-blue-50',
+      userIcon: 'bg-blue-100 text-blue-600 hover:bg-blue-200',
+      menuLink: 'hover:bg-blue-50'
     },
     super: {
       badge: 'bg-green-100 text-green-700 border-green-200',

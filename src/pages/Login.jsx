@@ -176,7 +176,7 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 p-4 relative overflow-hidden">
       {/* Background Image - Distributed Network */}
       <div className="absolute inset-0 z-0">
         <img 
@@ -238,7 +238,7 @@ const Login = () => {
                   onBlur={handleEmailBlur}
                   className={`block w-full pl-10 pr-3 py-3 bg-white/30 backdrop-blur-md border ${
                     emailError && emailTouched ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
-                    'border-white/40 focus:ring-orange-500 focus:border-orange-400'
+                    'border-white/40 focus:ring-blue-500 focus:border-blue-400'
                   } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
                 />
               </div>
@@ -269,12 +269,12 @@ const Login = () => {
                   required
                   value={password}
                   onChange={handlePasswordChange}
-                  className="block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border border-white/40 rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-400 transition-colors shadow-inner"
+                  className="block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border border-white/40 rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-colors shadow-inner"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-orange-600 transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-blue-600 transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -286,7 +286,7 @@ const Login = () => {
             <div className="flex items-center justify-end">
               <Link
                 to="/forgot-password"
-                className="text-sm text-orange-700 hover:text-orange-800 font-semibold transition-colors drop-shadow-sm"
+                className="text-sm text-blue-700 hover:text-blue-800 font-semibold transition-colors drop-shadow-sm"
               >
                 Forgot password?
               </Link>
@@ -295,7 +295,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full flex justify-center items-center py-3 px-4 border border-orange-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-orange-600/90 backdrop-blur-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
+              className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
             >
               {isLoading ? (
                 <>
@@ -316,7 +316,7 @@ const Login = () => {
             <button
               type="button"
               onClick={handleBackToCredentials}
-              className="flex items-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
+              className="flex items-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
             >
               <ArrowLeft className="h-4 w-4 mr-1" />
               Back to login
@@ -341,7 +341,7 @@ const Login = () => {
             <button
               type="submit"
               disabled={isLoading || otp.length !== 6}
-              className="w-full flex justify-center items-center py-3 px-4 border border-orange-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-orange-600/90 backdrop-blur-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
+              className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
             >
               {isLoading ? (
                 <>
@@ -359,7 +359,7 @@ const Login = () => {
                 type="button"
                 onClick={handleResendOTP}
                 disabled={isLoading}
-                className="text-sm text-orange-700 hover:text-orange-800 font-semibold disabled:opacity-50 disabled:cursor-not-allowed drop-shadow-sm"
+                className="text-sm text-blue-700 hover:text-blue-800 font-semibold disabled:opacity-50 disabled:cursor-not-allowed drop-shadow-sm"
               >
                 Didn't receive the code? Resend
               </button>

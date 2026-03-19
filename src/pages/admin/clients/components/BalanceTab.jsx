@@ -32,7 +32,7 @@ const BalanceTab = ({ client }) => {
         )}
         
         {client.package && client.creditBalance < client.package.price && (
-          <p className="text-sm text-orange-700 mt-2">
+          <p className="text-sm text-amber-600 mt-2">
             Need KES {(client.package.price - client.creditBalance).toFixed(2)} more for renewal
           </p>
         )}

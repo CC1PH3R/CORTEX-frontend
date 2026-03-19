@@ -55,8 +55,8 @@ const LegalAcceptanceModal = ({ onAccept }) => {
         {/* Header */}
         <div className="p-6 border-b border-neutral-200">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-              <Shield className="w-6 h-6 text-orange-600" />
+            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+              <Shield className="w-6 h-6 text-blue-600" />
             </div>
             <div>
               <h2 className="text-2xl font-bold text-neutral-900">
@@ -93,7 +93,7 @@ const LegalAcceptanceModal = ({ onAccept }) => {
                   className={`
                     flex items-center gap-2 px-4 py-3 border-b-2 font-medium text-sm transition-colors
                     ${isActive 
-                      ? 'border-orange-600 text-orange-600' 
+                      ? 'border-blue-600 text-blue-600' 
                       : 'border-transparent text-neutral-600 hover:text-neutral-900'
                     }
                   `}
@@ -104,7 +104,7 @@ const LegalAcceptanceModal = ({ onAccept }) => {
                     <CheckCircle2 className="w-4 h-4 text-green-600" />
                   )}
                   {!hasScrolled && (
-                    <span className="ml-1 px-2 py-0.5 bg-orange-100 text-orange-700 text-xs rounded-full">
+                    <span className="ml-1 px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
                       Must read
                     </span>
                   )}
@@ -133,10 +133,10 @@ const LegalAcceptanceModal = ({ onAccept }) => {
                 checked={tosAccepted}
                 onChange={(e) => setTosAccepted(e.target.checked)}
                 disabled={!hasScrolledTos}
-                className="mt-1 w-5 h-5 text-orange-600 border-neutral-300 rounded focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-1 w-5 h-5 text-blue-600 border-neutral-300 rounded focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <div className="flex-1">
-                <p className="text-sm font-medium text-neutral-900 group-hover:text-orange-600 transition-colors">
+                <p className="text-sm font-medium text-neutral-900 group-hover:text-blue-600 transition-colors">
                   I have read and agree to the Terms of Service
                 </p>
                 {!hasScrolledTos && (
@@ -154,10 +154,10 @@ const LegalAcceptanceModal = ({ onAccept }) => {
                 checked={privacyAccepted}
                 onChange={(e) => setPrivacyAccepted(e.target.checked)}
                 disabled={!hasScrolledPrivacy}
-                className="mt-1 w-5 h-5 text-orange-600 border-neutral-300 rounded focus:ring-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-1 w-5 h-5 text-blue-600 border-neutral-300 rounded focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <div className="flex-1">
-                <p className="text-sm font-medium text-neutral-900 group-hover:text-orange-600 transition-colors">
+                <p className="text-sm font-medium text-neutral-900 group-hover:text-blue-600 transition-colors">
                   I have read and agree to the Privacy Policy
                 </p>
                 {!hasScrolledPrivacy && (
@@ -173,7 +173,7 @@ const LegalAcceptanceModal = ({ onAccept }) => {
           <button
             onClick={handleSubmit}
             disabled={!canSubmit || isSubmitting}
-            className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-orange-600 hover:bg-orange-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-orange-600"
+            className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600"
           >
             {isSubmitting ? (
               <>

@@ -42,8 +42,8 @@ const Sidebar = ({ theme = 'admin' }) => {
   // Theme-specific colors
   const themeClasses = {
     admin: {
-      active: 'bg-orange-50 text-orange-700 border-r-2 border-orange-700',
-      activeIcon: 'text-orange-700',
+      active: 'bg-blue-50 text-blue-700 border-r-2 border-blue-700',
+      activeIcon: 'text-blue-700',
       inactive: 'text-gray-600 hover:bg-gray-50 hover:text-gray-800',
       inactiveIcon: 'text-gray-500 group-hover:text-gray-700'
     },

@@ -85,21 +85,21 @@ const StatsSummary = ({ summary }) => {
         </div>
 
         {/* Peak Day Card */}
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 p-5 rounded-lg border border-orange-200 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-5 rounded-lg border border-amber-200 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <p className="text-xs text-orange-600 font-semibold uppercase tracking-wider mb-1">
+              <p className="text-xs text-amber-600 font-semibold uppercase tracking-wider mb-1">
                 Peak Day
               </p>
-              <p className="text-2xl font-bold text-orange-900 mb-1">
+              <p className="text-2xl font-bold text-amber-900 mb-1">
                 {summary.peakDay ? formatCurrency(summary.peakDay.revenue, 'KES', 0) : 'N/A'}
               </p>
-              <p className="text-xs text-orange-700">
+              <p className="text-xs text-amber-700">
                 {summary.peakDay ? formatDate(summary.peakDay.date, 'short') : 'No data'}
               </p>
             </div>
-            <div className="ml-3 p-2 bg-orange-200 rounded-lg">
-              <svg className="w-6 h-6 text-orange-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="ml-3 p-2 bg-amber-200 rounded-lg">
+              <svg className="w-6 h-6 text-amber-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </div>

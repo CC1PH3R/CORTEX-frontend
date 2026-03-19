@@ -149,12 +149,11 @@ export default function Packages() {
           <Button
             onClick={handleSyncClick}
             disabled={testingProfiles}
-            className="bg-purple-600 hover:bg-purple-700 focus:ring-purple-500 text-white"
           >
             <RefreshCw size={18} className={testingProfiles ? 'animate-spin' : ''} />
             Sync from Router
           </Button>
-          <Button onClick={handleCreateClick}>
+          <Button variant="success" onClick={handleCreateClick}>
             <Plus size={18} />
             Create Package
           </Button>

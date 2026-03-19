@@ -101,9 +101,9 @@ const NotificationBell = ({ theme = 'admin' }) => {
   // Theme-specific colors
   const themeClasses = {
     admin: {
-      button: 'text-gray-600 hover:text-orange-600 hover:bg-orange-50',
+      button: 'text-gray-600 hover:text-blue-600 hover:bg-blue-50',
       badge: 'bg-red-600',
-      dropdown: 'border-orange-200'
+      dropdown: 'border-blue-200'
     },
     super: {
       button: 'text-gray-600 hover:text-green-600 hover:bg-green-50',

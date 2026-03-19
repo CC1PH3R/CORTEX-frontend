@@ -161,7 +161,7 @@ export default function SubscriptionTable({
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       {daysRemaining !== null ? (
                         daysRemaining > 0 ? (
-                          <span className={isExpiringSoon ? 'text-orange-600 font-medium' : 'text-gray-900'}>
+                          <span className={isExpiringSoon ? 'text-amber-600 font-medium' : 'text-gray-900'}>
                             {daysRemaining} days
                           </span>
                         ) : (

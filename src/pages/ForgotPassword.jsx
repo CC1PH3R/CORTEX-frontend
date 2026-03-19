@@ -75,7 +75,7 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-50 via-amber-50 to-yellow-50 p-4 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 p-4 relative overflow-hidden">
       {/* Background Image - Distributed Network */}
       <div className="absolute inset-0 z-0">
         <img 
@@ -138,7 +138,7 @@ const ForgotPassword = () => {
                     onBlur={handleEmailBlur}
                     className={`block w-full pl-10 pr-3 py-3 bg-white/30 backdrop-blur-md border ${
                       emailError && emailTouched ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
-                      'border-white/40 focus:ring-orange-500 focus:border-orange-400'
+                      'border-white/40 focus:ring-blue-500 focus:border-blue-400'
                     } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
                   />
                 </div>
@@ -155,7 +155,7 @@ const ForgotPassword = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full flex justify-center items-center py-3 px-4 border border-orange-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-orange-600/90 backdrop-blur-sm hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
+                className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
               >
                 {isLoading ? (
                   <>
@@ -172,7 +172,7 @@ const ForgotPassword = () => {
             <div className="mt-6">
               <Link
                 to="/login"
-                className="flex items-center justify-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
+                className="flex items-center justify-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
               >
                 <ArrowLeft className="h-4 w-4 mr-1" />
                 Back to login
@@ -183,9 +183,9 @@ const ForgotPassword = () => {
           <>
             {/* Email Sent Success State */}
             <div className="space-y-6">
-              <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
-                <h3 className="text-sm font-medium text-orange-900 mb-2">Next Steps:</h3>
-                <ol className="text-sm text-orange-800 space-y-1 list-decimal list-inside">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 className="text-sm font-medium text-blue-900 mb-2">Next Steps:</h3>
+                <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
                   <li>Check your email inbox</li>
                   <li>Click the password reset link (valid for 15 minutes)</li>
                   <li>Create a new password</li>
@@ -200,7 +200,7 @@ const ForgotPassword = () => {
                     setEmailSent(false);
                     setSuccessMessage('');
                   }}
-                  className="text-orange-700 hover:text-orange-800 font-semibold"
+                  className="text-blue-700 hover:text-blue-800 font-semibold"
                 >
                   try again
                 </button>
@@ -208,7 +208,7 @@ const ForgotPassword = () => {
 
               <Link
                 to="/login"
-                className="block text-center text-sm text-neutral-700 hover:text-orange-700 font-medium transition-colors drop-shadow-sm"
+                className="block text-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
               >
                 <ArrowLeft className="h-4 w-4 inline mr-1" />
                 Back to login

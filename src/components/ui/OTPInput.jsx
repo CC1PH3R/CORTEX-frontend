@@ -98,7 +98,7 @@ const OTPInput = ({ value, onChange, onComplete, length = 6, disabled = false })
           onPaste={index === 0 ? handlePaste : undefined}
           disabled={disabled}
           className="w-12 h-14 text-center text-2xl font-bold border-2 border-neutral-300 rounded-lg 
-          focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 
+          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 
           disabled:bg-neutral-100 disabled:cursor-not-allowed transition-colors"
           autoFocus={index === 0}
         />
