@@ -1,20 +1,21 @@
 import api from '../../api/axios';
+import { extractApiError } from '../utils';
 
 class AuditService {
   // Get audit logs with filtering
-  async getAuditLogs(params = {}) {
+  async getAuditLogs(params: Record<string, string | number> = {}) {
     try {
       const response = await api.get('/superadmin/audit-logs', { params });
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         pagination: response.data.pagination
       };
     } catch (error) {
       console.error('Get audit logs failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch audit logs'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch audit logs')
       };
     }
   }

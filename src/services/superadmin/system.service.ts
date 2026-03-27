@@ -1,19 +1,20 @@
 import api from '../../api/axios';
+import { extractApiError } from '../utils';
 
 class SystemService {
   async getSystemHealth() {
     try {
       const response = await api.get('/superadmin/system/health');
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get system health failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch system health',
-        data: error.response?.data?.data || null
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch system health'),
+        data: null
       };
     }
   }
@@ -22,14 +23,14 @@ class SystemService {
     try {
       const response = await api.get('/superadmin/system/jobs');
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get jobs status failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch jobs status'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch jobs status')
       };
     }
   }
@@ -38,14 +39,14 @@ class SystemService {
     try {
       const response = await api.get('/superadmin/system/database');
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get database stats failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch database statistics'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch database statistics')
       };
     }
   }
@@ -54,14 +55,14 @@ class SystemService {
     try {
       const response = await api.get('/superadmin/system/queues');
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get queue health failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch queue health'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch queue health')
       };
     }
   }
@@ -75,7 +76,7 @@ class SystemService {
       ]);
 
       return {
-        success: true,
+        success: true as const,
         health: health.status === 'fulfilled' ? health.value.data : null,
         jobs: jobs.status === 'fulfilled' ? jobs.value.data : null,
         database: database.status === 'fulfilled' ? database.value.data : null,
@@ -88,7 +89,7 @@ class SystemService {
     } catch (error) {
       console.error('Get system overview failed:', error);
       return {
-        success: false,
+        success: false as const,
         error: 'Failed to fetch system overview'
       };
     }

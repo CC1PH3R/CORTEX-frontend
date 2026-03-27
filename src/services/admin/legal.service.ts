@@ -17,7 +17,7 @@ const legalService = {
   /**
    * Record user's acceptance of legal documents
    */
-  recordAcceptance: async (acceptedDocuments) => {
+  recordAcceptance: async (acceptedDocuments: string[]) => {
     try {
       const response = await api.post('/legal/accept', {
         acceptedDocuments

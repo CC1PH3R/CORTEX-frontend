@@ -1,4 +1,5 @@
 import api from '../../api/axios';
+import { extractApiError } from '../utils';
 
 class AnalyticsService {
   // Get platform-wide analytics
@@ -6,31 +7,31 @@ class AnalyticsService {
     try {
       const response = await api.get('/superadmin/analytics/platform');
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get platform analytics failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch platform analytics'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch platform analytics')
       };
     }
   }
 
   // Get tenant-specific analytics
-  async getTenantAnalytics(tenantId) {
+  async getTenantAnalytics(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}/analytics`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get tenant analytics failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch tenant analytics'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch tenant analytics')
       };
     }
   }

@@ -2,7 +2,7 @@ import api from '../../api/axios';
 
 const CreditLedgerService = {
   // Get client's balance and transaction history
-  getClientBalance: async (clientId, limit = 20) => {
+  getClientBalance: async (clientId: number, limit = 20) => {
     const response = await api.get(`/credit-balance/client/${clientId}?limit=${limit}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
@@ -18,7 +18,7 @@ const CreditLedgerService = {
   },
 
   // Manual balance adjustment by admin
-  adjustBalance: async (clientId, amount, reason) => {
+  adjustBalance: async (clientId: number, amount: number, reason: string) => {
     const response = await api.post(
       `/credit-balance/adjust/${clientId}`,
       { amount, reason },
@@ -33,7 +33,7 @@ const CreditLedgerService = {
   },
 
   // Manually apply payment to balance
-  applyPaymentToBalance: async (paymentId, clientId) => {
+  applyPaymentToBalance: async (paymentId: number, clientId: number) => {
     const response = await api.post(
       `/credit-balance/apply-payment/${paymentId}`,
       { clientId },
@@ -48,7 +48,7 @@ const CreditLedgerService = {
   },
 
   // Activate subscription from credit balance
-  activateSubscription: async (clientId) => {
+  activateSubscription: async (clientId: number) => {
     const response = await api.post(
       `/subscriptions/activate/${clientId}`,
       {},

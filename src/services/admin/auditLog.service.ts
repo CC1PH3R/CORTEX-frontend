@@ -1,10 +1,19 @@
 import api from '../../api/axios';
 
+interface AuditLogFilters {
+  page?: string;
+  limit?: string;
+  eventType?: string;
+  success?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 const AuditLogService = {
   /**
    * Get audit logs with filtering and pagination
    */
-  getLogs: async (filters = {}) => {
+  getLogs: async (filters: AuditLogFilters = {}) => {
     const params = new URLSearchParams();
     
     if (filters.page) params.append('page', filters.page);

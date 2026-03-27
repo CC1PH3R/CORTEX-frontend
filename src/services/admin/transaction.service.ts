@@ -1,4 +1,5 @@
 import api from '../../api/axios';
+import type { ManualPaymentRequest } from '../../types';
 
 const TransactionService = {
   // Get all payments
@@ -26,7 +27,7 @@ const TransactionService = {
   },
 
   // Correct a stuck payment
-  correctPayment: async (paymentId, correctedBillRefNumber, reason) => {
+  correctPayment: async (paymentId: number, correctedBillRefNumber: string, reason: string) => {
     const response = await api.post(`/payments/${paymentId}/correct`, {
       correctedBillRefNumber,
       reason
@@ -37,7 +38,7 @@ const TransactionService = {
   },
 
   // Get correction history
-  getCorrectionHistory: async (paymentId) => {
+  getCorrectionHistory: async (paymentId: number) => {
     const response = await api.get(`/payments/${paymentId}/corrections`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
@@ -45,7 +46,7 @@ const TransactionService = {
   },
 
   // Create manual payment entry
-  createManualPayment: async (paymentData) => {
+  createManualPayment: async (paymentData: ManualPaymentRequest) => {
     const response = await api.post('/payments/manual', paymentData, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });

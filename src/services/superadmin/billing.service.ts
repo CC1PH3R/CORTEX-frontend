@@ -1,4 +1,5 @@
 import api from '../../api/axios';
+import { extractApiError } from '../utils';
 
 class BillingService {
   // Get billing overview
@@ -6,31 +7,31 @@ class BillingService {
     try {
       const response = await api.get('/superadmin/billing/overview');
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get billing overview failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch billing overview'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch billing overview')
       };
     }
   }
 
   // Get tenant billing information
-  async getTenantBilling(tenantId) {
+  async getTenantBilling(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}/billing`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get tenant billing failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch tenant billing'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch tenant billing')
       };
     }
   }

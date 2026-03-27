@@ -1,4 +1,17 @@
-import axios from 'axios';
+import axios, { type InternalAxiosRequestConfig } from 'axios';
+
+// Extend Axios config to support custom `_skipAuthRetry` / `_retry` flags
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    _skipAuthRetry?: boolean;
+    _retry?: boolean;
+  }
+}
+
+interface DecodedToken {
+  exp?: number;
+  [key: string]: unknown;
+}
 
 const api = axios.create({
   baseURL: import.meta.env.DEV ? '/v1' : import.meta.env.VITE_API_URL,
@@ -7,11 +20,11 @@ const api = axios.create({
 
 // ========== REFRESH TOKEN STATE MANAGEMENT ==========
 let isRefreshing = false;
-let refreshSubscribers = [];
-let refreshTimer = null;
+let refreshSubscribers: Array<(token: string | null) => void> = [];
+let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 // Decode JWT to get expiry time
-const decodeToken = (token) => {
+const decodeToken = (token: string): DecodedToken | null => {
   try {
     const base64Url = token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -29,7 +42,7 @@ const decodeToken = (token) => {
 };
 
 // Schedule proactive token refresh before expiry
-const scheduleTokenRefresh = (token) => {
+const scheduleTokenRefresh = (token: string): void => {
   if (!token) {
     console.warn('[Auth] Cannot schedule refresh - no token provided');
     return;
@@ -61,7 +74,7 @@ const scheduleTokenRefresh = (token) => {
 };
 
 // Perform token refresh
-const performTokenRefresh = async () => {
+const performTokenRefresh = async (): Promise<string | undefined> => {
   if (isRefreshing) {
     console.log('[Auth] Refresh already in progress, skipping...');
     return;
@@ -99,8 +112,9 @@ const performTokenRefresh = async () => {
 
     return accessToken;
 
-  } catch (error) {
-    console.error('[Auth] ❌ Token refresh failed:', error.response?.data || error.message);
+  } catch (error: unknown) {
+    const axiosErr = axios.isAxiosError(error) ? error : null;
+    console.error('[Auth] ❌ Token refresh failed:', axiosErr?.response?.data || (error instanceof Error ? error.message : error));
 
     onTokenRefreshed(null);
 
@@ -114,17 +128,17 @@ const performTokenRefresh = async () => {
 
 // Subscribe failed requests to wait for token refresh
  
-const subscribeTokenRefresh = (callback) => {
+const subscribeTokenRefresh = (callback: (token: string | null) => void): void => {
   refreshSubscribers.push(callback);
 };
 
-const onTokenRefreshed = (token) => {
+const onTokenRefreshed = (token: string | null): void => {
   refreshSubscribers.forEach((callback) => callback(token));
   refreshSubscribers = [];
 };
 
 // Force logout and redirect to login
-const forceLogout = () => {
+const forceLogout = (): void => {
   console.warn('[Auth] Session expired - forcing logout');
   
   // Clear refresh timer
@@ -152,20 +166,24 @@ const forceLogout = () => {
 
 // ========== REQUEST INTERCEPTOR ==========
 api.interceptors.request.use(
-  (config) => {
+  (config: InternalAxiosRequestConfig) => {
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error: unknown) => Promise.reject(error)
 );
 
 // ========== RESPONSE INTERCEPTOR ==========
 api.interceptors.response.use(
   (response) => response,
-  async (error) => {
+  async (error: unknown) => {
+    if (!axios.isAxiosError(error) || !error.config) {
+      return Promise.reject(error);
+    }
+
     const originalRequest = error.config;
 
     if (originalRequest._skipAuthRetry) {
@@ -213,7 +231,7 @@ api.interceptors.response.use(
   }
 );
 
-export const initializeTokenRefresh = (token) => {
+export const initializeTokenRefresh = (token: string): void => {
   scheduleTokenRefresh(token);
 };
 

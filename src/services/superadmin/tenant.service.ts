@@ -1,64 +1,66 @@
 import api from '../../api/axios';
+import { extractApiError } from '../utils';
+import type { CreateTenantRequest, SetupTenantAdminRequest, TenantCredentialsRequest, TenantStatus } from '../../types';
 
 class TenantService {
   // Get all tenants with filtering and pagination
-  async getAllTenants(params = {}) {
+  async getAllTenants(params: Record<string, string | number> = {}) {
     try {
       const response = await api.get('/superadmin/tenants', { params });
       return {
-        success: true,
+        success: true as const,
         data: response.data
       };
     } catch (error) {
       console.error('Get all tenants failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch tenants'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch tenants')
       };
     }
   }
 
   // Get single tenant by ID with detailed information
-  async getTenantById(tenantId) {
+  async getTenantById(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get tenant by ID failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch tenant details'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch tenant details')
       };
     }
   }
 
   // Create new tenant (basic info only)
-  async createTenant(tenantData) {
+  async createTenant(tenantData: CreateTenantRequest) {
     try {
       const response = await api.post('/superadmin/tenants', tenantData);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Create tenant failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to create tenant'
+        success: false as const,
+        error: extractApiError(error, 'Failed to create tenant')
       };
     }
   }
 
   // Setup tenant admin user after tenant creation
-  async setupTenantAdmin(tenantId, adminData) {
+  async setupTenantAdmin(tenantId: number, adminData: SetupTenantAdminRequest) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/setup/admin`, adminData);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message,
         nextSteps: response.data.nextSteps
@@ -66,64 +68,64 @@ class TenantService {
     } catch (error) {
       console.error('Setup tenant admin failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to create tenant admin'
+        success: false as const,
+        error: extractApiError(error, 'Failed to create tenant admin')
       };
     }
   }
 
   // Update tenant information
-  async updateTenant(tenantId, updates) {
+  async updateTenant(tenantId: number, updates: Partial<CreateTenantRequest>) {
     try {
       const response = await api.put(`/superadmin/tenants/${tenantId}`, updates);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Update tenant failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to update tenant'
+        success: false as const,
+        error: extractApiError(error, 'Failed to update tenant')
       };
     }
   }
 
   // Update tenant status (active, suspended, etc.)
-  async updateTenantStatus(tenantId, status) {
+  async updateTenantStatus(tenantId: number, status: TenantStatus) {
     try {
       const response = await api.patch(`/superadmin/tenants/${tenantId}/status`, { status });
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Update tenant status failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to update tenant status'
+        success: false as const,
+        error: extractApiError(error, 'Failed to update tenant status')
       };
     }
   }
 
   // Delete tenant by ID (soft delete with confirmation)
-  async deleteTenant(tenantId) {
+  async deleteTenant(tenantId: number) {
     try {
       const response = await api.delete(`/superadmin/tenants/${tenantId}`, {
         data: { confirm: 'DELETE' }
       });
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Delete tenant failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to delete tenant'
+        success: false as const,
+        error: extractApiError(error, 'Failed to delete tenant')
       };
     }
   }
@@ -131,87 +133,87 @@ class TenantService {
   // ========== CREDENTIALS MANAGEMENT ==========
 
   // Configure M-Pesa credentials for tenant
-  async configureMpesa(tenantId, mpesaConfig) {
+  async configureMpesa(tenantId: number, mpesaConfig: Record<string, string>) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/credentials/mpesa`, mpesaConfig);
       return {
-        success: true,
+        success: true as const,
         message: response.data.message
       };
     } catch (error) {
       console.error('Configure M-Pesa failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to configure M-Pesa'
+        success: false as const,
+        error: extractApiError(error, 'Failed to configure M-Pesa')
       };
     }
   }
 
   // Configure Africa's Talking credentials for tenant
-  async configureAfricasTalking(tenantId, atConfig) {
+  async configureAfricasTalking(tenantId: number, atConfig: TenantCredentialsRequest['atConfig']) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/credentials/africastalking`, atConfig);
       return {
-        success: true,
+        success: true as const,
         message: response.data.message
       };
     } catch (error) {
       console.error('Configure Africa\'s Talking failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to configure Africa\'s Talking'
+        success: false as const,
+        error: extractApiError(error, 'Failed to configure Africa\'s Talking')
       };
     }
   }
 
   // Configure MikroTik router ID for tenant
-  async configureMikrotik(tenantId, mikrotikConfig) {
+  async configureMikrotik(tenantId: number, mikrotikConfig: TenantCredentialsRequest['mikrotikConfig']) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/credentials/mikrotik`, mikrotikConfig);
       return {
-        success: true,
+        success: true as const,
         message: response.data.message
       };
     } catch (error) {
       console.error('Configure MikroTik failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to configure MikroTik'
+        success: false as const,
+        error: extractApiError(error, 'Failed to configure MikroTik')
       };
     }
   }
 
   // Get tenant credentials (decrypted)
-  async getTenantCredentials(tenantId) {
+  async getTenantCredentials(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}/credentials`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get tenant credentials failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch credentials'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch credentials')
       };
     }
   }
 
   // Update tenant credentials (partial update)
-  async updateTenantCredentials(tenantId, credentials) {
+  async updateTenantCredentials(tenantId: number, credentials: Partial<TenantCredentialsRequest>) {
     try {
       const response = await api.put(`/superadmin/tenants/${tenantId}/credentials`, credentials);
       return {
-        success: true,
+        success: true as const,
         message: response.data.message,
         updated: response.data.updated
       };
     } catch (error) {
       console.error('Update tenant credentials failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to update credentials'
+        success: false as const,
+        error: extractApiError(error, 'Failed to update credentials')
       };
     }
   }
@@ -219,71 +221,71 @@ class TenantService {
   // ========== TESTING & SETUP ==========
 
   // Register M-Pesa webhooks automatically
-  async registerMpesaWebhooks(tenantId) {
+  async registerMpesaWebhooks(tenantId: number) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/setup/mpesa-register`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Register M-Pesa webhooks failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to register M-Pesa webhooks'
+        success: false as const,
+        error: extractApiError(error, 'Failed to register M-Pesa webhooks')
       };
     }
   }
 
   // Test M-Pesa connection
-  async testMpesaConnection(tenantId) {
+  async testMpesaConnection(tenantId: number) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/test/mpesa`);
       return {
-        success: response.data.success,
-        message: response.data.message
+        success: response.data.success as boolean,
+        message: response.data.message as string
       };
     } catch (error) {
       console.error('Test M-Pesa connection failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'M-Pesa connection test failed'
+        success: false as const,
+        error: extractApiError(error, 'M-Pesa connection test failed')
       };
     }
   }
 
   // Test Africa's Talking connection
-  async testAfricasTalking(tenantId, testPhone) {
+  async testAfricasTalking(tenantId: number, testPhone: string) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/test/africastalking`, { testPhone });
       return {
-        success: response.data.success,
-        message: response.data.message
+        success: response.data.success as boolean,
+        message: response.data.message as string
       };
     } catch (error) {
       console.error('Test Africa\'s Talking failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'SMS test failed'
+        success: false as const,
+        error: extractApiError(error, 'SMS test failed')
       };
     }
   }
 
   // Test MikroTik connection
-  async testMikrotikConnection(tenantId) {
+  async testMikrotikConnection(tenantId: number) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/test/mikrotik`);
       return {
-        success: response.data.success,
-        message: response.data.message,
+        success: response.data.success as boolean,
+        message: response.data.message as string,
         router: response.data.router
       };
     } catch (error) {
       console.error('Test MikroTik connection failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'MikroTik connection test failed'
+        success: false as const,
+        error: extractApiError(error, 'MikroTik connection test failed')
       };
     }
   }
@@ -291,72 +293,72 @@ class TenantService {
   // ========== USER MANAGEMENT ==========
 
   // Get all users for a tenant
-  async getTenantUsers(tenantId) {
+  async getTenantUsers(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}/users`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         count: response.data.count
       };
     } catch (error) {
       console.error('Get tenant users failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch tenant users'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch tenant users')
       };
     }
   }
 
   // Create new admin user for tenant
-  async createTenantUser(tenantId, userData) {
+  async createTenantUser(tenantId: number, userData: { email: string; username: string; password: string }) {
     try {
       const response = await api.post(`/superadmin/tenants/${tenantId}/users`, userData);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Create tenant user failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to create user'
+        success: false as const,
+        error: extractApiError(error, 'Failed to create user')
       };
     }
   }
 
   // Update tenant user
-  async updateTenantUser(tenantId, userId, updates) {
+  async updateTenantUser(tenantId: number, userId: number, updates: Record<string, unknown>) {
     try {
       const response = await api.put(`/superadmin/tenants/${tenantId}/users/${userId}`, updates);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data,
         message: response.data.message
       };
     } catch (error) {
       console.error('Update tenant user failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to update user'
+        success: false as const,
+        error: extractApiError(error, 'Failed to update user')
       };
     }
   }
 
   // Delete tenant user
-  async deleteTenantUser(tenantId, userId) {
+  async deleteTenantUser(tenantId: number, userId: number) {
     try {
       const response = await api.delete(`/superadmin/tenants/${tenantId}/users/${userId}`);
       return {
-        success: true,
+        success: true as const,
         message: response.data.message
       };
     } catch (error) {
       console.error('Delete tenant user failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to delete user'
+        success: false as const,
+        error: extractApiError(error, 'Failed to delete user')
       };
     }
   }
@@ -364,35 +366,35 @@ class TenantService {
   // ========== ANALYTICS ==========
 
   // Get tenant analytics
-  async getTenantAnalytics(tenantId) {
+  async getTenantAnalytics(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}/analytics`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get tenant analytics failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch analytics'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch analytics')
       };
     }
   }
 
   // Get tenant billing information
-  async getTenantBilling(tenantId) {
+  async getTenantBilling(tenantId: number) {
     try {
       const response = await api.get(`/superadmin/tenants/${tenantId}/billing`);
       return {
-        success: true,
+        success: true as const,
         data: response.data.data
       };
     } catch (error) {
       console.error('Get tenant billing failed:', error);
       return {
-        success: false,
-        error: error.response?.data?.error || 'Failed to fetch billing info'
+        success: false as const,
+        error: extractApiError(error, 'Failed to fetch billing info')
       };
     }
   }

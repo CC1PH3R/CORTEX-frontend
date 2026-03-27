@@ -1,4 +1,5 @@
 import api from '../../api/axios';
+import type { CreatePackageRequest, UpdatePackageRequest } from '../../types';
 
 const PackageService = {
   // Get all packages
@@ -10,7 +11,7 @@ const PackageService = {
   },
 
   // Get package by ID
-  getById: async (id) => {
+  getById: async (id: number) => {
     const response = await api.get(`/packages/${id}`, {
       headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
     });
@@ -18,7 +19,7 @@ const PackageService = {
   },
 
   // Create a new package
-  create: async (pkg) => {
+  create: async (pkg: CreatePackageRequest) => {
     const response = await api.post('/packages', pkg,{
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -29,7 +30,7 @@ const PackageService = {
   },
 
   // Update existing package
-  update: async (id, pkg) => {
+  update: async (id: number, pkg: UpdatePackageRequest) => {
     const response = await api.put(`/packages/${id}`, pkg, {
       headers: { 
         Authorization: `Bearer ${localStorage.getItem('token')}`,
@@ -40,7 +41,7 @@ const PackageService = {
   },
 
   // Delete package
-  delete: async (id) => {
+  delete: async (id: number) => {
     const response = await api.delete(`/packages/${id}`, {
       headers: { 
         Authorization: `Bearer ${localStorage.getItem('token')}` 
