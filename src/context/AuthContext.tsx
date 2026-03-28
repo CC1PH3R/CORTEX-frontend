@@ -1,11 +1,41 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+import { createContext, useState, useEffect, useContext, type ReactNode } from 'react';
+import axios from 'axios';
 import api, { initializeTokenRefresh } from '../api/axios';
 import legalService from '../services/admin/legal.service';
+import type { UserRole } from '../types';
 
-const AuthContext = createContext();
+interface AuthUser {
+  id: number;
+  email: string;
+  role: UserRole;
+  tenantId: number | null;
+  username: string;
+  requiresLegalAcceptance?: boolean;
+  token: string;
+  [key: string]: unknown;
+}
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+interface AuthContextValue {
+  user: AuthUser | null;
+  loading: boolean;
+  requiresLegalAcceptance: boolean;
+  requestOTP: (email: string, password: string) => Promise<{ success: boolean; message?: string; requiresOTP?: boolean }>;
+  verifyOTP: (email: string, otp: string) => Promise<{ success: boolean; message?: string; requiresLegalAcceptance?: boolean; isSuperAdmin?: boolean; redirectTo?: string }>;
+  requestPasswordReset: (email: string) => Promise<{ success: boolean; message?: string }>;
+  verifyResetToken: (token: string) => Promise<{ valid: boolean; email?: string; error?: string }>;
+  resetPassword: (token: string, newPassword: string) => Promise<{ success: boolean; message?: string; error?: string }>;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
+  checkLegalAcceptance: () => Promise<{ requiresAcceptance: boolean }>;
+  completeLegalAcceptance: () => void;
+  isSuperAdmin: () => boolean;
+  isAdmin: () => boolean;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [requiresLegalAcceptance, setRequiresLegalAcceptance] = useState(false);
 
@@ -66,7 +96,7 @@ export const AuthProvider = ({ children }) => {
    * Step 1: Request OTP code
    * Validates credentials and sends OTP to email
    */
-  const requestOTP = async (email, password) => {
+  const requestOTP = async (email: string, password: string) => {
     try {
       const response = await api.post('/auth/login/request-otp', { 
         email, 
@@ -82,17 +112,24 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error('OTP request failed:', error);
       
-      // Handle rate limiting
-      if (error.response?.status === 429) {
+      if (axios.isAxiosError(error)) {
+        // Handle rate limiting
+        if (error.response?.status === 429) {
+          return { 
+            success: false, 
+            message: error.response.data.error 
+          };
+        }
+        
         return { 
           success: false, 
-          message: error.response.data.error 
+          message: error.response?.data?.error || 'Failed to send verification code. Please check your credentials.' 
         };
       }
       
       return { 
         success: false, 
-        message: error.response?.data?.error || 'Failed to send verification code. Please check your credentials.' 
+        message: 'Failed to send verification code. Please check your credentials.' 
       };
     }
   };
@@ -102,7 +139,7 @@ export const AuthProvider = ({ children }) => {
    * Validates OTP code and returns auth tokens
    * Routes based on user role
    */
-  const verifyOTP = async (email, otp) => {
+  const verifyOTP = async (email: string, otp: string) => {
     try {
       const response = await api.post('/auth/login/verify-otp', { 
         email, 
@@ -152,7 +189,9 @@ export const AuthProvider = ({ children }) => {
       console.error('OTP verification failed:', error);
       return { 
         success: false, 
-        message: error.response?.data?.error || 'Invalid or expired verification code. Please try again.' 
+        message: axios.isAxiosError(error)
+          ? error.response?.data?.error || 'Invalid or expired verification code. Please try again.'
+          : 'Invalid or expired verification code. Please try again.' 
       };
     }
   };
@@ -161,7 +200,7 @@ export const AuthProvider = ({ children }) => {
    * Request password reset
    * Sends reset link to email
    */
-  const requestPasswordReset = async (email) => {
+  const requestPasswordReset = async (email: string) => {
     try {
       const response = await api.post('/auth/password-reset/request', { email });
       
@@ -172,17 +211,24 @@ export const AuthProvider = ({ children }) => {
     } catch (error) {
       console.error('Password reset request failed:', error);
       
-      // Handle rate limiting
-      if (error.response?.status === 429) {
+      if (axios.isAxiosError(error)) {
+        // Handle rate limiting
+        if (error.response?.status === 429) {
+          return {
+            success: false,
+            message: error.response.data.error
+          };
+        }
+        
         return {
           success: false,
-          message: error.response.data.error
+          message: error.response?.data?.error || 'Failed to send reset link. Please try again.'
         };
       }
       
       return {
         success: false,
-        message: error.response?.data?.error || 'Failed to send reset link. Please try again.'
+        message: 'Failed to send reset link. Please try again.'
       };
     }
   };
@@ -191,7 +237,7 @@ export const AuthProvider = ({ children }) => {
    * Verify reset token
    * Checks if token is valid before showing reset form
    */
-  const verifyResetToken = async (token) => {
+  const verifyResetToken = async (token: string) => {
     try {
       const response = await api.get(`/auth/password-reset/verify/${token}`);
       
@@ -204,7 +250,9 @@ export const AuthProvider = ({ children }) => {
       
       return {
         valid: false,
-        error: error.response?.data?.error || 'Invalid or expired reset token'
+        error: axios.isAxiosError(error)
+          ? error.response?.data?.error || 'Invalid or expired reset token'
+          : 'Invalid or expired reset token'
       };
     }
   };
@@ -213,7 +261,7 @@ export const AuthProvider = ({ children }) => {
    * Reset password with token
    * Updates user password
    */
-  const resetPassword = async (token, newPassword) => {
+  const resetPassword = async (token: string, newPassword: string) => {
     try {
       const response = await api.post('/auth/password-reset/reset', {
         token,
@@ -229,7 +277,9 @@ export const AuthProvider = ({ children }) => {
       
       return {
         success: false,
-        error: error.response?.data?.error || 'Failed to reset password. Please try again.'
+        error: axios.isAxiosError(error)
+          ? error.response?.data?.error || 'Failed to reset password. Please try again.'
+          : 'Failed to reset password. Please try again.'
       };
     }
   };

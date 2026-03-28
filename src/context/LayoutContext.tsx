@@ -1,8 +1,14 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 
-const LayoutContext = createContext();
+interface LayoutContextValue {
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  toggleSidebar: () => void;
+}
 
-export const LayoutProvider = ({ children }) => {
+const LayoutContext = createContext<LayoutContextValue | undefined>(undefined);
+
+export const LayoutProvider = ({ children }: { children: ReactNode }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const toggleSidebar = () => {

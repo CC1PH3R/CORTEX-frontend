@@ -1,7 +1,13 @@
-import toast from 'react-hot-toast';
+import toast, { type ToastOptions, type Renderable } from 'react-hot-toast';
+
+interface ToastMessages {
+  loading?: string;
+  success?: string;
+  error?: string;
+}
 
 export default function useToast() {
-  const success = (message, options = {}) => {
+  const success = (message: string, options: ToastOptions = {}) => {
     return toast.success(message, {
       duration: 3000,
       position: 'top-right',
@@ -9,7 +15,7 @@ export default function useToast() {
     });
   };
 
-  const error = (message, options = {}) => {
+  const error = (message: string, options: ToastOptions = {}) => {
     return toast.error(message, {
       duration: 4000,
       position: 'top-right',
@@ -17,14 +23,14 @@ export default function useToast() {
     });
   };
 
-  const loading = (message, options = {}) => {
+  const loading = (message: string, options: ToastOptions = {}) => {
     return toast.loading(message, {
       position: 'top-right',
       ...options
     });
   };
 
-  const promise = (asyncFn, messages = {}, options = {}) => {
+  const promise = <T,>(asyncFn: Promise<T>, messages: ToastMessages = {}, options: ToastOptions = {}) => {
     return toast.promise(
       asyncFn,
       {
@@ -39,7 +45,7 @@ export default function useToast() {
     );
   };
 
-  const dismiss = (toastId) => {
+  const dismiss = (toastId?: string) => {
     if (toastId) {
       toast.dismiss(toastId);
     } else {
@@ -47,7 +53,7 @@ export default function useToast() {
     }
   };
 
-  const custom = (component, options = {}) => {
+  const custom = (component: Renderable, options: ToastOptions = {}) => {
     return toast.custom(component, {
       position: 'top-right',
       ...options

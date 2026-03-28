@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 
-export default function usePagination(totalItems, initialItemsPerPage = 10) {
+export default function usePagination(totalItems: number, initialItemsPerPage = 10) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
 
@@ -16,7 +16,7 @@ export default function usePagination(totalItems, initialItemsPerPage = 10) {
     return Math.min(startIndex + itemsPerPage, totalItems);
   }, [startIndex, itemsPerPage, totalItems]);
 
-  const goToPage = (page) => {
+  const goToPage = (page: number) => {
     const pageNumber = Math.max(1, Math.min(page, totalPages));
     setCurrentPage(pageNumber);
   };
@@ -33,7 +33,7 @@ export default function usePagination(totalItems, initialItemsPerPage = 10) {
     }
   };
 
-  const setPageSize = (size) => {
+  const setPageSize = (size: number) => {
     setItemsPerPage(size);
     setCurrentPage(1);
   };

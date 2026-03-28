@@ -1,18 +1,31 @@
-import { createContext, useState, useEffect, useContext, useCallback, useRef } from 'react';
+import { createContext, useState, useEffect, useContext, useCallback, useRef, type ReactNode } from 'react';
 import NotificationService from '../services/notification.service';
 import { useAuth } from './AuthContext';
 import toast from 'react-hot-toast';
+import type { Notification } from '../types';
 
-const NotificationContext = createContext();
+interface NotificationContextValue {
+  notifications: Notification[];
+  unreadCount: number;
+  loading: boolean;
+  fetchNotifications: (limit?: number, unreadOnly?: boolean) => Promise<Notification[] | undefined>;
+  fetchUnreadCount: (showToast?: boolean) => Promise<void>;
+  markAsRead: (notificationId: number) => Promise<void>;
+  markAllAsRead: () => Promise<void>;
+  deleteNotification: (notificationId: number) => Promise<void>;
+  refresh: () => Promise<void>;
+}
+
+const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
 
 const POLL_INTERVAL = 30000;
 
-export const NotificationProvider = ({ children }) => {
+export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
-  const pollIntervalRef = useRef(null);
+  const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const previousUnreadCountRef = useRef(0);
 
   // Fetch unread count
@@ -58,7 +71,7 @@ export const NotificationProvider = ({ children }) => {
   }, [user]);
 
   // Mark notification as read
-  const markAsRead = useCallback(async (notificationId) => {
+  const markAsRead = useCallback(async (notificationId: number) => {
     try {
       await NotificationService.markAsRead(notificationId);
       
@@ -92,7 +105,7 @@ export const NotificationProvider = ({ children }) => {
   }, []);
 
   // Delete notification
-  const deleteNotification = useCallback(async (notificationId) => {
+  const deleteNotification = useCallback(async (notificationId: number) => {
     try {
       await NotificationService.deleteNotification(notificationId);
       
