@@ -1,0 +1,234 @@
+import { useState, useEffect, useCallback } from 'react';
+import { Search, Users, CheckSquare, Square } from 'lucide-react';
+import ClientService from '../../../../services/admin/client.service';
+import PackageService from '../../../../services/admin/package.service';
+import useToast from '../../../../hooks/useToast';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+
+export default function RecipientSelector({ onSelectionChange, selectedIds = [] }: any) {
+  const [clients, setClients] = useState<any[]>([]);
+  const [packages, setPackages] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const toast = useToast();
+
+  // Filters
+  const [packageFilter, setPackageFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [locationFilter, setLocationFilter] = useState('');
+
+  const fetchClients = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params: any = {
+        hasPhone: 'true',
+        packageId: packageFilter || undefined,
+        status: statusFilter || undefined
+      };
+      Object.keys(params).forEach(key => params[key] === undefined && delete params[key]);
+      const data = await ClientService.getClients(params);
+      setClients(data);
+    } catch (error: any) {
+      console.error('Error fetching clients:', error);
+      toast.error('Failed to load clients');
+    } finally {
+      setLoading(false);
+    }
+  }, [packageFilter, statusFilter]);
+
+  useEffect(() => {
+    fetchPackages();
+    fetchClients();
+  }, [fetchClients]);
+
+  const fetchPackages = async () => {
+    try {
+      const data = await PackageService.getAll();
+      setPackages(data);
+    } catch (error: any) {
+      console.error('Error fetching packages:', error);
+      toast.error('Failed to load packages');
+    }
+  };
+
+  const filteredClients = clients.filter(client => {
+    if (locationFilter && !client.location?.toLowerCase().includes(locationFilter.toLowerCase())) return false;
+    if (!searchTerm) return true;
+    const search = searchTerm.toLowerCase();
+    return (
+      client.account?.toLowerCase().includes(search) ||
+      client.username?.toLowerCase().includes(search) ||
+      client.phone?.includes(search)
+    );
+  });
+
+  const handleSelectAll = () => {
+    const eligibleClients = filteredClients.filter(c => c.phone);
+    if (selectedIds.length === eligibleClients.length) {
+      onSelectionChange([]);
+    } else {
+      onSelectionChange(eligibleClients.map(c => c.id));
+    }
+  };
+
+  const handleSelectClient = (clientId: any) => {
+    if (selectedIds.includes(clientId)) {
+      onSelectionChange(selectedIds.filter((id: any) => id !== clientId));
+    } else {
+      onSelectionChange([...selectedIds, clientId]);
+    }
+  };
+
+  const clearFilters = () => {
+    setPackageFilter('');
+    setStatusFilter('');
+    setLocationFilter('');
+    setSearchTerm('');
+  };
+
+  const eligibleClients = filteredClients.filter(c => c.phone);
+  const eligibleCount = eligibleClients.length
+  const isAllSelected = selectedIds.length === eligibleCount && eligibleCount > 0;
+
+  return (
+    <div className="space-y-3">
+      {/* Compact filter bar */}
+      <div className="flex flex-wrap items-center gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+        <select
+          value={packageFilter}
+          onChange={(e) => setPackageFilter(e.target.value)}
+          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+        >
+          <option value="">All Packages</option>
+          {packages.map(pkg => (
+            <option key={pkg.id} value={pkg.id}>
+              {pkg.displayName || pkg.profileName}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+        >
+          <option value="">All Status</option>
+          <option value="ENABLED">Enabled</option>
+          <option value="DISABLED">Disabled</option>
+        </select>
+
+        <input
+          type="text"
+          placeholder="Filter by location..."
+          value={locationFilter}
+          onChange={(e) => setLocationFilter(e.target.value)}
+          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-36"
+        />
+
+        <button
+          onClick={clearFilters}
+          className="text-xs text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap"
+        >
+          Clear
+        </button>
+        <span className="text-xs text-gray-400 ml-auto">{eligibleCount} with phone</span>
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+        <input
+          type="text"
+          placeholder="Search by account, name, or phone..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+        />
+      </div>
+
+      {/* Selection Header */}
+      <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg p-3">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSelectAll}
+            className="flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-800"
+          >
+            {isAllSelected ? <CheckSquare size={18} /> : <Square size={18} />}
+            {isAllSelected ? 'Deselect All' : 'Select All'}
+          </button>
+          <Users size={16} className="text-blue-600" />
+          <span className="text-sm font-medium text-blue-900">
+            {selectedIds.length} selected
+          </span>
+        </div>
+      </div>
+
+      {/* Client List */}
+      <div className="border border-gray-200 rounded-lg overflow-hidden max-h-96 overflow-y-auto">
+        {loading ? (
+          <div className="text-center py-8 text-gray-500">
+            <LoadingSpinner size="sm" text="Loading clients..." />
+          </div>
+        ) : filteredClients.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            <Users size={48} className="mx-auto mb-3 text-gray-300" />
+            <p>No clients found</p>
+          </div>
+        ) : (
+          <div className="divide-y divide-gray-200">
+            {filteredClients.map(client => {
+              const hasPhone = !!client.phone;
+              const isSelected = selectedIds.includes(client.id);
+
+              return (
+                <label
+                  key={client.id}
+                  className={`flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors ${
+                    !hasPhone ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                  } ${isSelected ? 'bg-blue-50' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isSelected}
+                    disabled={!hasPhone}
+                    onChange={() => hasPhone && handleSelectClient(client.id)}
+                    className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {client.account}
+                      </p>
+                      {client.routerStatus === 'ENABLED' && (
+                        <span className="inline-flex px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 mt-1">
+                      <p className="text-xs text-gray-500">
+                        {client.username || 'No name'}
+                      </p>
+                      <span className="text-xs text-gray-400">•</span>
+                      <p className="text-xs text-gray-500">
+                        {client.phone || 'No phone'}
+                      </p>
+                      {client.package && (
+                        <>
+                          <span className="text-xs text-gray-400">•</span>
+                          <p className="text-xs text-gray-500">
+                            {client.package.displayName || client.package.profileName}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

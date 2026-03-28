@@ -1,0 +1,89 @@
+import { Eye } from 'lucide-react';
+import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
+import { StatusBadge } from '../../../../components/ui/Badge';
+import Button from '../../../../components/ui/Button/Button';
+import EmptyState from '../../../../components/ui/EmptyState';
+
+const STATUS_BADGE_MAP = {
+  SUSPENDED: { variant: 'warning', label: 'Suspended', icon: null },
+  CANCELLED: { variant: 'danger',  label: 'Cancelled', icon: null },
+};
+
+const TenantRevenueTable = ({ tenants, onViewDetails }: any) => {
+  const sortedTenants = [...tenants].sort((a: any, b: any) => b.monthlyAmount - a.monthlyAmount);
+  const totalRevenue = tenants.reduce((sum: any, t: any) => sum + t.monthlyAmount, 0);
+
+  return (
+    <Card>
+      <CardHeader
+        title="Tenant Revenue Breakdown"
+        description="Monthly revenue by tenant"
+      />
+      <CardBody className="p-0">
+        {tenants.length === 0 ? (
+          <EmptyState title="No tenants found" />
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHeaderCell>Tenant</TableHeaderCell>
+                  <TableHeaderCell align="center">Status</TableHeaderCell>
+                  <TableHeaderCell align="right">Active Clients</TableHeaderCell>
+                  <TableHeaderCell align="right">Price/Client</TableHeaderCell>
+                  <TableHeaderCell align="right">Monthly Revenue</TableHeaderCell>
+                  <TableHeaderCell align="center">Actions</TableHeaderCell>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sortedTenants.map((tenant: any) => (
+                  <TableRow key={tenant.tenantId} className="hover:bg-gray-50">
+                    <TableCell>
+                      <p className="text-sm font-medium text-gray-900">{tenant.tenantName}</p>
+                      <p className="text-xs text-gray-500">ID: {tenant.tenantId}</p>
+                    </TableCell>
+                    <TableCell align="center">
+                      <StatusBadge
+                        status={tenant.status}
+                        customMapping={STATUS_BADGE_MAP}
+                      />
+                    </TableCell>
+                    <TableCell align="right">{tenant.activeClients.toLocaleString()}</TableCell>
+                    <TableCell align="right">KSH {tenant.pricePerClient.toLocaleString()}</TableCell>
+                    <TableCell align="right">
+                      <p className="text-sm font-bold text-gray-900">KSH {tenant.monthlyAmount.toLocaleString()}</p>
+                      <p className="text-xs text-gray-500">{tenant.activeClients} × {tenant.pricePerClient}</p>
+                    </TableCell>
+                    <TableCell align="center">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={<Eye size={16} />}
+                        onClick={() => onViewDetails(tenant)}
+                      >
+                        Details
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {/* Total row */}
+                <TableRow className="bg-gray-50 border-t-2 border-gray-300">
+                  <TableCell colSpan={4} className="font-semibold">
+                    Total Monthly Revenue
+                  </TableCell>
+                  <TableCell align="right" className="text-lg font-bold text-green-600">
+                    KSH {totalRevenue.toLocaleString()}
+                  </TableCell>
+                  <TableCell />
+                </TableRow>
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardBody>
+    </Card>
+  );
+};
+
+export default TenantRevenueTable;

@@ -4,34 +4,45 @@ import type { ReactNode } from 'react';
 interface CardHeaderProps {
   title?: string;
   subtitle?: string;
+  description?: string;
   children?: ReactNode;
   actions?: ReactNode;
+  action?: ReactNode;
+  icon?: ReactNode;
   className?: string;
 }
 
 export default function CardHeader({
   title,
   subtitle,
+  description,
   children,
   actions,
+  action,
+  icon,
   className = ''
 }: CardHeaderProps) {
+  const displaySubtitle = subtitle || description;
+  const displayActions = actions || action;
   return (
     <div className={`px-6 py-4 border-b border-gray-200 ${className}`}>
       {children || (
         <div className="flex items-center justify-between">
-          <div>
-            {title && (
-              <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-            )}
-            {subtitle && (
-              <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
-            )}
+          <div className="flex items-center gap-2">
+            {icon && icon}
+            <div>
+              {title && (
+                <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+              )}
+              {displaySubtitle && (
+                <p className="text-sm text-gray-600 mt-1">{displaySubtitle}</p>
+              )}
+            </div>
           </div>
           
-          {actions && (
+          {displayActions && (
             <div className="flex items-center gap-2">
-              {actions}
+              {displayActions}
             </div>
           )}
         </div>

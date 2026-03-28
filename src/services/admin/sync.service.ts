@@ -18,7 +18,7 @@ const SyncService = {
     return response.data;
   },
 
-  syncClients: async (clientNames = null) => {
+  syncClients: async (clientNames: string[] | null = null) => {
     const response = await api.post('/sync/clients', 
       { clientNames } // Pass array of client names or null for all
     );

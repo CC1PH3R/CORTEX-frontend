@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
-type StatColor = 'blue' | 'green' | 'amber' | 'gray' | 'red' | 'purple';
+type StatColor = 'blue' | 'green' | 'amber' | 'gray' | 'red' | 'purple' | 'orange';
 
 interface ColorConfig {
   card: string;
@@ -18,6 +18,7 @@ const COLOR_MAP: Record<StatColor, ColorConfig> = {
   gray:   { card: 'from-gray-50 to-gray-100 border-gray-200',      label: 'text-gray-600',   value: 'text-gray-900',   sub: 'text-gray-500',   icon: 'bg-gray-200 text-gray-600'    },
   red:    { card: 'from-red-50 to-red-100 border-red-200',         label: 'text-red-700',    value: 'text-red-900',    sub: 'text-red-600',    icon: 'bg-red-200 text-red-700'      },
   purple: { card: 'from-purple-50 to-purple-100 border-purple-200',label: 'text-purple-700', value: 'text-purple-900', sub: 'text-purple-600', icon: 'bg-purple-200 text-purple-700'},
+  orange: { card: 'from-orange-50 to-orange-100 border-orange-200',label: 'text-orange-700', value: 'text-orange-900', sub: 'text-orange-600', icon: 'bg-orange-200 text-orange-700'},
 };
 
 interface StatCardProps {

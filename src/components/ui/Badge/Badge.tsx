@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
-export type BadgeVariant = 'success' | 'danger' | 'warning' | 'info' | 'default' | 'purple' | 'orange';
+export type BadgeVariant = 'success' | 'danger' | 'warning' | 'info' | 'default' | 'purple' | 'orange' | 'secondary' | 'primary';
 export type BadgeSize = 'sm' | 'md' | 'lg';
 
 interface BadgeProps {
@@ -30,7 +30,9 @@ export default function Badge({
     info: 'bg-blue-100 text-blue-800 border-blue-200',
     default: 'bg-gray-100 text-gray-800 border-gray-200',
     purple: 'bg-purple-100 text-purple-800 border-purple-200',
-    orange: 'bg-orange-100 text-orange-800 border-orange-200'
+    orange: 'bg-orange-100 text-orange-800 border-orange-200',
+    secondary: 'bg-gray-100 text-gray-600 border-gray-200',
+    primary: 'bg-blue-100 text-blue-800 border-blue-200'
   };
 
   const sizeStyles: Record<BadgeSize, string> = {

@@ -1,0 +1,220 @@
+import { useState, useEffect } from 'react';
+import { Building2, Globe, DollarSign } from 'lucide-react';
+import { validateRequired, validateMinLength, validateNumber } from '../../../../utils/validators';
+import { FormField, Input, Select } from '../../../../components/ui/Form';
+
+const SUBSCRIPTION_TIER_OPTIONS = [
+  { value: 'basic',      label: 'Basic'      },
+  { value: 'pro',        label: 'Pro'        },
+  { value: 'enterprise', label: 'Enterprise' },
+];
+
+// Step 1: Collect basic tenant information
+const TenantBasicForm = ({ data, onChange }: any) => {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Auto-generate subdomain from display name
+  useEffect(() => {
+    if (data.displayName && !data.subdomain) {
+      const generated = data.displayName
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+      
+      onChange({ ...data, subdomain: generated });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.displayName]);
+
+  // Validate field
+  const validateField = (name: any, value: any) => {
+    const newErrors = { ...errors };
+
+    switch (name) {
+      case 'name': {
+        const reqError = validateRequired(value, 'Tenant name');
+        if (reqError) {
+          newErrors.name = reqError;
+        } else if (!/^[a-z0-9_-]+$/.test(value)) {
+          newErrors.name = 'Only lowercase letters, numbers, hyphens, and underscores allowed';
+        } else {
+          delete newErrors.name;
+        }
+        break;
+      }
+      case 'displayName': {
+        const error = validateRequired(value, 'Display name') || validateMinLength(value, 3, 'Display name');
+        if (error) newErrors.displayName = error;
+        else delete newErrors.displayName;
+        break;
+      }
+      case 'subdomain': {
+        const reqError = validateRequired(value, 'Subdomain');
+        if (reqError) {
+          newErrors.subdomain = reqError;
+        } else if (!/^[a-z0-9-]+$/.test(value)) {
+          newErrors.subdomain = 'Only lowercase letters, numbers, and hyphens allowed';
+        } else {
+          const lenError = validateMinLength(value, 3, 'Subdomain');
+          if (lenError) newErrors.subdomain = lenError;
+          else delete newErrors.subdomain;
+        }
+        break;
+      }
+      case 'pricePerClient': {
+        if (!value || Number(value) <= 0) {
+          newErrors.pricePerClient = 'Price must be greater than 0';
+        } else {
+          const numError = validateNumber(value, { positive: true });
+          if (numError) newErrors.pricePerClient = numError;
+          else delete newErrors.pricePerClient;
+        }
+        break;
+      }
+      default:
+        break;
+    }
+
+    setErrors(newErrors);
+  };
+
+  const handleChange = (e: any) => {
+    const { name, value } = e.target;
+    
+    onChange({
+      ...data,
+      [name]: name === 'pricePerClient' ? parseFloat(value) || 0 : value
+    });
+
+    validateField(name, value);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+          Basic Information
+        </h2>
+        <p className="text-sm text-gray-600">
+          Enter the basic details for the new tenant
+        </p>
+      </div>
+
+      {/* Tenant Name */}
+      <FormField
+        label="Tenant Name"
+        required
+        error={errors.name}
+        helperText={!errors.name ? 'Unique identifier (lowercase, alphanumeric, hyphens, underscores only)' : undefined}
+      >
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Building2 size={18} className="text-gray-400" />
+          </div>
+          <Input
+            type="text"
+            name="name"
+            value={data.name}
+            onChange={handleChange}
+            placeholder="e.g., starlight_isp"
+            hasError={!!errors.name}
+            className="pl-10"
+          />
+        </div>
+      </FormField>
+
+      {/* Display Name */}
+      <FormField
+        label="Display Name"
+        required
+        error={errors.displayName}
+        helperText={!errors.displayName ? 'Human-readable name shown in the interface' : undefined}
+      >
+        <Input
+          type="text"
+          name="displayName"
+          value={data.displayName}
+          onChange={handleChange}
+          placeholder="e.g., Starlight ISP Ltd"
+          hasError={!!errors.displayName}
+        />
+      </FormField>
+
+      {/* Subdomain */}
+      <FormField
+        label="Subdomain"
+        required
+        error={errors.subdomain}
+        helperText={!errors.subdomain ? `Will be used for webhooks: ${data.subdomain || 'subdomain'}.cortexautobill.com` : undefined}
+      >
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Globe size={18} className="text-gray-400" />
+          </div>
+          <Input
+            type="text"
+            name="subdomain"
+            value={data.subdomain}
+            onChange={handleChange}
+            placeholder="e.g., starlight"
+            hasError={!!errors.subdomain}
+            className="pl-10"
+          />
+        </div>
+      </FormField>
+
+      {/* Subscription Tier */}
+      <FormField label="Subscription Tier" helperText="Determines available features and limits">
+        <Select
+          name="subscriptionTier"
+          value={data.subscriptionTier}
+          onChange={handleChange}
+          options={SUBSCRIPTION_TIER_OPTIONS}
+          placeholder=""
+        />
+      </FormField>
+
+      {/* Price Per Client */}
+      <FormField
+        label="Price per Client (KES)"
+        required
+        error={errors.pricePerClient}
+        helperText={!errors.pricePerClient ? 'Monthly charge per active client (what tenant pays you)' : undefined}
+      >
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <DollarSign size={18} className="text-gray-400" />
+          </div>
+          <Input
+            type="number"
+            name="pricePerClient"
+            value={data.pricePerClient}
+            onChange={handleChange}
+            min="0"
+            step="0.01"
+            placeholder="15.00"
+            hasError={!!errors.pricePerClient}
+            className="pl-10"
+          />
+        </div>
+      </FormField>
+
+      {/* Info Box */}
+      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div className="flex gap-3">
+          <Building2 className="text-blue-600 flex-shrink-0" size={20} />
+          <div>
+            <p className="text-sm font-medium text-blue-800">Next Steps</p>
+            <p className="text-sm text-blue-700 mt-1">
+              After creating the tenant, you'll set up their admin user and configure
+              integrations (MikroTik, M-Pesa, SMS).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default TenantBasicForm;
