@@ -1,0 +1,231 @@
+import { useState, useMemo, useEffect } from 'react';
+import { CheckCircle, Clock, Wallet, AlertCircle, Wrench, History } from 'lucide-react';
+import { Button } from '../../../../components/ui/Button';
+import { Badge } from '../../../../components/ui/Badge';
+import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
+import SearchInput from '../../../../components/ui/SearchInput';
+import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
+import useSearch from '../../../../hooks/useSearch';
+import useSorting from '../../../../hooks/useSorting';
+import usePagination from '../../../../hooks/usePagination';
+import { formatDate } from '../../../../utils/formatters';
+
+const ITEMS_PER_PAGE = 50;
+
+const STATUS_CONFIG = {
+  COMPLETED:         { variant: 'success', icon: <CheckCircle size={12} />, label: 'Completed' },
+  APPLIED_TO_CREDIT: { variant: 'info',    icon: <Wallet size={12} />,      label: 'Applied to Credit' },
+  PENDING:           { variant: 'warning', icon: <Clock size={12} />,        label: 'Pending' },
+  STUCK:             { variant: 'danger',  icon: <AlertCircle size={12} />,  label: 'Stuck' },
+};
+
+export default function TransactionTable({ transactions, onFixPayment, onViewHistory, initialFilter, loading }: any) {
+  const [activeTab, setActiveTab] = useState('all');
+
+  useEffect(() => {
+    const validTabs = new Set(['all', 'completed', 'pending', 'stuck']);
+    if (!initialFilter) { setActiveTab('all'); return; }
+    if (validTabs.has(initialFilter)) setActiveTab(initialFilter);
+  }, [initialFilter]);
+
+  const tabCounts = useMemo(() => ({
+    all:       transactions.length,
+    completed: transactions.filter((t: any) => t.status === 'COMPLETED').length,
+    applied:   transactions.filter((t: any) => t.status === 'APPLIED_TO_CREDIT').length,
+    pending:   transactions.filter((t: any) => t.status === 'PENDING').length,
+    stuck:     transactions.filter((t: any) => t.status === 'STUCK').length,
+  }), [transactions]);
+
+  const tabFiltered = useMemo(() => {
+    switch (activeTab) {
+      case 'completed': return transactions.filter((t: any) => t.status === 'COMPLETED' || t.status === 'APPLIED_TO_CREDIT');
+      case 'pending':   return transactions.filter((t: any) => t.status === 'PENDING');
+      case 'stuck':     return transactions.filter((t: any) => t.status === 'STUCK');
+      default:          return transactions;
+    }
+  }, [transactions, activeTab]);
+
+  const { searchTerm, setSearchTerm, clearSearch, filteredData: searchedData } = useSearch(
+    tabFiltered,
+    ['mpesaCode', 'phone', 'billRefNumber', 'correctedBillRefNumber', 'name', 'status']
+  );
+
+  const { sortedData, sortKey, sortDirection, handleSort } = useSorting(
+    searchedData,
+    'createdAt',
+    'desc'
+  );
+
+  const { currentPage, totalPages, startIndex, endIndex, goToPage } = usePagination(
+    sortedData?.length || 0,
+    ITEMS_PER_PAGE
+  );
+
+  const paginatedData = useMemo(
+    () => (sortedData || []).slice(startIndex, endIndex),
+    [sortedData, startIndex, endIndex]
+  );
+
+  const tabs = [
+    { id: 'all',       label: 'All',       count: tabCounts.all },
+    { id: 'completed', label: 'Completed', count: tabCounts.completed + tabCounts.applied },
+    { id: 'pending',   label: 'Pending',   count: tabCounts.pending },
+    { id: 'stuck',     label: 'Stuck',     count: tabCounts.stuck, alert: true },
+  ];
+
+  return (
+    <div className="bg-white rounded-lg shadow">
+      {/* Tabs */}
+      <div className="border-b border-gray-200">
+        <div className="flex gap-6 px-6">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => { setActiveTab(tab.id); goToPage(1); }}
+              disabled={loading}
+              className={`
+                py-4 px-2 border-b-2 font-medium text-sm transition-colors
+                ${activeTab === tab.id
+                  ? 'border-blue-600 text-blue-600'
+                  : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                }
+                ${loading ? 'opacity-50 cursor-not-allowed' : ''}
+              `}
+            >
+              <span>{tab.label}</span>
+              {tab.count > 0 && (
+                <span className={`
+                  ml-2 px-2 py-0.5 rounded-full text-xs
+                  ${activeTab === tab.id
+                    ? tab.alert ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
+                    : 'bg-gray-100 text-gray-600'
+                  }
+                `}>
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Search & Count */}
+      <div className="p-4 border-b border-gray-200 space-y-2">
+        <SearchInput
+          value={searchTerm}
+          onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
+          onClear={() => { clearSearch(); goToPage(1); }}
+          placeholder="Search by M-Pesa code, phone, bill ref, name or status..."
+          disabled={loading}
+        />
+        <p className="text-sm text-gray-600">
+          {loading
+            ? 'Loading transactions...'
+            : `Showing ${paginatedData.length} of ${sortedData?.length || 0} transactions${searchTerm ? ` (filtered from ${tabFiltered.length} in ${activeTab})` : ''}`
+          }
+        </p>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <TableHeaderCell sortable sortKey="createdAt" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Date</TableHeaderCell>
+              <TableHeaderCell>M-Pesa Code</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="amount" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Amount</TableHeaderCell>
+              <TableHeaderCell>Bill Ref</TableHeaderCell>
+              <TableHeaderCell>Phone</TableHeaderCell>
+              <TableHeaderCell>Name</TableHeaderCell>
+              <TableHeaderCell sortable sortKey="status" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Status</TableHeaderCell>
+              <TableHeaderCell>Actions</TableHeaderCell>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {loading ? (
+              <SkeletonTableRows rowCount={10} columnCount={8} />
+            ) : paginatedData.length === 0 ? (
+              <tr>
+                <td colSpan={8} className="px-6 py-12 text-center text-gray-500">
+                  {searchTerm
+                    ? 'No transactions found matching your search'
+                    : `No ${activeTab} transactions`
+                  }
+                </td>
+              </tr>
+            ) : (
+              paginatedData.map((txn: any) => (
+                <tr key={txn.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {formatDate(txn.createdAt)}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 font-mono">
+                    {txn.mpesaCode}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                    KES {txn.amount.toLocaleString()}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <div className="space-y-1">
+                      {txn.correctedBillRefNumber ? (
+                        <>
+                          <div className="text-gray-400 line-through text-xs font-mono">{txn.billRefNumber}</div>
+                          <div className="text-green-700 font-mono font-medium">{txn.correctedBillRefNumber}</div>
+                        </>
+                      ) : (
+                        <span className="text-gray-900 font-mono">{txn.billRefNumber || 'N/A'}</span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                    {txn.phone || 'N/A'}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    {txn.name}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    {(() => {
+                      const cfg = (STATUS_CONFIG as any)[txn.status];
+                      return cfg ? (
+                        <Badge variant={cfg.variant} icon={cfg.icon}>{cfg.label}</Badge>
+                      ) : (
+                        <Badge variant="default">{txn.status}</Badge>
+                      );
+                    })()}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      {txn.status === 'STUCK' && (
+                        <Button size="sm" variant="primary" onClick={() => onFixPayment(txn)}>
+                          <Wrench size={14} />
+                          Fix
+                        </Button>
+                      )}
+                      {txn.corrections && txn.corrections.length > 0 && (
+                        <Button size="sm" variant="outline" onClick={() => onViewHistory(txn)}>
+                          <History size={14} />
+                          History
+                        </Button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={sortedData?.length || 0}
+          itemsPerPage={ITEMS_PER_PAGE}
+          onPageChange={goToPage}
+        />
+      )}
+    </div>
+  );
+}

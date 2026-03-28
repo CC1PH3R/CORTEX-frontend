@@ -1,0 +1,93 @@
+import { DollarSign, ExternalLink } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../../components/ui/Button';
+
+const BalanceTab = ({ client }: any) => {
+  const navigate = useNavigate();
+
+  const handleViewFullLedger = () => {
+    navigate(`/credit-ledger?clientId=${client.id}`);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Current Balance Card */}
+      <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+        <div className="flex items-center gap-3 mb-2">
+          <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+            <DollarSign className="text-white" size={20} />
+          </div>
+          <div>
+            <p className="text-sm text-gray-600">Current Balance</p>
+            <p className="text-2xl font-bold text-gray-900">
+              KES {parseFloat(client.creditBalance || 0).toFixed(2)}
+            </p>
+          </div>
+        </div>
+        
+        {client.creditBalance > 0 && (
+          <p className="text-sm text-green-700 mt-2">
+            Available for subscription renewal
+          </p>
+        )}
+        
+        {client.package && client.creditBalance < client.package.price && (
+          <p className="text-sm text-amber-600 mt-2">
+            Need KES {(client.package.price - client.creditBalance).toFixed(2)} more for renewal
+          </p>
+        )}
+      </div>
+
+      {/* View Full Ledger Button */}
+      <Button
+        variant="outline"
+        onClick={handleViewFullLedger}
+        className="w-full py-3 border-2"
+      >
+        <ExternalLink size={18} />
+        View Full Credit Ledger
+      </Button>
+
+      {/* Quick Info */}
+      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
+        <h3 className="font-semibold text-gray-900 mb-3">Balance Info</h3>
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between">
+            <span className="text-gray-600">Account:</span>
+            <span className="font-medium text-gray-900">{client.account}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-gray-600">Username:</span>
+            <span className="font-medium text-gray-900">{client.username || client.account}</span>
+          </div>
+          {client.package && (
+            <>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Package Price:</span>
+                <span className="font-medium text-gray-900">
+                  KES {client.package.price.toFixed(2)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-600">Duration:</span>
+                <span className="font-medium text-gray-900">
+                  {client.package.duration} days
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Info Note */}
+      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <p className="text-xs text-blue-800">
+          💡 Credit balance is automatically applied when sufficient funds are available. 
+          View the full ledger for detailed transaction history.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default BalanceTab;
