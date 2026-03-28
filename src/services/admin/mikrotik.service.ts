@@ -1,12 +1,5 @@
-import axios from 'axios';
 import api from '../../api/axios';
-
-const extractErrorMessage = (error: unknown, fallback: string): string => {
-  if (axios.isAxiosError(error)) {
-    return error.response?.data?.message || fallback;
-  }
-  return fallback;
-};
+import { extractApiError } from '../utils';
 
 const MikroTikService = {
   getHealth: async () => {
@@ -14,7 +7,7 @@ const MikroTikService = {
       const response = await api.get('/mikrotik/health');
       return response.data;
     } catch (error) {
-      throw new Error(extractErrorMessage(error, 'Failed to get router health'));
+      throw new Error(extractApiError(error, 'Failed to get router health'));
     }
   },
 
@@ -23,7 +16,7 @@ const MikroTikService = {
       const response = await api.post('/mikrotik/test');
       return response.data;
     } catch (error) {
-      throw new Error(extractErrorMessage(error, 'Connection test failed'));
+      throw new Error(extractApiError(error, 'Connection test failed'));
     }
   },
 
@@ -32,7 +25,7 @@ const MikroTikService = {
       const response = await api.get('/mikrotik/integrity/last');
       return response.data;
     } catch (error) {
-      throw new Error(extractErrorMessage(error, 'Failed to get last integrity result'));
+      throw new Error(extractApiError(error, 'Failed to get last integrity result'));
     }
   },
 
@@ -41,7 +34,7 @@ const MikroTikService = {
       const response = await api.get('/mikrotik/integrity/check');
       return response.data;
     } catch (error) {
-      throw new Error(extractErrorMessage(error, 'Integrity check failed'));
+      throw new Error(extractApiError(error, 'Integrity check failed'));
     }
   },
 
@@ -50,7 +43,7 @@ const MikroTikService = {
       const response = await api.post('/mikrotik/integrity/resolve', { type, accounts });
       return response.data;
     } catch (error) {
-      throw new Error(extractErrorMessage(error, 'Failed to resolve integrity issues'));
+      throw new Error(extractApiError(error, 'Failed to resolve integrity issues'));
     }
   }
 };

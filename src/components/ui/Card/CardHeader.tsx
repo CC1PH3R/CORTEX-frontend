@@ -54,7 +54,10 @@ export default function CardHeader({
 CardHeader.propTypes = {
   title: PropTypes.string,
   subtitle: PropTypes.string,
+  description: PropTypes.string,
   children: PropTypes.node,
   actions: PropTypes.node,
+  action: PropTypes.node,
+  icon: PropTypes.node,
   className: PropTypes.string
 };

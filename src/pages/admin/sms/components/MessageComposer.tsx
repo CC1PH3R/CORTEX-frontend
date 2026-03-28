@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { MessageSquare, Sparkles, Type, AlertCircle } from 'lucide-react';
 import BulkSMSService from '../../../../services/admin/bulkSms.service';
 import useToast from '../../../../hooks/useToast';
@@ -51,17 +51,20 @@ export default function MessageComposer({
     }
   };
 
-  const insertVariable = (variable: any) => {
-    const textarea = document.getElementById('message-textarea') as HTMLTextAreaElement;
-    const start = textarea!.selectionStart;
-    const end = textarea!.selectionEnd;
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const insertVariable = (variable: string) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
     const newMessage = message.substring(0, start) + variable + message.substring(end);
     onMessageChange(newMessage);
     
     // Set cursor position after inserted variable
     setTimeout(() => {
-      textarea!.focus();
-      textarea!.setSelectionRange(start + variable.length, start + variable.length);
+      textarea.focus();
+      textarea.setSelectionRange(start + variable.length, start + variable.length);
     }, 0);
   };
 
@@ -164,6 +167,7 @@ export default function MessageComposer({
         </div>
         
         <textarea
+          ref={textareaRef}
           id="message-textarea"
           value={message}
           onChange={(e) => onMessageChange(e.target.value)}
