@@ -37,7 +37,7 @@ import PlatformAnalytics from './pages/superadmin/PlatformAnalytics/PlatformAnal
 import JobQueues from './pages/superadmin/JobQueues/JobQueues';
 import AuditLogs from './pages/superadmin/AuditLogs/AuditLogs';
 
-function App() {
+function App(): React.JSX.Element {
   return (
     <>
       <Analytics />
