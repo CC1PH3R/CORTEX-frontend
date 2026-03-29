@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { SelectHTMLAttributes } from 'react';
 
 interface SelectOption {
@@ -59,20 +58,3 @@ export default function Select({
     </select>
   );
 }
-
-Select.propTypes = {
-  name: PropTypes.string,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  onChange: PropTypes.func,
-  options: PropTypes.arrayOf(
-    PropTypes.shape({
-      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-      label: PropTypes.string.isRequired
-    })
-  ).isRequired,
-  placeholder: PropTypes.string,
-  disabled: PropTypes.bool,
-  required: PropTypes.bool,
-  hasError: PropTypes.bool,
-  className: PropTypes.string
-};

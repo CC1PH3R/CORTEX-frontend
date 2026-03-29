@@ -2,24 +2,24 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import EmptyState from '../../../../components/ui/EmptyState';
 import { TrendingUp } from 'lucide-react';
 
-const formatShortDate = (dateStr: any) => {
+const formatShortDate = (dateStr: string) => {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   return d.toLocaleDateString('en-KE', { month: 'short', day: 'numeric' });
 };
 
-const formatKES = (value: any) => {
+const formatKES = (value: number) => {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
   return String(value);
 };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; payload: Record<string, unknown> }>; label?: string }) => {
   if (!active || !payload?.length) return null;
   const revenue = payload[0].value;
   return (
     <div className="bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2 text-sm">
-      <p className="text-gray-500 text-xs mb-1">{formatShortDate(label)}</p>
+      <p className="text-gray-500 text-xs mb-1">{formatShortDate(label ?? '')}</p>
       <p className="font-semibold text-blue-700">
         KES {revenue.toLocaleString('en-KE')}
       </p>
@@ -27,7 +27,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   );
 };
 
-const RevenueChart = ({ data }: any) => {
+const RevenueChart = ({ data }: { data?: { date: string; revenue: number }[] }) => {
   if (!data || data.length === 0) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 flex flex-col">

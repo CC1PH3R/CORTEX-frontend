@@ -5,13 +5,15 @@ import CurrentBillingCard from './components/CurrentBillingCard';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import BillingHistoryTable from './components/BillingHistoryTable';
 import useToast from '../../../hooks/useToast';
+import { extractApiError } from '../../../services/utils';
+import type { AccountInfo, CurrentBillingData, BillingSummaryData, BillingHistoryItem } from '../../../types/api';
 
 const Account = () => {
   const [loading, setLoading] = useState(true);
-  const [accountInfo, setAccountInfo] = useState<any>(null);
-  const [currentBilling, setCurrentBilling] = useState<any>(null);
-  const [billingSummary, setBillingSummary] = useState<any>(null);
-  const [billingHistory, setBillingHistory] = useState<any[]>([]);
+  const [accountInfo, setAccountInfo] = useState<AccountInfo | null>(null);
+  const [currentBilling, setCurrentBilling] = useState<CurrentBillingData | null>(null);
+  const [billingSummary, setBillingSummary] = useState<BillingSummaryData | null>(null);
+  const [billingHistory, setBillingHistory] = useState<BillingHistoryItem[]>([]);
   const toast = useToast();
 
   useEffect(() => { fetchData(); }, []);
@@ -29,9 +31,9 @@ const Account = () => {
       setCurrentBilling(currentRes.data);
       setBillingSummary(summaryRes.data);
       setBillingHistory(historyRes.data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to fetch account data:', error);
-      toast.error(error.response?.data?.error || 'Failed to load account information');
+      toast.error(extractApiError(error, 'Failed to load account information'));
     } finally {
       setLoading(false);
     }
@@ -44,9 +46,9 @@ const Account = () => {
         <p className="text-sm text-gray-500 mt-1">Your account details and billing history</p>
       </div>
 
-      <AccountInfoCard accountInfo={accountInfo} loading={loading} />
-      <CurrentBillingCard billing={currentBilling} loading={loading} />
-      <BillingSummaryCard summary={billingSummary} loading={loading} />
+      <AccountInfoCard accountInfo={accountInfo ?? undefined} loading={loading} />
+      <CurrentBillingCard billing={currentBilling ?? undefined} loading={loading} />
+      <BillingSummaryCard summary={billingSummary ?? undefined} loading={loading} />
       <BillingHistoryTable history={billingHistory} loading={loading} />
     </div>
   );

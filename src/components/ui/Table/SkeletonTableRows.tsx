@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 
 interface ColumnConfig {
   width: string;
@@ -44,20 +43,3 @@ export default function SkeletonTableRows({
     </>
   );
 }
-
-SkeletonTableRows.propTypes = {
-  rowCount: PropTypes.number,
-  columnCount: PropTypes.oneOfType([
-    PropTypes.number,
-    PropTypes.arrayOf(
-      PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.shape({
-          width: PropTypes.string,
-          height: PropTypes.string
-        })
-      ])
-    )
-  ]),
-  className: PropTypes.string
-};

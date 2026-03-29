@@ -3,7 +3,7 @@ import { StatCard } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 import { formatDate } from '../../../../utils/formatters';
 
-const CurrentBillingCard = ({ billing, loading }: any) => {
+const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; period: { month: string; start: string; end: string }; activeClients: number; pricePerClient: number; totalAmount: number; finalizedAt?: string }; loading?: boolean }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">

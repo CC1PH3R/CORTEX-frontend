@@ -2,7 +2,7 @@ import { DollarSign, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../../../components/ui/Button';
 
-const BalanceTab = ({ client }: any) => {
+const BalanceTab = ({ client }: { client: { id: number; account: string; username: string | null; creditBalance: number; package?: { price: number; duration: number } | null } }) => {
   const navigate = useNavigate();
 
   const handleViewFullLedger = () => {
@@ -20,7 +20,7 @@ const BalanceTab = ({ client }: any) => {
           <div>
             <p className="text-sm text-gray-600">Current Balance</p>
             <p className="text-2xl font-bold text-gray-900">
-              KES {parseFloat(client.creditBalance || 0).toFixed(2)}
+              KES {(client.creditBalance || 0).toFixed(2)}
             </p>
           </div>
         </div>

@@ -3,15 +3,21 @@ import { MessageSquare, Sparkles, Type, AlertCircle } from 'lucide-react';
 import BulkSMSService from '../../../../services/admin/bulkSms.service';
 import useToast from '../../../../hooks/useToast';
 import { FormField } from '../../../../components/ui/Form';
+import type { SMSTemplate } from '../../../../types/models';
 
 export default function MessageComposer({ 
   message, 
   onMessageChange, 
   selectedTemplate, 
   onTemplateChange 
-}: any) {
+}: {
+  message: string;
+  onMessageChange: (v: string) => void;
+  selectedTemplate: number | null;
+  onTemplateChange: (id: number | null) => void;
+}) {
   const toast = useToast();
-  const [templates, setTemplates] = useState<any[]>([]);
+  const [templates, setTemplates] = useState<SMSTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [showVariableHelp, setShowVariableHelp] = useState(false);
 
@@ -32,8 +38,8 @@ export default function MessageComposer({
     try {
       setLoading(true);
       const response = await BulkSMSService.getTemplates();
-      setTemplates(response.data || []);
-    } catch (error: any) {
+      setTemplates((response.data as SMSTemplate[]) || []);
+    } catch (error: unknown) {
       console.error('Error fetching templates:', error);
       toast.error('Failed to load templates');
     } finally {
@@ -41,7 +47,7 @@ export default function MessageComposer({
     }
   };
 
-  const handleTemplateSelect = (templateId: any) => {
+  const handleTemplateSelect = (templateId: string) => {
     const template = templates.find(t => t.id === parseInt(templateId));
     if (template) {
       onTemplateChange(template.id);

@@ -11,10 +11,13 @@ import EmptyState from '../../../../components/ui/EmptyState';
 import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
 import useToast from '../../../../hooks/useToast';
 import useModal from '../../../../hooks/useModal';
+import type { Client, Package } from '../../../../types/models';
 
-export default function PackageProfileModal({ isOpen, packageId, onClose, onDelete }: any) {
-  const [packageData, setPackageData] = useState<any>(null);
-  const [clients, setClients] = useState<any[]>([]);
+type PackageProfileData = Package & { subscriptionCount?: number };
+
+export default function PackageProfileModal({ isOpen, packageId, onClose, onDelete }: { isOpen: boolean; packageId?: number; onClose: () => void; onDelete?: () => void }) {
+  const [packageData, setPackageData] = useState<PackageProfileData | null>(null);
+  const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const toast = useToast();
@@ -29,9 +32,9 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onDele
 
   const fetchPackageDetails = async () => {
     try {
-      const data = await PackageService.getById(packageId);
+      const data = await PackageService.getById(packageId!) as PackageProfileData;
       setPackageData(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching package:', error);
       toast.error('Failed to load package details');
     }
@@ -40,10 +43,10 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onDele
   const fetchPackageClients = async () => {
     try {
       setLoading(true);
-      const allClients = await ClientService.getAll();
-      const packageClients = allClients.filter((c: any) => c.packageId === packageId);
+      const allClients = await ClientService.getAll() as Client[];
+      const packageClients = allClients.filter((c) => c.packageId === packageId);
       setClients(packageClients);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching clients:', error);
       toast.error('Failed to load clients');
     } finally {
@@ -54,21 +57,22 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onDele
   const handleDelete = async () => {
     setDeleting(true);
     try {
-      await PackageService.delete(packageId);
+      await PackageService.delete(packageId!);
       toast.success('Package deleted successfully');
       confirmModal.close();
-      onDelete();
+      onDelete?.();
       onClose();
-    } catch (error: any) {
+    } catch (error) {
       console.error('Delete error:', error);
-      const errorMsg = error.response?.data?.details || error.response?.data?.error || 'Failed to delete package';
+      const apiError = error as { response?: { data?: { details?: string; error?: string } } };
+      const errorMsg = apiError.response?.data?.details || apiError.response?.data?.error || 'Failed to delete package';
       toast.error(errorMsg);
     } finally {
       setDeleting(false);
     }
   };
 
-  const getStatusBadge = (status: any) => {
+  const getStatusBadge = (status: string) => {
     if (status === 'ENABLED') {
       return <Badge variant="success" size="sm" icon={<CheckCircle size={12} />}>Enabled</Badge>;
     }
@@ -219,7 +223,7 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onDele
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {clients.map((client: any) => (
+                      {clients.map((client) => (
                         <tr key={client.id} className="hover:bg-gray-50">
                           <td className="px-4 py-2 text-sm font-medium text-gray-900">{client.account}</td>
                           <td className="px-4 py-2 text-sm text-gray-600">{client.username || 'N/A'}</td>

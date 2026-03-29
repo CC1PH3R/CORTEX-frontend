@@ -2,19 +2,19 @@ import { CheckCircle, XCircle, Cpu } from 'lucide-react';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 
-const ServiceStatus = ({ data }: any) => {
-  const getStatusVariant = (status: any) => {
+const ServiceStatus = ({ data }: { data?: { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string } }) => {
+  const getStatusVariant = (status: string | undefined) => {
     if (status === 'healthy' || status === 'connected') return 'success';
     if (status === 'degraded' || status === 'warning') return 'warning';
     return 'danger';
   };
 
-  const StatusIcon = ({ status }: any) =>
+  const StatusIcon = ({ status }: { status: string | undefined }) =>
     status === 'healthy' || status === 'connected'
       ? <CheckCircle className="w-5 h-5 text-green-600" />
       : <XCircle className="w-5 h-5 text-red-600" />;
 
-  const formatNumber = (num: any) => new Intl.NumberFormat().format(num);
+  const formatNumber = (num: number) => new Intl.NumberFormat().format(num);
 
   if (!data) {
     return (

@@ -9,9 +9,25 @@ import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } f
 import { Badge } from '../../../../components/ui/Badge';
 import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
 
-const TenantBillingModal = ({ tenant, onClose }: any) => {
+type TenantBillingHistoryRow = {
+  id: number;
+  startDate: string;
+  endDate: string;
+  activeClients: number;
+  pricePerClient: number;
+  totalAmount: number;
+  status: string;
+};
+
+type TenantBillingDetails = {
+  tenant: { pricePerClient: number };
+  currentMonth: { activeClients: number; estimatedRevenue: number };
+  history: TenantBillingHistoryRow[];
+};
+
+const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; tenantName: string }; onClose: () => void }) => {
   const toast = useToast();
-  const [detailedBilling, setDetailedBilling] = useState<any>(null);
+  const [detailedBilling, setDetailedBilling] = useState<TenantBillingDetails | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,14 +40,14 @@ const TenantBillingModal = ({ tenant, onClose }: any) => {
     const result = await billingService.getTenantBilling(tenant.tenantId);
     
     if (result.success) {
-      setDetailedBilling(result.data);
+      setDetailedBilling((result.data as TenantBillingDetails) || null);
     } else {
       toast.error(result.error || 'Failed to load tenant billing details');
     }
     setLoading(false);
   };
 
-  const formatDate = (dateString: any) => {
+  const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -94,7 +110,7 @@ const TenantBillingModal = ({ tenant, onClose }: any) => {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {detailedBilling.history.map((cycle: any) => (
+                          {detailedBilling.history.map((cycle) => (
                             <TableRow key={cycle.id} className="hover:bg-gray-50">
                               <TableCell>{formatDate(cycle.startDate)} - {formatDate(cycle.endDate)}</TableCell>
                               <TableCell align="right">{cycle.activeClients}</TableCell>

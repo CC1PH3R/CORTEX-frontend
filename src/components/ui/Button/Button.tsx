@@ -1,5 +1,4 @@
 import { Loader2 } from 'lucide-react';
-import PropTypes from 'prop-types';
 import type { ReactNode, ButtonHTMLAttributes } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'success' | 'warning' | 'ghost' | 'outline';
@@ -68,16 +67,3 @@ export default function Button({
     </button>
   );
 }
-
-Button.propTypes = {
-  variant: PropTypes.oneOf(['primary', 'secondary', 'danger', 'success', 'warning', 'ghost', 'outline']),
-  size: PropTypes.oneOf(['xs', 'sm', 'md', 'lg', 'xl']),
-  loading: PropTypes.bool,
-  disabled: PropTypes.bool,
-  type: PropTypes.oneOf(['button', 'submit', 'reset']),
-  onClick: PropTypes.func,
-  children: PropTypes.node,
-  className: PropTypes.string,
-  icon: PropTypes.node,
-  iconPosition: PropTypes.oneOf(['left', 'right'])
-};

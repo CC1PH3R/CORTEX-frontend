@@ -4,10 +4,13 @@ import ClientService from '../../../../services/admin/client.service';
 import PackageService from '../../../../services/admin/package.service';
 import useToast from '../../../../hooks/useToast';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import type { Client, Package } from '../../../../types/models';
 
-export default function RecipientSelector({ onSelectionChange, selectedIds = [] }: any) {
-  const [clients, setClients] = useState<any[]>([]);
-  const [packages, setPackages] = useState<any[]>([]);
+type RecipientClient = Client & { package?: Package | null };
+
+export default function RecipientSelector({ onSelectionChange, selectedIds = [] }: { onSelectionChange: (ids: number[]) => void; selectedIds?: number[] }) {
+  const [clients, setClients] = useState<RecipientClient[]>([]);
+  const [packages, setPackages] = useState<Package[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const toast = useToast();
@@ -20,15 +23,14 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
   const fetchClients = useCallback(async () => {
     try {
       setLoading(true);
-      const params: any = {
+      const params: { hasPhone: string; packageId?: number; status?: string } = {
         hasPhone: 'true',
-        packageId: packageFilter || undefined,
+        packageId: packageFilter ? Number(packageFilter) : undefined,
         status: statusFilter || undefined
       };
-      Object.keys(params).forEach(key => params[key] === undefined && delete params[key]);
-      const data = await ClientService.getClients(params);
+      const data = await ClientService.getClients(params) as RecipientClient[];
       setClients(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching clients:', error);
       toast.error('Failed to load clients');
     } finally {
@@ -43,9 +45,9 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
 
   const fetchPackages = async () => {
     try {
-      const data = await PackageService.getAll();
+      const data = await PackageService.getAll() as Package[];
       setPackages(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching packages:', error);
       toast.error('Failed to load packages');
     }
@@ -71,9 +73,9 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
     }
   };
 
-  const handleSelectClient = (clientId: any) => {
+  const handleSelectClient = (clientId: number) => {
     if (selectedIds.includes(clientId)) {
-      onSelectionChange(selectedIds.filter((id: any) => id !== clientId));
+      onSelectionChange(selectedIds.filter((id: number) => id !== clientId));
     } else {
       onSelectionChange([...selectedIds, clientId]);
     }
@@ -101,7 +103,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
         >
           <option value="">All Packages</option>
           {packages.map(pkg => (
-            <option key={pkg.id} value={pkg.id}>
+            <option key={pkg.id} value={String(pkg.id)}>
               {pkg.displayName || pkg.profileName}
             </option>
           ))}

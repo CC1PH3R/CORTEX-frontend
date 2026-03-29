@@ -1,8 +1,9 @@
 import { Building2, User, Server, Smartphone, MessageSquare, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { Card, CardBody } from '../../../../components/ui/Card';
+import type { TenantCredentialsData } from '../../../../types/models';
 
 // Step 4: Review all information before creating tenant
-const OnboardingSummary = ({ tenantData, adminData, credentialsData }: any) => {
+const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantData: { name: string; displayName: string; subdomain: string; subscriptionTier: string; pricePerClient: number }; adminData: { adminUsername: string; adminEmail: string }; credentialsData: TenantCredentialsData }) => {
   // Check which credentials are configured
   const hasCredentials = {
     mikrotik: !!credentialsData.mikrotik.routerId,
@@ -136,7 +137,7 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: any) => {
                 <p className="text-sm font-medium text-gray-800">M-Pesa Gateway</p>
                 {hasCredentials.mpesa && (
                   <p className="text-xs text-gray-500">
-                    {credentialsData.mpesa.env.includes('sandbox') ? 'Sandbox' : 'Production'} - 
+                    {credentialsData.mpesa.env && credentialsData.mpesa.env.includes('sandbox') ? 'Sandbox' : 'Production'} - 
                     Shortcode: {credentialsData.mpesa.shortcode || 'Not set'}
                   </p>
                 )}

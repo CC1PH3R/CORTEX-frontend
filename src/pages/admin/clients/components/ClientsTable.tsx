@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import PropTypes from 'prop-types';
 import { CheckCircle, AlertCircle, Edit2, Wallet, Users } from 'lucide-react';
 import { Badge } from '../../../../components/ui/Badge';
 import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
@@ -12,8 +11,9 @@ import { formatDate, formatBalance } from '../../../../utils/formatters';
 import useSearch from '../../../../hooks/useSearch';
 import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
+import type { Client, Package } from '../../../../types/models';
 
-function getRouterStatusBadge(status: any) {
+function getRouterStatusBadge(status: string) {
   const statusLower = status?.toLowerCase();
   if (statusLower === 'enabled') {
     return <Badge variant="success" size="sm" icon={<CheckCircle size={12} />}>Enabled</Badge>;
@@ -23,12 +23,12 @@ function getRouterStatusBadge(status: any) {
   return <Badge variant="default" size="sm" icon={<AlertCircle size={12} />}>Unknown</Badge>;
 }
 
-function getPackageDisplayName(pkg: any) {
+function getPackageDisplayName(pkg: Package | null | undefined) {
   if (!pkg) return 'No Package';
   return pkg.displayName || pkg.profileName || 'Unknown Package';
 }
 
-export default function ClientsTable({ clients, loading, loadingEdit, onOpenProfile, onEditClient }: any) {
+export default function ClientsTable({ clients, loading, loadingEdit, onOpenProfile, onEditClient }: { clients?: Client[]; loading?: boolean; loadingEdit?: boolean; onOpenProfile: (client: Client) => void; onEditClient?: (clientId: number) => void }) {
   const [statusFilter, setStatusFilter] = useState('all');
   const safeClients = useMemo(() => (Array.isArray(clients) ? clients : []), [clients]);
 
@@ -118,7 +118,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
                 </td>
               </tr>
             ) : (
-              paginatedClients.map((client: any) => (
+              paginatedClients.map((client) => (
                 <tr 
                   key={client.id} 
                   onClick={() => onOpenProfile(client)}
@@ -187,7 +187,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
                       variant="ghost"
                       size="sm"
                       disabled={loadingEdit}
-                      onClick={() => { onEditClient(client.id); }}
+                      onClick={() => { onEditClient?.(client.id); }}
                     >
                       <Edit2 size={14} />
                       Edit
@@ -212,11 +212,3 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
     </div>
   );
 }
-
-ClientsTable.propTypes = {
-  clients: PropTypes.array.isRequired,
-  loading: PropTypes.bool.isRequired,
-  loadingEdit: PropTypes.bool.isRequired,
-  onOpenProfile: PropTypes.func.isRequired,
-  onEditClient: PropTypes.func.isRequired,
-};

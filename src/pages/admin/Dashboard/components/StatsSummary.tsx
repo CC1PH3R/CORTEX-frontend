@@ -1,9 +1,9 @@
 import { formatCurrency, formatDate } from '../../../../utils/formatters';
 
-const StatsSummary = ({ summary }: any) => {
+const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageDaily?: number; totalPayments?: number; peakDay?: { revenue: number; date: string } } }) => {
   if (!summary) return null;
 
-  const formatCompactNumber = (num: any) => {
+  const formatCompactNumber = (num: number) => {
     if (num >= 1000000) {
       return (num / 1000000).toFixed(1) + 'M';
     }
@@ -108,7 +108,7 @@ const StatsSummary = ({ summary }: any) => {
       </div>
 
       {/* Additional Insights Bar */}
-      {summary.totalPayments > 0 && (
+      {(summary.totalPayments ?? 0) > 0 && (
         <div className="mt-4 p-4 bg-gray-50 border border-gray-200 rounded-lg">
           <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
             
@@ -125,7 +125,7 @@ const StatsSummary = ({ summary }: any) => {
             </div>
 
             {/* Projected Monthly */}
-            {summary.averageDaily > 0 && (
+            {(summary.averageDaily ?? 0) > 0 && (
               <div className="flex items-center">
                 <svg className="w-4 h-4 mr-2 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
@@ -138,14 +138,14 @@ const StatsSummary = ({ summary }: any) => {
             )}
 
             {/* Peak Day Performance */}
-            {summary.peakDay && summary.averageDaily > 0 && (
+            {summary.peakDay && (summary.averageDaily ?? 0) > 0 && (
               <div className="flex items-center">
                 <svg className="w-4 h-4 mr-2 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" />
                 </svg>
                 <span className="text-gray-600 mr-2">Peak vs Average:</span>
                 <span className="font-semibold text-green-600">
-                  +{Math.round(((summary.peakDay.revenue / summary.averageDaily) - 1) * 100)}%
+                  +{Math.round(((summary.peakDay.revenue / (summary.averageDaily ?? 1)) - 1) * 100)}%
                 </span>
               </div>
             )}

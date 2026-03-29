@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import { Download } from 'lucide-react';
 import { Button } from '../../../../components/ui/Button';
 import useToast from '../../../../hooks/useToast';
@@ -13,12 +12,12 @@ const EXPORT_FIELD_CONFIG = [
   { key: 'package', label: 'Package', description: 'Assigned package name' }
 ];
 
-function getPackageDisplayName(pkg: any) {
+function getPackageDisplayName(pkg: { displayName?: string | null; profileName?: string | null } | null | undefined) {
   if (!pkg) return 'No Package';
   return pkg.displayName || pkg.profileName || 'Unknown Package';
 }
 
-export default function ExportModal({ isOpen, onClose, filteredClients }: any) {
+export default function ExportModal({ isOpen, onClose, filteredClients }: { isOpen: boolean; onClose: () => void; filteredClients: Array<{ account: string; username: string | null; phone: string | null; location: string | null; package?: { displayName?: string | null; profileName?: string | null } | null }> }) {
   const toast = useToast();
   const [exportFields, setExportFields] = useState<Record<string, boolean>>({
     account: true,
@@ -28,7 +27,7 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: any) {
     package: true
   });
 
-  const handleExportFieldToggle = (field: any) => {
+  const handleExportFieldToggle = (field: string) => {
     setExportFields(prev => ({
       ...prev,
       [field]: !prev[field]
@@ -50,7 +49,7 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: any) {
       if (exportFields.location) headers.push('Location');
       if (exportFields.package) headers.push('Package');
 
-      const rows = filteredClients.map((client: any) => {
+      const rows = filteredClients.map((client) => {
         const row = [];
         if (exportFields.account) row.push(`"${client.account}"`);
         if (exportFields.username) row.push(`"${client.username || 'N/A'}"`);
@@ -75,7 +74,7 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: any) {
 
       toast.success(`Exported ${filteredClients.length} clients successfully`);
       onClose();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Export error:', error);
       toast.error('Failed to export clients');
     }
@@ -137,9 +136,3 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: any) {
     </Modal>
   );
 }
-
-ExportModal.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
-  filteredClients: PropTypes.array.isRequired
-};

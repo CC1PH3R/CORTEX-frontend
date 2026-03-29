@@ -1,6 +1,6 @@
 import EmptyState from '../../../../components/ui/EmptyState';
 import { formatDate, formatCurrency } from '../../../../utils/formatters';
-const FinancialTable = ({ data }: any) => {
+const FinancialTable = ({ data }: { data?: { date: string; totalPayments: number; revenue: number }[] }) => {
   if (!data || data.length === 0) {
     return (
       <EmptyState
@@ -10,10 +10,10 @@ const FinancialTable = ({ data }: any) => {
     );
   }
 
-  const sorted = [...data].sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const sorted = [...data].sort((a: { date: string }, b: { date: string }) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  const totalCompleted = sorted.reduce((s: any, d: any) => s + (d.totalPayments || 0), 0);
-  const totalRevenue   = sorted.reduce((s: any, d: any) => s + (d.revenue   || 0), 0);
+  const totalCompleted = sorted.reduce((s: number, d: { totalPayments: number }) => s + (d.totalPayments || 0), 0);
+  const totalRevenue   = sorted.reduce((s: number, d: { revenue: number }) => s + (d.revenue   || 0), 0);
 
   return (
     <div className="overflow-auto max-h-[320px] rounded-lg border border-gray-200">

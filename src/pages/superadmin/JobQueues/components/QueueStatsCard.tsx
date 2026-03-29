@@ -1,27 +1,29 @@
 import { Activity, CheckCircle, AlertTriangle, XCircle, Clock, Loader } from 'lucide-react';
 import { Card, CardBody } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import type { ReactNode } from 'react';
 
 const HEALTH_VARIANT = {
   healthy:  'success',
   warning:  'warning',
   critical: 'danger',
-};
+} as const satisfies Record<string, BadgeVariant>;
 
 const HEALTH_ICON = {
   healthy:  <CheckCircle size={14} />,
   warning:  <AlertTriangle size={14} />,
   critical: <XCircle size={14} />,
-};
+} as const;
 
-const QueueStatsCard = ({ queue }: any) => {
+const QueueStatsCard = ({ queue }: { queue: { name: string; description: string; stats: { waiting: number; active: number; completed: number; failed: number; total: number }; health: string } }) => {
   const { name, description, stats, health } = queue;
 
   const QUEUE_ICONS = {
     payment: '💰', subscription: '📅', sms: '📱',
     activation: '⚡', billing: '💵', scheduled: '⏰',
   };
-  const getQueueIcon = (n: any) => QUEUE_ICONS[Object.keys(QUEUE_ICONS).find(k => n.includes(k)) as keyof typeof QUEUE_ICONS] ?? '📋';
+  const getQueueIcon = (n: string) => QUEUE_ICONS[Object.keys(QUEUE_ICONS).find(k => n.includes(k)) as keyof typeof QUEUE_ICONS] ?? '📋';
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -35,8 +37,8 @@ const QueueStatsCard = ({ queue }: any) => {
               <p className="text-xs text-gray-600 mt-0.5">{description}</p>
             </div>
           </div>
-          <Badge variant={(HEALTH_VARIANT as any)[health] ?? 'secondary'} className="flex items-center gap-1">
-            {(HEALTH_ICON as any)[health]}
+          <Badge variant={HEALTH_VARIANT[health as keyof typeof HEALTH_VARIANT] ?? 'secondary'} className="flex items-center gap-1">
+            {(HEALTH_ICON[health as keyof typeof HEALTH_ICON] ?? null) as ReactNode}
             {health}
           </Badge>
         </div>

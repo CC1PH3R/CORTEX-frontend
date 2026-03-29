@@ -1,7 +1,7 @@
 import { Users, Building2, DollarSign, Activity } from 'lucide-react';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 
-const MetricsGrid = ({ overview }: any) => {
+const MetricsGrid = ({ overview }: { overview: { totalTenants: number; activeTenants: number; suspendedTenants: number; totalClients: number; activeClients: number; monthlyRevenue: number; totalPayments: number; totalUsers: number } }) => {
   const metrics = [
     {
       category: 'Tenants',
@@ -86,7 +86,7 @@ const MetricsGrid = ({ overview }: any) => {
                     <span className="text-sm text-gray-600">{item.label}</span>
                     <span className={`text-sm ${
                       item.highlight
-                        ? (highlightClasses as any)[item.highlight]
+                        ? (highlightClasses as Record<string, string>)[item.highlight]
                         : 'text-gray-900 font-medium'
                     }`}>
                       {item.value}{item.suffix}

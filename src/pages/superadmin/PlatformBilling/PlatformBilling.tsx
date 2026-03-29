@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { billingService } from '../../../services/superadmin';
 import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -8,12 +9,21 @@ import BillingSummaryCard from './components/BillingSummaryCard';
 import TenantRevenueTable from './components/TenantRevenueTable';
 import TenantBillingModal from './components/TenantBillingModal';
 import { RefreshCw, DollarSign, TrendingUp, Users, AlertCircle } from 'lucide-react';
+import type { BillingOverviewData, TenantBillingItem } from '../../../types/api';
+
+type SummaryCard = {
+  label: string;
+  value: string | number;
+  icon: ReactNode;
+  color: 'blue' | 'green' | 'amber' | 'gray' | 'red' | 'purple' | 'orange';
+  subLabel?: string;
+};
 
 const PlatformBilling = () => {
   const toast = useToast();
-  const [billingData, setBillingData] = useState<any>(null);
+  const [billingData, setBillingData] = useState<BillingOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedTenant, setSelectedTenant] = useState<any>(null);
+  const [selectedTenant, setSelectedTenant] = useState<TenantBillingItem | null>(null);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
@@ -33,7 +43,7 @@ const PlatformBilling = () => {
     setLoading(false);
   };
 
-  const handleViewTenantBilling = (tenant: any) => {
+  const handleViewTenantBilling = (tenant: TenantBillingItem) => {
     setSelectedTenant(tenant);
     setShowModal(true);
   };
@@ -63,7 +73,7 @@ const PlatformBilling = () => {
   const { summary, tenants } = billingData;
 
   // Calculate summary metrics
-  const summaryCards = [
+  const summaryCards: SummaryCard[] = [
     {
       label: 'Total Monthly Revenue',
       value: `KSH ${summary.totalRevenue.toLocaleString()}`,
@@ -76,7 +86,7 @@ const PlatformBilling = () => {
       value: summary.totalTenants,
       icon: <Users size={24} />,
       color: 'blue',
-      subLabel: `${tenants.filter((t: any) => t.activeClients > 0).length} with active clients`,
+      subLabel: `${tenants.filter((t: { activeClients: number }) => t.activeClients > 0).length} with active clients`,
     },
     {
       label: 'Total Active Clients',
@@ -115,7 +125,7 @@ const PlatformBilling = () => {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {summaryCards.map((card, index) => (
-          <BillingSummaryCard key={index} {...card as any} />
+          <BillingSummaryCard key={index} {...card} />
         ))}
       </div>
 

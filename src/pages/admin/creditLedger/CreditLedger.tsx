@@ -9,16 +9,27 @@ import { StatCard } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import useToast from '../../../hooks/useToast';
 import useModal from '../../../hooks/useModal';
+import type { Client, CreditLedger } from '../../../types/models';
+
+interface ClientWithBalance extends Client {
+  creditBalance: number;
+}
+
+interface BalanceData {
+  client: ClientWithBalance;
+  transactions: CreditLedger[];
+  hasSufficientBalance: boolean;
+}
 
 export default function CreditLedger() {
   const [searchParams] = useSearchParams();
   const clientIdFromUrl = searchParams.get('clientId');
 
-  const [clientsWithBalance, setClientsWithBalance] = useState<any[]>([]);
-  const [selectedClient, setSelectedClient] = useState<any>(null);
-  const [balanceData, setBalanceData] = useState<any>(null);
+  const [clientsWithBalance, setClientsWithBalance] = useState<ClientWithBalance[]>([]);
+  const [selectedClient, setSelectedClient] = useState<number | null>(null);
+  const [balanceData, setBalanceData] = useState<BalanceData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [allClients, setAllClients] = useState<any[]>([]);
+  const [allClients, setAllClients] = useState<Client[]>([]);
   const [activating, setActivating] = useState(false);
 
   const toast = useToast();
@@ -43,7 +54,7 @@ export default function CreditLedger() {
       setLoading(true);
       const response = await CreditLedgerService.getClientsWithBalance();
       setClientsWithBalance(response.data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching clients with balance:', error);
       toast.error('Failed to load clients with balance');
     } finally {
@@ -55,19 +66,19 @@ export default function CreditLedger() {
     try {
       const response = await CreditLedgerService.getClients();
       setAllClients(response.data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching all clients:', error);
     }
   };
 
-  const handleSelectClient = async (clientId: any) => {
+  const handleSelectClient = async (clientId: number) => {
     try {
       setLoading(true);
       const response = await CreditLedgerService.getClientBalance(clientId, 50);
-      setBalanceData(response.data);
+      setBalanceData(response.data as BalanceData);
       setSelectedClient(clientId);
       toast.success('Balance loaded successfully');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching client balance:', error);
       toast.error('Failed to load client balance');
     } finally {
@@ -75,16 +86,16 @@ export default function CreditLedger() {
     }
   };
 
-  const handleAdjustmentSuccess = () => {
+  const handleAdjustmentSuccess = async () => {
     adjustmentModal.close();
     if (selectedClient) {
-      handleSelectClient(selectedClient);
+      await handleSelectClient(selectedClient);
     }
-    fetchClientsWithBalance();
+    await fetchClientsWithBalance();
     toast.success('Balance adjusted successfully');
   };
 
-  const handleActivateSubscription = async (clientId: any) => {
+  const handleActivateSubscription = async (clientId: number) => {
     try {
       setActivating(true);
       const response = await CreditLedgerService.activateSubscription(clientId);
@@ -100,9 +111,9 @@ export default function CreditLedger() {
       } else {
         toast.error(response.error || 'Failed to activate subscription');
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error activating subscription:', error);
-      const errorMessage = error.response?.data?.error || error.message || 'Failed to activate subscription';
+      const errorMessage = (error as any)?.response?.data?.error || (error as Error)?.message || 'Failed to activate subscription';
       toast.error(errorMessage);
     } finally {
       setActivating(false);
@@ -110,7 +121,7 @@ export default function CreditLedger() {
   };
 
   const calculateTotalBalance = () => {
-    return clientsWithBalance.reduce((sum: any, client: any) => sum + (client.creditBalance || 0), 0);
+    return clientsWithBalance.reduce((sum: number, client: ClientWithBalance) => sum + (client.creditBalance || 0), 0);
   };
 
   const countReadyForActivation = () => {
@@ -167,7 +178,7 @@ export default function CreditLedger() {
                   <p>No clients with balance</p>
                 </div>
               ) : (
-                clientsWithBalance.map((client: any) => (
+                clientsWithBalance.map((client: ClientWithBalance) => (
                   <button
                     key={client.id}
                     onClick={() => handleSelectClient(client.id)}

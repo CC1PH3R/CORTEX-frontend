@@ -1,7 +1,7 @@
 import { TrendingUp, TrendingDown, DollarSign, Users, Calendar } from 'lucide-react';
 import { StatCard } from '../../../../components/ui/Card';
 
-const BillingSummaryCard = ({ summary, loading }: any) => {
+const BillingSummaryCard = ({ summary, loading }: { summary?: { totalBilled: number; monthsTracked: number; avgClientsPerMonth: number; trend?: { clientChange: number; amountChange: number } }; loading?: boolean }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">

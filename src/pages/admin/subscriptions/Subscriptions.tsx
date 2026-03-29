@@ -5,9 +5,10 @@ import SubscriptionTable from './components/SubscriptionTable';
 import { Button } from '../../../components/ui/Button';
 import { StatCard } from '../../../components/ui/Card';
 import useToast from '../../../hooks/useToast';
+import type { Subscription } from '../../../types/models';
 
 export default function Subscriptions() {
-  const [subscriptions, setSubscriptions] = useState<any[]>([]);
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   
@@ -27,7 +28,7 @@ export default function Subscriptions() {
       custom: 'Custom range',
       all: 'All time',
     };
-    return (map as any)[dateRange] || 'Selected period';
+    return (map as Record<string, string>)[dateRange] || 'Selected period';
   }, [dateRange]);
 
   const getDateRangeParams = () => {
@@ -68,7 +69,7 @@ export default function Subscriptions() {
       setLoading(true);
       const dateParams = getDateRangeParams();
       
-      const params: any = {
+      const params: Record<string, string | number> = {
         ...(statusFilter !== 'ALL' && { status: statusFilter }),
         ...(dateParams.startDate && { startDate: dateParams.startDate }),
         ...(dateParams.endDate && { endDate: dateParams.endDate })
@@ -77,13 +78,13 @@ export default function Subscriptions() {
       const response = await SubscriptionService.getAll(params);
       
       // Process subscriptions data
-      let processedSubs = [];
+      let processedSubs: Subscription[] = [];
       if (response && response.data) {
-        processedSubs = Array.isArray(response.data) ? response.data : [response.data];
+          processedSubs = Array.isArray(response.data) ? response.data as Subscription[] : [response.data as Subscription];
       }
       
       setSubscriptions(processedSubs);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching subscriptions:', error);
       toast.error('Failed to load subscriptions');
     } finally {
@@ -101,7 +102,7 @@ export default function Subscriptions() {
       setRefreshing(true);
       await fetchSubscriptions();
       toast.success('Subscriptions refreshed');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error refreshing subscriptions:', error);  
       toast.error('Failed to refresh subscriptions');
     } finally {

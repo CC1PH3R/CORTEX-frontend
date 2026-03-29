@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 
 type SortDirection = 'asc' | 'desc';
 
-export default function useSorting<T extends Record<string, unknown>>(data: T[], initialSortKey = '', initialDirection: SortDirection = 'asc') {
+export default function useSorting<T extends object>(data: T[], initialSortKey = '', initialDirection: SortDirection = 'asc') {
   const [sortKey, setSortKey] = useState(initialSortKey);
   const [sortDirection, setSortDirection] = useState<SortDirection>(initialDirection);
 
@@ -10,8 +10,8 @@ export default function useSorting<T extends Record<string, unknown>>(data: T[],
     if (!sortKey || !data) return data;
 
     const sorted = [...data].sort((a, b) => {
-      let aValue: unknown = a[sortKey];
-      let bValue: unknown = b[sortKey];
+      let aValue: unknown = (a as Record<string, unknown>)[sortKey];
+      let bValue: unknown = (b as Record<string, unknown>)[sortKey];
 
       if (sortKey.includes('.')) {
         const keys = sortKey.split('.');

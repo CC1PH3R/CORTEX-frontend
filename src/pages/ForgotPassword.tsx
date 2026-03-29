@@ -67,7 +67,7 @@ const ForgotPassword = () => {
       } else {
         setError(result.message || '');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);

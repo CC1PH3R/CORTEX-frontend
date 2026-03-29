@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { InputHTMLAttributes } from 'react';
 
 interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
@@ -45,15 +44,3 @@ export default function Input({
     />
   );
 }
-
-Input.propTypes = {
-  type: PropTypes.string,
-  name: PropTypes.string,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  onChange: PropTypes.func,
-  placeholder: PropTypes.string,
-  disabled: PropTypes.bool,
-  required: PropTypes.bool,
-  hasError: PropTypes.bool,
-  className: PropTypes.string
-};

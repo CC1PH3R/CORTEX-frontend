@@ -1,12 +1,12 @@
-const GraceStatusBadge = ({ client }: any) => {
+const GraceStatusBadge = ({ client }: { client: { graceUntil: string | null | undefined } }) => {
   // Check if grace is active
-  const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
+  const hasActiveGrace = !!client.graceUntil && new Date(client.graceUntil!) > new Date();
 
   // Active grace period
   if (hasActiveGrace) {
     // Calculate remaining days from the expiry timestamp, not the original days granted
     const remainingDays = Math.ceil(
-      (new Date(client.graceUntil).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
+      (new Date(client.graceUntil!).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24)
     );
 
     return (

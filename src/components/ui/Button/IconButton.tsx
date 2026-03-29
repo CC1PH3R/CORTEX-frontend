@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode, ButtonHTMLAttributes } from 'react';
 
 type IconButtonVariant = 'primary' | 'secondary' | 'danger' | 'success' | 'ghost';
@@ -55,13 +54,3 @@ export default function IconButton({
     </button>
   );
 }
-
-IconButton.propTypes = {
-  icon: PropTypes.node.isRequired,
-  variant: PropTypes.oneOf(['primary', 'secondary', 'danger', 'success', 'ghost']),
-  size: PropTypes.oneOf(['sm', 'md', 'lg']),
-  disabled: PropTypes.bool,
-  onClick: PropTypes.func,
-  ariaLabel: PropTypes.string.isRequired,
-  className: PropTypes.string
-};

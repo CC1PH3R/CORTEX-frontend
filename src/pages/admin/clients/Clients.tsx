@@ -10,13 +10,15 @@ import ClientsTable from './components/ClientsTable';
 import ExportModal from './components/ExportModal';
 import BulkImportModal from './components/BulkImportModal';
 import { Button } from '../../../components/ui/Button';
+import type { Client } from '../../../types/models';
+import { extractApiError } from '../../../services/utils';
 
 export default function Clients() {
-  const [clients, setClients] = useState<any[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingClient, setEditingClient] = useState<any>(null);
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
   const [loadingEdit, setLoadingEdit] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<any>(null);
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
   const toast = useToast();
   const formModal = useModal();
@@ -34,7 +36,7 @@ export default function Clients() {
       setLoading(true);
       const data = await ClientService.getAll();
       setClients(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching clients:', error);
       toast.error('Failed to load clients');
     } finally {
@@ -47,13 +49,13 @@ export default function Clients() {
     formModal.open();
   };
 
-  const handleEditClient = async (clientId: any) => {
+  const handleEditClient = async (clientId: number) => {
     try {
       setLoadingEdit(true);
       const clientData = await ClientService.getById(clientId);
       setEditingClient(clientData);
       formModal.open();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching client details:', error);
       toast.error('Failed to load client details');
     } finally {
@@ -67,29 +69,29 @@ export default function Clients() {
     setEditingClient(null);
   };
 
-  const handleOpenProfile = async (client: any) => {
+  const handleOpenProfile = async (client: Client) => {
     try {
-      const fullClient = await ClientService.getById(client.id);
+      const fullClient = await ClientService.getById(client.id) as Client;
       setSelectedClient(fullClient);
       profileModal.open();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching client details:', error);
       toast.error('Failed to load client profile');
     }
   };
 
-  const handleProfileUpdate = (updatedClient: any) => {
+  const handleProfileUpdate = (updatedClient: Client) => {
     setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
   };
 
-  const handleDeleteClient = async (clientId: any) => {
+  const handleDeleteClient = async (clientId: number) => {
     try {
       await ClientService.delete(clientId);
       setClients(prev => prev.filter(c => c.id !== clientId));
       toast.success('Client deleted successfully');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Delete error:', error);
-      toast.error(error.response?.data?.error || 'Failed to delete client');
+      toast.error(extractApiError(error, 'Failed to delete client'));
       throw error;
     }
   };

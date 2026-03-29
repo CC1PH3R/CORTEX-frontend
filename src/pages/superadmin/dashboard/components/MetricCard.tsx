@@ -9,10 +9,10 @@ const COLOR_VARIANTS = {
   red:    { bg: 'bg-red-50',    icon: 'text-red-600'    },
 };
 
-const MetricCard = ({ title, value, subtitle, icon: Icon, trend, color = 'green', onClick }: any) => {
-  const colors = (COLOR_VARIANTS as any)[color] ?? COLOR_VARIANTS.green;
-  const trendIsPositive = trend > 0;
-  const trendIsNegative = trend < 0;
+const MetricCard = ({ title, value, subtitle, icon: Icon, trend, color = 'green', onClick }: { title: string; value: string | number; subtitle?: string; icon: React.ComponentType<{ size?: number; className?: string }>; trend?: number; color?: string; onClick?: () => void }) => {
+  const colors = (COLOR_VARIANTS as Record<string, Record<string, string>>)[color] ?? COLOR_VARIANTS.green;
+  const trendIsPositive = (trend ?? 0) > 0;
+  const trendIsNegative = (trend ?? 0) < 0;
 
   return (
     <Card

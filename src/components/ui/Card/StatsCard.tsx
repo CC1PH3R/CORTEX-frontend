@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 import Card from './Card';
 import CardHeader from './CardHeader';
@@ -46,16 +45,3 @@ export default function StatsCard({
     </Card>
   );
 }
-
-StatsCard.propTypes = {
-  title: PropTypes.string.isRequired,
-  stats: PropTypes.arrayOf(
-    PropTypes.shape({
-      label: PropTypes.string.isRequired,
-      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-      icon: PropTypes.node
-    })
-  ).isRequired,
-  actions: PropTypes.node,
-  className: PropTypes.string
-};

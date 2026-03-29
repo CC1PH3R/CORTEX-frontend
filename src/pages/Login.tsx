@@ -87,7 +87,7 @@ const Login = () => {
         setError(result.message || '');
         setPassword('');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);
@@ -124,7 +124,7 @@ const Login = () => {
         setError(result.message || '');
         setOTP('');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsLoading(false);
@@ -153,7 +153,7 @@ const Login = () => {
       } else {
         setError(result.message || '');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setError('Failed to resend code. Please try again.');
     } finally {
       setIsLoading(false);

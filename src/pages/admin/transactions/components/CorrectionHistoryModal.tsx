@@ -2,8 +2,12 @@ import { History, User, Clock, FileText } from 'lucide-react';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import { Button } from '../../../../components/ui/Button';
 import { formatDate } from '../../../../utils/formatters';
+import type { Payment, PaymentCorrection } from '../../../../types/models';
 
-export default function CorrectionHistoryModal({ isOpen, payment, corrections, onClose }: any) {
+type PaymentForHistory = Pick<Payment, 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'correctedBillRefNumber'>;
+type PaymentCorrectionWithUser = PaymentCorrection & { corrector?: { username: string; email: string } };
+
+export default function CorrectionHistoryModal({ isOpen, payment, corrections = [], onClose }: { isOpen: boolean; payment?: PaymentForHistory | null; corrections?: PaymentCorrectionWithUser[]; onClose: () => void }) {
   if (!isOpen || !payment) return null;
 
   return (
@@ -61,7 +65,7 @@ export default function CorrectionHistoryModal({ isOpen, payment, corrections, o
             </div>
           ) : (
             <div className="space-y-4">
-              {corrections.map((correction: any, index: any) => (
+              {corrections.map((correction, index: number) => (
                 <div
                   key={correction.id}
                   className="relative pl-8 pb-6 border-l-2 border-gray-200 last:border-l-0 last:pb-0"
@@ -101,9 +105,9 @@ export default function CorrectionHistoryModal({ isOpen, payment, corrections, o
                         <User size={14} className="text-gray-400" />
                         <span className="text-gray-600">Corrected by:</span>
                         <span className="font-medium text-gray-900">
-                          {correction.corrector.username}
+                          {correction.corrector?.username || 'System'}
                         </span>
-                        <span className="text-gray-400">({correction.corrector.email})</span>
+                        {correction.corrector?.email && <span className="text-gray-400">({correction.corrector.email})</span>}
                       </div>
 
                       {/* Reason */}

@@ -15,6 +15,7 @@ import Button from '../../../components/ui/Button/Button';
 import EmptyState from '../../../components/ui/EmptyState';
 import { Input, Select } from '../../../components/ui/Form';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import type { Tenant, TenantStatus } from '../../../types/models';
 
 const TENANT_STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Status' },
@@ -32,7 +33,7 @@ const TenantList = () => {
   const toast = useToast();
 
   // State
-  const [tenants, setTenants] = useState<any[]>([]);
+  const [tenants, setTenants] = useState<Tenant[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -46,15 +47,15 @@ const TenantList = () => {
   const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
 
   // Confirm dialog state
-  const [confirmDialog, setConfirmDialog] = useState<any>({
+  const [confirmDialog, setConfirmDialog] = useState<{ open: boolean; title: string; message: string; onConfirm: (() => void) | null; variant: 'danger' | 'warning' | 'info'; confirmLabel: string; loading: boolean }>({
     open: false, title: '', message: '', variant: 'danger',
     confirmLabel: 'Confirm', onConfirm: null, loading: false,
   });
   const closeConfirmDialog = () =>
-    setConfirmDialog((prev: any) => ({ ...prev, open: false, loading: false }));
+    setConfirmDialog((prev) => ({ ...prev, open: false, loading: false }));
 
   // Modal state
-  const [selectedTenant, setSelectedTenant] = useState<any>(null);
+  const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
 
   useEffect(() => {
     loadTenants();
@@ -66,7 +67,7 @@ const TenantList = () => {
     setLoading(true);
 
     try {
-      const params: any = {
+      const params: Record<string, string | number> = {
         page: pagination.page,
         limit: pagination.limit
       };
@@ -87,7 +88,7 @@ const TenantList = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Load tenants error:', error);
       toast.error('Failed to load tenants');
     } finally {
@@ -108,7 +109,7 @@ const TenantList = () => {
     loadTenants();
   };
 
-  const handleTenantClick = (tenant: any) => {
+  const handleTenantClick = (tenant: Tenant) => {
     setSelectedTenant(tenant);
   };
 
@@ -116,11 +117,11 @@ const TenantList = () => {
     setSelectedTenant(null);
   };
 
-  const handleModalUpdate = () => {
+  const handleModalUpdate = async () => {
     loadTenants();
   };
 
-  const handleStatusChange = (tenantId: any, tenantName: any, newStatus: any) => {
+  const handleStatusChange = (tenantId: number, tenantName: string, newStatus: TenantStatus) => {
     const isSuspend = newStatus === 'SUSPENDED';
     setConfirmDialog({
       open: true,
@@ -135,8 +136,8 @@ const TenantList = () => {
     });
   };
 
-  const doStatusChange = async (tenantId: any, newStatus: any) => {
-    setConfirmDialog((prev: any) => ({ ...prev, loading: true }));
+  const doStatusChange = async (tenantId: number, newStatus: TenantStatus) => {
+    setConfirmDialog((prev) => ({ ...prev, loading: true }));
     setActionLoading(prev => ({ ...prev, [`status-${tenantId}`]: true }));
     try {
       const result = await tenantService.updateTenantStatus(tenantId, newStatus);
@@ -146,7 +147,7 @@ const TenantList = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Status change error:', error);
       toast.error('Failed to update tenant status');
     } finally {
@@ -155,7 +156,7 @@ const TenantList = () => {
     }
   };
 
-  const handleDelete = (tenantId: any, tenantName: any) => {
+  const handleDelete = (tenantId: number, tenantName: string) => {
     setConfirmDialog({
       open: true,
       title: 'Delete Tenant',
@@ -167,8 +168,8 @@ const TenantList = () => {
     });
   };
 
-  const doDelete = async (tenantId: any) => {
-    setConfirmDialog((prev: any) => ({ ...prev, loading: true }));
+  const doDelete = async (tenantId: number) => {
+    setConfirmDialog((prev) => ({ ...prev, loading: true }));
     setActionLoading(prev => ({ ...prev, [`delete-${tenantId}`]: true }));
     try {
       const result = await tenantService.deleteTenant(tenantId);
@@ -178,7 +179,7 @@ const TenantList = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Delete tenant error:', error);
       toast.error('Failed to delete tenant');
     } finally {
@@ -276,7 +277,7 @@ const TenantList = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {tenants.map((tenant: any) => (
+                {tenants.map((tenant) => (
                   <TableRow key={tenant.id} onClick={() => handleTenantClick(tenant)}>
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -303,7 +304,7 @@ const TenantList = () => {
                         {new Date(tenant.createdAt).toLocaleDateString()}
                       </span>
                     </TableCell>
-                    <TableCell align="center" onClick={((e: any) => e.stopPropagation()) as any}>
+                    <TableCell align="center">
                       <div className="flex items-center justify-center gap-2">
                         {tenant.status === 'ACTIVE' ? (
                           <Button

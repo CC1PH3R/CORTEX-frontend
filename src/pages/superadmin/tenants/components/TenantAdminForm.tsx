@@ -4,14 +4,21 @@ import { validateEmail, validateUsername, validatePassword, validateMatch } from
 import { FormField, Input } from '../../../../components/ui/Form';
 import Button from '../../../../components/ui/Button/Button';
 
+type TenantAdminData = {
+  adminUsername: string;
+  adminEmail: string;
+  adminPassword: string;
+  confirmPassword: string;
+};
+
 // Step 2: Create admin user for the tenant
-const TenantAdminForm = ({ data, onChange }: any) => {
+const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: (data: TenantAdminData) => void }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Password strength indicator
-  const getPasswordStrength = (password: any) => {
+  const getPasswordStrength = (password: string) => {
     if (!password) return { strength: 0, label: '', color: '' };
 
     let strength = 0;
@@ -33,7 +40,7 @@ const TenantAdminForm = ({ data, onChange }: any) => {
   };
 
   // Validate field
-  const validateField = (name: any, value: any) => {
+  const validateField = (name: string, value: string) => {
     const newErrors = { ...errors };
 
     switch (name) {
@@ -79,7 +86,7 @@ const TenantAdminForm = ({ data, onChange }: any) => {
     setErrors(newErrors);
   };
 
-  const handleChange = (e: any) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     onChange({ ...data, [name]: value });
     validateField(name, value);

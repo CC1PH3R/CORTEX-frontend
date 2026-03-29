@@ -8,6 +8,7 @@ import useToast from '../../../../hooks/useToast';
 import { StatusBadge } from '../../../../components/ui/Badge';
 import { StatCard } from '../../../../components/ui/Card';
 import Button from '../../../../components/ui/Button/Button';
+import type { Tenant } from '../../../../types/models';
 import { validateRequired, validateMinLength, validateMaxLength, validateNumber } from '../../../../utils/validators';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import { FormField, Input, Select } from '../../../../components/ui/Form';
@@ -22,7 +23,7 @@ const TENANT_STATUS_MAP = {
   SUSPENDED: { variant: 'warning', label: 'Suspended' },
 };
 
-const TenantDetailsModal = ({ tenant, onClose, onUpdate }: any) => {
+const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onClose: () => void; onUpdate?: () => Promise<void> }) => {
   const navigate = useNavigate();
   const toast = useToast();
   
@@ -57,7 +58,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: any) => {
   };
 
   // Validate field
-  const validateField = (name: any, value: any) => {
+  const validateField = (name: string, value: string) => {
     switch (name) {
       case 'displayName':
         return (
@@ -78,9 +79,9 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: any) => {
   };
 
   // Handle input change
-  const handleChange = (e: any) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
+    setFormData({ ...formData, [name]: name === 'pricePerClient' ? parseFloat(value) : value });
 
     // Clear error for this field
     if (errors[name]) {
@@ -107,10 +108,12 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: any) => {
 
   // Save changes
   const handleSave = async () => {
-    // Validate all fields
+  // Validate all fields
     const newErrors: Record<string, string> = {};
     Object.keys(formData).forEach(key => {
-      const error = validateField(key, (formData as any)[key]);
+      const value = (formData as Record<string, string | number>)[key];
+      const stringValue = typeof value === 'number' ? String(value) : value;
+      const error = validateField(key, stringValue);
       if (error) {
         newErrors[key] = error;
       }
@@ -141,7 +144,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: any) => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Update tenant error:', error);
       toast.error('Failed to update tenant');
     } finally {

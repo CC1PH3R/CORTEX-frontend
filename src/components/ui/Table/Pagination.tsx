@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Button from '../Button/Button';
 
@@ -122,12 +121,3 @@ export default function Pagination({
     </div>
   );
 }
-
-Pagination.propTypes = {
-  currentPage: PropTypes.number.isRequired,
-  totalPages: PropTypes.number.isRequired,
-  totalItems: PropTypes.number.isRequired,
-  itemsPerPage: PropTypes.number.isRequired,
-  onPageChange: PropTypes.func.isRequired,
-  className: PropTypes.string
-};

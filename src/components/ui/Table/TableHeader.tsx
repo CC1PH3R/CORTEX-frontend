@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface TableHeaderProps {
@@ -16,8 +15,3 @@ export default function TableHeader({
     </thead>
   );
 }
-
-TableHeader.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

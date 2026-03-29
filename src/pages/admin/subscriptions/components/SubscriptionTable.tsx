@@ -9,7 +9,10 @@ import usePagination from '../../../../hooks/usePagination';
 import useSearch from '../../../../hooks/useSearch';
 import { formatDate, getDaysRemaining } from '../../../../utils/formatters';
 
-const STATUS_CONFIG = {
+import type { Subscription } from '../../../../types/models';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+
+const STATUS_CONFIG: Record<string, { variant: BadgeVariant; label: string }> = {
   ACTIVE:             { variant: 'success', label: 'Active' },
   PENDING_ACTIVATION: { variant: 'warning', label: 'Pending Activation' },
   EXPIRED:            { variant: 'default', label: 'Expired' },
@@ -21,7 +24,18 @@ export default function SubscriptionTable({
   dateRange, onDateRangeChange,
   customStartDate, onCustomStartChange,
   customEndDate, onCustomEndChange,
-}: any) {
+}: {
+  subscriptions: Subscription[];
+  loading: boolean;
+  statusFilter: string;
+  onStatusChange: (v: string) => void;
+  dateRange: string;
+  onDateRangeChange: (v: string) => void;
+  customStartDate: string;
+  onCustomStartChange: (v: string) => void;
+  customEndDate: string;
+  onCustomEndChange: (v: string) => void;
+}) {
   const safeData = useMemo(
     () => (Array.isArray(subscriptions) ? subscriptions : []),
     [subscriptions]
@@ -134,10 +148,10 @@ export default function SubscriptionTable({
                 </td>
               </tr>
             ) : (
-              paginatedData.map((sub: any) => {
-                const daysRemaining = getDaysRemaining(sub.endDate);
-                const isExpiringSoon = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
-                const statusCfg = (STATUS_CONFIG as any)[sub.status] || { variant: 'default', label: sub.status || 'UNKNOWN' };
+paginatedData.map((sub: Subscription) => {
+                  const daysRemaining = getDaysRemaining(sub.endDate);
+                  const isExpiringSoon = daysRemaining !== null && daysRemaining <= 7 && daysRemaining > 0;
+                  const statusCfg = STATUS_CONFIG[sub.status] || { variant: 'default', label: sub.status || 'UNKNOWN' };
 
                 return (
                   <tr key={sub.id} className="hover:bg-gray-50 transition-colors">

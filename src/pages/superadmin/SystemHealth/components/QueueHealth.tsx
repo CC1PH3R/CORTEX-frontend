@@ -1,7 +1,10 @@
 import { Card, CardHeader, CardBody, StatCard } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 
-const QueueHealth = ({ data }: any) => {
+type QueueHealthData = { queues: { name: string; description: string; health: string; stats: { total: number; active: number; waiting: number; delayed: number; failed: number; completed: number } }[]; redis: { connected: boolean; status: string }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number; healthStatus: string }; alerts?: { severity: string; queue: string; message: string }[]; timestamp?: string };
+
+const QueueHealth = ({ data }: { data?: QueueHealthData }) => {
   if (!data) {
     return (
       <Card>
@@ -11,13 +14,13 @@ const QueueHealth = ({ data }: any) => {
     );
   }
 
-  const getHealthVariant = (health: any) => {
-    if (health === 'healthy') return 'success';
-    if (health === 'warning') return 'warning';
-    return 'danger';
+  const getHealthVariant = (health: string) => {
+    if (health === 'healthy') return 'success' as BadgeVariant;
+    if (health === 'warning') return 'warning' as BadgeVariant;
+    return 'danger' as BadgeVariant;
   };
 
-  const formatNumber = (num: any) => {
+  const formatNumber = (num: number) => {
     return new Intl.NumberFormat().format(num || 0);
   };
 
@@ -50,7 +53,7 @@ const QueueHealth = ({ data }: any) => {
             <StatCard label="Waiting" value={formatNumber(data.summary.totalWaiting)} color="amber" />
             <StatCard label="Delayed" value={formatNumber(data.summary.totalDelayed)} color="purple" />
             <StatCard label="Failed" value={formatNumber(data.summary.totalFailed)} color="red" />
-            <StatCard label="Completed" value={formatNumber(queues.reduce((s: any, q: any) => s + (q.stats?.completed || 0), 0))} color="gray" />
+            <StatCard label="Completed" value={formatNumber(queues.reduce((s: number, q) => s + (q.stats?.completed || 0), 0))} color="gray" />
           </div>
         )}
 
@@ -58,7 +61,7 @@ const QueueHealth = ({ data }: any) => {
           {queues.length === 0 ? (
             <div className="col-span-full text-center py-8 text-gray-500">No queues configured</div>
           ) : (
-            queues.map((queue: any, index: any) => (
+            queues.map((queue: { name: string; description: string; health: string; stats: { total: number; active: number; waiting: number; delayed: number; failed: number; completed: number } }, index: number) => (
               <Card key={index} className="hover:shadow-md transition-shadow">
                 <CardBody>
                   <div className="flex items-start justify-between mb-3">
@@ -76,7 +79,12 @@ const QueueHealth = ({ data }: any) => {
                         <span className="font-semibold text-gray-900">{formatNumber(queue.stats.total)}</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100">
-                        {[['Active', queue.stats.active, 'text-green-600'], ['Waiting', queue.stats.waiting, 'text-yellow-600'], ['Delayed', queue.stats.delayed, 'text-purple-600'], ['Failed', queue.stats.failed, 'text-red-600']].map(([label, val, cls]) => (
+                        {([
+                          ['Active', queue.stats.active, 'text-green-600'],
+                          ['Waiting', queue.stats.waiting, 'text-yellow-600'],
+                          ['Delayed', queue.stats.delayed, 'text-purple-600'],
+                          ['Failed', queue.stats.failed, 'text-red-600']
+                        ] as Array<[string, number, string]>).map(([label, val, cls]) => (
                           <div key={label} className="flex justify-between text-xs">
                             <span className="text-gray-500">{label}:</span>
                             <span className={`font-medium ${val > 0 ? cls : 'text-gray-600'}`}>{val}</span>
@@ -107,7 +115,7 @@ const QueueHealth = ({ data }: any) => {
             <CardBody>
               <h3 className="text-sm font-semibold text-yellow-800 mb-2">Alerts</h3>
               <ul className="space-y-1">
-                {data.alerts.map((alert: any, index: any) => (
+                {data.alerts.map((alert, index: number) => (
                   <li key={index} className="text-sm text-yellow-700 flex items-start gap-1">
                     <Badge variant="warning" className="mt-0.5 shrink-0">{alert.severity}</Badge>
                     <span>{alert.queue}: {alert.message}</span>

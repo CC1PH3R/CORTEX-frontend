@@ -42,6 +42,7 @@ export interface Tenant {
   pricePerClient: number;
   createdAt: string;
   updatedAt: string;
+  _count?: { users: number; clients: number; packages: number };
 }
 
 export interface Client {
@@ -285,4 +286,32 @@ export interface LegalAcceptance {
   acceptedAt: string;
   ipAddress: string;
   userAgent: string | null;
+}
+
+// Tenant Configuration Types
+export interface MikrotikCredentials {
+  routerId: string;
+  host?: string;
+  port?: number;
+  username?: string;
+  password?: string;
+}
+
+export interface MpesaCredentials {
+  env: string;
+  consumerKey: string;
+  consumerSecret: string;
+  shortcode?: string;
+}
+
+export interface AfricasTalkingCredentials {
+  apiKey: string;
+  username: string;
+  senderId?: string;
+}
+
+export interface TenantCredentialsData {
+  mikrotik: MikrotikCredentials;
+  mpesa: MpesaCredentials;
+  africastalking: AfricasTalkingCredentials;
 }

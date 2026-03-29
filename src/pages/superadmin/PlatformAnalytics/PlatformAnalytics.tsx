@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { analyticsService } from '../../../services/superadmin';
 import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -9,10 +10,19 @@ import AnalyticsSummaryCard from './components/AnalyticsSummaryCard';
 import TenantGrowthChart from './components/TenantGrowthChart';
 import MetricsGrid from './components/MetricsGrid';
 import { RefreshCw, TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
+import type { PlatformAnalyticsData } from '../../../types/api';
+
+type SummaryCard = {
+  label: string;
+  value: string | number;
+  subLabel?: string;
+  icon: ReactNode;
+  color: 'blue' | 'green' | 'amber' | 'gray' | 'red' | 'purple' | 'orange';
+};
 
 const PlatformAnalytics = () => {
   const toast = useToast();
-  const [analytics, setAnalytics] = useState<any>(null);
+  const [analytics, setAnalytics] = useState<PlatformAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -60,7 +70,7 @@ const PlatformAnalytics = () => {
     ? Math.round(overview.activeClients / overview.activeTenants)
     : 0;
 
-  const summaryCards = [
+  const summaryCards: SummaryCard[] = [
     {
       label: 'Total Tenants',
       value: overview.totalTenants,
@@ -112,7 +122,7 @@ const PlatformAnalytics = () => {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {summaryCards.map((card, index) => (
-          <AnalyticsSummaryCard key={index} {...card as any} />
+          <AnalyticsSummaryCard key={index} {...card} />
         ))}
       </div>
 

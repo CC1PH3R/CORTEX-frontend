@@ -1,7 +1,7 @@
 import { Database } from 'lucide-react';
 import { Card, CardHeader, CardBody, StatCard } from '../../../../components/ui/Card';
 
-const DatabaseStats = ({ data }: any) => {
+const DatabaseStats = ({ data }: { data?: { tables?: Record<string, number>; total: number } }) => {
   if (!data) {
     return (
       <Card>
@@ -11,7 +11,7 @@ const DatabaseStats = ({ data }: any) => {
     );
   }
 
-  const formatNumber = (num: any) => {
+  const formatNumber = (num: number) => {
     return new Intl.NumberFormat().format(num || 0);
   };
 
@@ -22,7 +22,7 @@ const DatabaseStats = ({ data }: any) => {
   })) : [];
 
   // Sort by count descending
-  tablesArray.sort((a: any, b: any) => b.count - a.count);
+  tablesArray.sort((a: { count: number }, b: { count: number }) => b.count - a.count);
 
   return (
     <Card>

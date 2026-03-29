@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Search, X } from 'lucide-react';
 
 interface SearchInputProps {
@@ -54,12 +53,3 @@ export default function SearchInput({
     </div>
   );
 }
-
-SearchInput.propTypes = {
-  value: PropTypes.string.isRequired,
-  onChange: PropTypes.func.isRequired,
-  onClear: PropTypes.func,
-  placeholder: PropTypes.string,
-  disabled: PropTypes.bool,
-  className: PropTypes.string
-};

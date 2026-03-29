@@ -5,11 +5,15 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../componen
 import { Button } from '../../../../components/ui/Button';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 import { FormField } from '../../../../components/ui/Form';
+import type { Client, Payment } from '../../../../types/models';
 
-export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: any) {
+type PaymentForFix = Pick<Payment, 'id' | 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'phone'>;
+type PreviewClient = Client & { package?: { displayName?: string | null; profileName?: string } | null };
+
+export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: { isOpen: boolean; payment?: PaymentForFix | null; onClose: () => void; onSubmit: (billRef: string, reason: string) => Promise<void> }) {
   const [correctedBillRef, setCorrectedBillRef] = useState('');
   const [reason, setReason] = useState('');
-  const [clientPreview, setClientPreview] = useState<any>(null);
+  const [clientPreview, setClientPreview] = useState<PreviewClient | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
 
@@ -36,15 +40,15 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
     return () => clearTimeout(timer);
   }, [correctedBillRef]);
 
-  const searchClient = async (account: any) => {
+  const searchClient = async (account: string) => {
     setSearching(true);
     setError('');
     try {
       const response = await ClientService.searchByAccount(account);
-      const clients = response.data || [];
+      const clients = (response.data as PreviewClient[]) || [];
       
       // Find exact match
-      const exactMatch = clients.find((c: any) => 
+      const exactMatch = clients.find((c) => 
         c.account.toUpperCase() === account.toUpperCase()
       );
 

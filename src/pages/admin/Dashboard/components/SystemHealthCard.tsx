@@ -6,7 +6,7 @@
  * @param {Object} healthData - Health data object from API
  * Expected structure: { status, timestamp, uptime, database, lastActivity, warnings }
  */
-const SystemHealthCard = ({ healthData }: any) => {
+const SystemHealthCard = ({ healthData }: { healthData?: { status: string; timestamp: string; uptime?: string; database?: Record<string, unknown>; lastActivity?: { payment?: string; subscription?: string; clientSync?: string }; warnings?: string[] } }) => {
   // Loading state
   if (!healthData) {
     return (
@@ -25,7 +25,7 @@ const SystemHealthCard = ({ healthData }: any) => {
   /**
    * Get status configuration (color, icon, label)
    */
-  const getStatusConfig = (status: any) => {
+  const getStatusConfig = (status: string) => {
     switch (status?.toLowerCase()) {
       case 'operational':
         return {
@@ -78,7 +78,7 @@ const SystemHealthCard = ({ healthData }: any) => {
   /**
    * Format timestamp to human-readable format
    */
-  const formatTimestamp = (timestamp: any) => {
+  const formatTimestamp = (timestamp: string) => {
     if (!timestamp) return 'N/A';
     
     try {
@@ -94,7 +94,7 @@ const SystemHealthCard = ({ healthData }: any) => {
         minute: '2-digit',
         hour12: true
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       return 'Invalid Date';
     }
   };
@@ -102,7 +102,7 @@ const SystemHealthCard = ({ healthData }: any) => {
   /**
    * Calculate time since last activity
    */
-  const getTimeSince = (timestamp: any) => {
+  const getTimeSince = (timestamp: string) => {
     if (!timestamp) return null;
     
     try {
@@ -118,7 +118,7 @@ const SystemHealthCard = ({ healthData }: any) => {
       if (diffMins < 60) return `${diffMins}m ago`;
       if (diffHours < 24) return `${diffHours}h ago`;
       return `${diffDays}d ago`;
-    } catch (error: any) {
+    } catch (error: unknown) {
       return null;
     }
   };
@@ -201,7 +201,7 @@ const SystemHealthCard = ({ healthData }: any) => {
             </h4>
           </div>
           <ul className="space-y-2">
-            {healthData.warnings.map((warning: any, index: any) => (
+            {healthData.warnings.map((warning: string, index: number) => (
               <li 
                 key={index} 
                 className="flex items-start p-2 bg-yellow-50 border border-yellow-100 rounded text-xs text-yellow-800"

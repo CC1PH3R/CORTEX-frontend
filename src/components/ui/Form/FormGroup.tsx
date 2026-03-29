@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface FormGroupProps {
@@ -33,10 +32,3 @@ export default function FormGroup({
     </div>
   );
 }
-
-FormGroup.propTypes = {
-  title: PropTypes.string,
-  description: PropTypes.string,
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

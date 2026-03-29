@@ -8,13 +8,14 @@ import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
 import useSearch from '../../../../hooks/useSearch';
 import { formatDate } from '../../../../utils/formatters';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 
 const STATUS_CONFIG = {
   SENT:   { variant: 'success', label: 'Sent' },
   FAILED: { variant: 'danger',  label: 'Failed' },
-};
+} as const satisfies Record<string, { variant: BadgeVariant; label: string }>;
 
-export default function SMSTable({ messages = [], loading = false }: any) {
+export default function SMSTable({ messages = [], loading = false }: { messages?: { id: number; recipient: string; message: string; status: string; createdAt: string }[]; loading?: boolean }) {
   const [statusFilter, setStatusFilter] = useState('all');
 
   const { searchTerm, setSearchTerm, clearSearch, filteredData: searched } = useSearch(
@@ -92,8 +93,8 @@ export default function SMSTable({ messages = [], loading = false }: any) {
                 </td>
               </tr>
             ) : (
-              paginatedData.map((sms: any) => {
-                const cfg = (STATUS_CONFIG as any)[sms.status] || { variant: 'default', label: sms.status };
+              paginatedData.map((sms) => {
+                const cfg = STATUS_CONFIG[sms.status as keyof typeof STATUS_CONFIG] || { variant: 'default' as BadgeVariant, label: sms.status };
                 return (
                   <tr key={sms.id} className="hover:bg-gray-50 transition-colors">
                     <td className="px-5 py-3 whitespace-nowrap text-sm font-medium text-gray-900">

@@ -84,10 +84,12 @@ export interface UpdatePackageRequest {
 
 // Payment Operations
 export interface ManualPaymentRequest {
-  clientId: number;
+  clientId?: number;
   amount: number;
   mpesaCode: string;
+  name?: string;
   phone?: string;
+  billRefNumber?: string;
 }
 
 export interface PaymentCorrectionRequest {
@@ -191,4 +193,185 @@ export interface PackageRevenueItem {
   revenue: number;
   subscriptionCount: number;
   activeSubscriptions: number;
+}
+
+// Admin Dashboard Financials
+export interface DashboardFinancials {
+  summary: {
+    totalRevenue?: number;
+    averageDaily?: number;
+    totalPayments?: number;
+    peakDay?: { revenue: number; date: string };
+  };
+  dailyData: FinancialReportDay[];
+}
+
+// Admin System Health
+export interface AdminSystemHealth {
+  status: string;
+  timestamp: string;
+  uptime?: string;
+  database?: { status?: string; [key: string]: unknown };
+  lastActivity?: {
+    payment?: string;
+    subscription?: string;
+    clientSync?: string;
+  };
+  warnings?: string[];
+}
+
+// Activity Log Stats
+export interface ActivityLogStats {
+  totalLogins: number;
+  failedLogins: number;
+  successRate: number;
+  period: string;
+}
+
+// Account / Billing types (admin)
+export interface AccountInfo {
+  username: string;
+  email: string;
+  role: string;
+  createdAt: string;
+}
+
+export interface CurrentBillingData {
+  status: string;
+  period: { month: string; start: string; end: string };
+  activeClients: number;
+  pricePerClient: number;
+  totalAmount: number;
+  finalizedAt?: string;
+}
+
+export interface BillingSummaryData {
+  totalBilled: number;
+  monthsTracked: number;
+  avgClientsPerMonth: number;
+  trend?: { clientChange: number; amountChange: number };
+}
+
+export interface BillingHistoryItem {
+  id: number;
+  period: string;
+  startDate: string;
+  endDate: string;
+  activeClients: number;
+  pricePerClient: number;
+  totalAmount: number;
+  finalizedAt: string;
+}
+
+// SuperAdmin Platform Metrics
+export interface PlatformMetrics {
+  totalTenants: number;
+  activeTenants: number;
+  suspendedTenants: number;
+  totalClients: number;
+  activeClients: number;
+  monthlyRevenue: number;
+  totalPayments: number;
+  totalUsers: number;
+  tenantGrowth?: number;
+}
+
+// SuperAdmin System Health
+export interface SuperAdminSystemHealth {
+  status: string;
+  timestamp: string;
+  uptime?: string;
+  database?: {
+    status: string;
+    tenants?: number;
+    users?: number;
+    clients?: number;
+  };
+  memory?: {
+    heapUsed: string;
+    heapTotal: string;
+    rss: string;
+  };
+}
+
+// Tenant Billing
+export interface TenantBillingItem {
+  tenantId: number;
+  tenantName: string;
+  status: string;
+  activeClients: number;
+  pricePerClient: number;
+  monthlyAmount: number;
+  previousMonthAmount?: number;
+}
+
+export interface BillingOverviewData {
+  summary: {
+    totalRevenue: number;
+    totalTenants: number;
+    totalActiveClients: number;
+    averageRevenuePerTenant: number;
+    growth?: number;
+  };
+  tenants: TenantBillingItem[];
+}
+
+// Platform Analytics
+export interface TenantGrowthItem {
+  createdAt: string;
+  _count: number;
+}
+
+export interface PlatformAnalyticsOverview {
+  totalTenants: number;
+  activeTenants: number;
+  suspendedTenants: number;
+  totalClients: number;
+  activeClients: number;
+  monthlyRevenue: number;
+  totalPayments: number;
+  totalUsers: number;
+}
+
+export interface PlatformAnalyticsData {
+  overview: PlatformAnalyticsOverview;
+  growth: TenantGrowthItem[];
+}
+
+// Queue Health
+export interface QueueStats {
+  total: number;
+  active: number;
+  waiting: number;
+  delayed: number;
+  failed: number;
+  completed: number;
+}
+
+export interface QueueItem {
+  name: string;
+  description?: string;
+  health: string;
+  stats: QueueStats;
+}
+
+export interface QueueAlert {
+  severity: string;
+  queue: string;
+  message: string;
+}
+
+export interface QueueHealthData {
+  queues: QueueItem[];
+  redis: { connected: boolean; status: string };
+  summary: {
+    totalJobs: number;
+    totalActive: number;
+    totalWaiting: number;
+    totalDelayed: number;
+    totalFailed: number;
+    healthStatus: string;
+  };
+  alerts?: QueueAlert[];
+  timestamp?: string;
 }

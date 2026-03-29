@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 
-export default function useSearch<T extends Record<string, unknown>>(data: T[], searchKeys: string[] = []) {
+export default function useSearch<T extends object>(data: T[], searchKeys: string[] = []) {
   const [searchTerm, setSearchTerm] = useState('');
 
   const filteredData = useMemo(() => {
@@ -22,7 +22,7 @@ export default function useSearch<T extends Record<string, unknown>>(data: T[], 
       }
 
       return searchKeys.some(key => {
-        let value: unknown = item[key];
+        let value: unknown = (item as Record<string, unknown>)[key];
 
         if (key.includes('.')) {
           const keys = key.split('.');

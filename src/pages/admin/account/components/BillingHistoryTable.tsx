@@ -2,7 +2,7 @@ import { Calendar, Users, DollarSign } from 'lucide-react';
 import EmptyState from '../../../../components/ui/EmptyState';
 import { formatDate } from '../../../../utils/formatters';
 
-const BillingHistoryTable = ({ history, loading }: any) => {
+const BillingHistoryTable = ({ history, loading }: { history?: { id: number; period: string; startDate: string; endDate: string; activeClients: number; pricePerClient: number; totalAmount: number; finalizedAt: string }[]; loading?: boolean }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
@@ -53,7 +53,7 @@ const BillingHistoryTable = ({ history, loading }: any) => {
             </tr>
           </thead>
           <tbody>
-            {history.map((cycle: any) => (
+            {history.map((cycle) => (
               <tr key={cycle.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                 {/* Period */}
                 <td className="py-4 px-4">
@@ -111,7 +111,7 @@ const BillingHistoryTable = ({ history, loading }: any) => {
           </span>
           <span className="text-gray-600">
             Total: <span className="font-semibold text-gray-900">
-              KES {history.reduce((sum: any, cycle: any) => sum + cycle.totalAmount, 0).toLocaleString()}
+              KES {history.reduce((sum: number, cycle: { totalAmount: number }) => sum + cycle.totalAmount, 0).toLocaleString()}
             </span>
           </span>
         </div>

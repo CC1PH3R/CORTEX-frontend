@@ -5,7 +5,7 @@ import Button from '../../../../components/ui/Button/Button';
 import { Badge } from '../../../../components/ui/Badge';
 import { FormField, Input, Select } from '../../../../components/ui/Form';
 
-const AuditLogFilters = ({ filters, onFilterChange, loading }: any) => {
+const AuditLogFilters = ({ filters, onFilterChange, loading }: { filters: { tenantId: string; eventType: string; success: string; search: string }; onFilterChange: (filters: Record<string, string>) => void; loading?: boolean }) => {
   const [localFilters, setLocalFilters] = useState(filters);
   const [showFilters, setShowFilters] = useState(true);
 
@@ -31,8 +31,8 @@ const AuditLogFilters = ({ filters, onFilterChange, loading }: any) => {
     { value: 'false', label: 'Failed Only' }
   ];
 
-  const handleInputChange = (field: any, value: any) => {
-    setLocalFilters((prev: any) => ({ ...prev, [field]: value }));
+  const handleInputChange = (field: string, value: string | number) => {
+    setLocalFilters((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleApplyFilters = () => {
