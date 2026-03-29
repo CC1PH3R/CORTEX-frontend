@@ -21,8 +21,8 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": false,
 
-    /* Allow JS during incremental migration */
-    "allowJs": true,
+    /* No JS source files remain — migration complete */
+    "allowJs": false,
     "checkJs": false,
 
     /* Paths */

@@ -6,8 +6,10 @@ import useToast from '../../../../hooks/useToast';
 import { Button } from '../../../../components/ui/Button';
 import ClientService from '../../../../services/admin/client.service';
 import PackageService from '../../../../services/admin/package.service';
+import type { Package, Client } from '../../../../types/models';
+import type { CreateClientRequest } from '../../../../types/api';
 
-export default function ClientForm({ isOpen = false, client = null, onClose, onSuccess }: any) {
+export default function ClientForm({ isOpen = false, client = null, onClose, onSuccess }: { isOpen?: boolean; client?: Client | null; onClose: () => void; onSuccess: () => void }) {
   const toast = useToast();
   const isEditMode = !!client;
 
@@ -21,7 +23,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
     service: client?.service || 'pppoe'
   });
 
-  const [packages, setPackages] = useState<any[]>([]);
+  const [packages, setPackages] = useState<Package[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -50,7 +52,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
     try {
       const data = await PackageService.getAll();
       setPackages(data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching packages:', error);
       setError('Failed to load packages. Please refresh the page.');
     }
@@ -126,13 +128,13 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
       if (isEditMode) {
         // Update existing client
         const updateData = {
-          username: formData.username || null,
-          phone: formData.phone || null,
-          location: formData.location || null,
+          username: formData.username || undefined,
+          phone: formData.phone || undefined,
+          location: formData.location || undefined,
           packageId: parseInt(formData.packageId)
         };
 
-        await ClientService.update(client.id, updateData);
+        await ClientService.update(client!.id!, updateData);
         toast.success('Client updated successfully');
       } else {
         // Create new client
@@ -144,21 +146,22 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
           location: formData.location || null,
           packageId: parseInt(formData.packageId),
           service: formData.service
-        } as any);
+        } as CreateClientRequest);
         toast.success('Client created successfully');
       }
       
       onSuccess();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(`Error ${isEditMode ? 'updating' : 'creating'} client:`, error);
+      const err = error as { response?: { status?: number; data?: { error?: string; message?: string; field?: string; errors?: Array<{ path?: string; msg?: string }> } } };
       
       // Handle validation errors from backend (express-validator)
-      if (error.response?.data?.errors && Array.isArray(error.response.data.errors)) {
+      if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
         const backendErrors: Record<string, string> = {};
-        error.response.data.errors.forEach((err: any) => {
+        err.response.data.errors.forEach((e) => {
           // Map express-validator errors to form fields
-          if (err.path) {
-            backendErrors[err.path] = err.msg;
+          if (e.path) {
+            backendErrors[e.path] = e.msg ?? '';
           }
         });
         
@@ -170,16 +173,16 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
       }
       
       // Handle 403 Forbidden - Active subscription block
-      if (error.response?.status === 403) {
-        const message = error.response.data?.message || 'Cannot change package while client has an active subscription';
+      if (err.response?.status === 403) {
+        const message = err.response.data?.message || 'Cannot change package while client has an active subscription';
         setError(message);
         return;
       }
       
       // Handle specific error messages with field highlighting
-      if (error.response?.data?.error) {
-        const errorMsg = error.response.data.error;
-        const errorField = error.response.data.field; // Backend can hint which field has the error
+      if (err.response?.data?.error) {
+        const errorMsg = err.response.data.error;
+        const errorField = err.response.data.field; // Backend can hint which field has the error
         
         // If backend provides field hint, use it
         if (errorField) {
@@ -204,9 +207,9 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
         } else {
           setError(errorMsg);
         }
-      } else if (error.response?.status === 409) {
+      } else if (err.response?.status === 409) {
         // Conflict - likely duplicate account or phone
-        const errorMsg = error.response?.data?.error || 'Client already exists or phone number is in use';
+        const errorMsg = err.response?.data?.error || 'Client already exists or phone number is in use';
         if (errorMsg.toLowerCase().includes('phone')) {
           setFieldErrors({ phone: errorMsg });
           setError('Please correct the highlighted field');
@@ -216,7 +219,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
         } else {
           setError(errorMsg);
         }
-      } else if (error.response?.status === 404) {
+      } else if (err.response?.status === 404) {
         setFieldErrors({ packageId: 'Package not found' });
         setError('Please select a different package.');
       } else {
@@ -440,7 +443,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 }`}
               >
                 <option value="">Select a package</option>
-                {packages.map((pkg: any) => (
+                {packages.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
                     {pkg.displayName || pkg.profileName || 'Unknown Package'} | {pkg.speed}Mbps - Ksh {pkg.price}
                   </option>

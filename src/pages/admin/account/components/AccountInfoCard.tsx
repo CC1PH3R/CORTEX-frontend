@@ -7,7 +7,7 @@ const ROLE_COLORS = {
   DEFAULT:     'bg-gray-100 text-gray-700',
 };
 
-const AccountInfoCard = ({ accountInfo, loading }: any) => {
+const AccountInfoCard = ({ accountInfo, loading }: { accountInfo?: { username: string; email: string; role: string; createdAt: string }; loading?: boolean }) => {
   if (loading) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
@@ -34,7 +34,7 @@ const AccountInfoCard = ({ accountInfo, loading }: any) => {
 
   const initial = (accountInfo.username?.[0] ?? '?').toUpperCase();
   const roleKey = accountInfo.role?.toUpperCase();
-  const roleColor = (ROLE_COLORS as any)[roleKey] ?? ROLE_COLORS.DEFAULT;
+  const roleColor = (ROLE_COLORS as Record<string, string>)[roleKey] ?? ROLE_COLORS.DEFAULT;
 
   const infoItems = [
     { icon: Mail,     label: 'Email',           value: accountInfo.email },
@@ -59,7 +59,7 @@ const AccountInfoCard = ({ accountInfo, loading }: any) => {
 
       {/* Info grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {infoItems.map((item: any) => (
+        {infoItems.map((item) => (
           <div key={item.label} className="flex items-start gap-2.5">
             <div className="p-1.5 bg-gray-100 rounded-md mt-0.5">
               <item.icon size={14} className="text-gray-500" />

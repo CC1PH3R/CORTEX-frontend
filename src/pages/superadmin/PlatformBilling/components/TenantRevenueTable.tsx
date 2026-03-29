@@ -5,14 +5,29 @@ import { StatusBadge } from '../../../../components/ui/Badge';
 import Button from '../../../../components/ui/Button/Button';
 import EmptyState from '../../../../components/ui/EmptyState';
 
+type StatusBadgeConfig = {
+  variant: string;
+  icon?: React.ReactNode;
+  label: string;
+};
+
 const STATUS_BADGE_MAP = {
   SUSPENDED: { variant: 'warning', label: 'Suspended', icon: null },
   CANCELLED: { variant: 'danger',  label: 'Cancelled', icon: null },
+} as const satisfies Record<string, StatusBadgeConfig>;
+
+type RevenueTenant = {
+  tenantId: number;
+  tenantName: string;
+  status: string;
+  activeClients: number;
+  pricePerClient: number;
+  monthlyAmount: number;
 };
 
-const TenantRevenueTable = ({ tenants, onViewDetails }: any) => {
-  const sortedTenants = [...tenants].sort((a: any, b: any) => b.monthlyAmount - a.monthlyAmount);
-  const totalRevenue = tenants.reduce((sum: any, t: any) => sum + t.monthlyAmount, 0);
+const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant[]; onViewDetails: (tenant: RevenueTenant) => void }) => {
+  const sortedTenants = [...tenants].sort((a, b) => b.monthlyAmount - a.monthlyAmount);
+  const totalRevenue = tenants.reduce((sum: number, t) => sum + t.monthlyAmount, 0);
 
   return (
     <Card>
@@ -37,7 +52,7 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: any) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sortedTenants.map((tenant: any) => (
+                {sortedTenants.map((tenant) => (
                   <TableRow key={tenant.tenantId} className="hover:bg-gray-50">
                     <TableCell>
                       <p className="text-sm font-medium text-gray-900">{tenant.tenantName}</p>

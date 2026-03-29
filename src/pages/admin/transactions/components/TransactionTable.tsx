@@ -9,6 +9,8 @@ import useSearch from '../../../../hooks/useSearch';
 import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
 import { formatDate } from '../../../../utils/formatters';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import type { ReactNode } from 'react';
 
 const ITEMS_PER_PAGE = 50;
 
@@ -17,9 +19,24 @@ const STATUS_CONFIG = {
   APPLIED_TO_CREDIT: { variant: 'info',    icon: <Wallet size={12} />,      label: 'Applied to Credit' },
   PENDING:           { variant: 'warning', icon: <Clock size={12} />,        label: 'Pending' },
   STUCK:             { variant: 'danger',  icon: <AlertCircle size={12} />,  label: 'Stuck' },
+} as const satisfies Record<string, { variant: BadgeVariant; icon: ReactNode; label: string }>;
+
+const _statusConfigTypeGuard: Record<string, { variant: BadgeVariant; icon: ReactNode; label: string }> = STATUS_CONFIG;
+
+export type TransactionRow = {
+  id: number;
+  createdAt: string;
+  mpesaCode: string;
+  amount: number;
+  billRefNumber: string | null;
+  correctedBillRefNumber: string | null;
+  phone: string | null;
+  name: string;
+  status: 'COMPLETED' | 'APPLIED_TO_CREDIT' | 'PENDING' | 'STUCK' | string;
+  corrections?: unknown[];
 };
 
-export default function TransactionTable({ transactions, onFixPayment, onViewHistory, initialFilter, loading }: any) {
+export default function TransactionTable({ transactions = [], onFixPayment, onViewHistory, initialFilter, loading }: { transactions?: TransactionRow[]; onFixPayment?: (payment: TransactionRow) => void; onViewHistory?: (payment: TransactionRow) => void; initialFilter?: string; loading?: boolean }) {
   const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
@@ -30,17 +47,17 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
 
   const tabCounts = useMemo(() => ({
     all:       transactions.length,
-    completed: transactions.filter((t: any) => t.status === 'COMPLETED').length,
-    applied:   transactions.filter((t: any) => t.status === 'APPLIED_TO_CREDIT').length,
-    pending:   transactions.filter((t: any) => t.status === 'PENDING').length,
-    stuck:     transactions.filter((t: any) => t.status === 'STUCK').length,
+    completed: transactions.filter((t) => t.status === 'COMPLETED').length,
+    applied:   transactions.filter((t) => t.status === 'APPLIED_TO_CREDIT').length,
+    pending:   transactions.filter((t) => t.status === 'PENDING').length,
+    stuck:     transactions.filter((t) => t.status === 'STUCK').length,
   }), [transactions]);
 
   const tabFiltered = useMemo(() => {
     switch (activeTab) {
-      case 'completed': return transactions.filter((t: any) => t.status === 'COMPLETED' || t.status === 'APPLIED_TO_CREDIT');
-      case 'pending':   return transactions.filter((t: any) => t.status === 'PENDING');
-      case 'stuck':     return transactions.filter((t: any) => t.status === 'STUCK');
+      case 'completed': return transactions.filter((t) => t.status === 'COMPLETED' || t.status === 'APPLIED_TO_CREDIT');
+      case 'pending':   return transactions.filter((t) => t.status === 'PENDING');
+      case 'stuck':     return transactions.filter((t) => t.status === 'STUCK');
       default:          return transactions;
     }
   }, [transactions, activeTab]);
@@ -154,7 +171,7 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
                 </td>
               </tr>
             ) : (
-              paginatedData.map((txn: any) => (
+              paginatedData.map((txn) => (
                 <tr key={txn.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {formatDate(txn.createdAt)}
@@ -185,7 +202,7 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {(() => {
-                      const cfg = (STATUS_CONFIG as any)[txn.status];
+                      const cfg = STATUS_CONFIG[txn.status as keyof typeof STATUS_CONFIG];
                       return cfg ? (
                         <Badge variant={cfg.variant} icon={cfg.icon}>{cfg.label}</Badge>
                       ) : (
@@ -196,13 +213,13 @@ export default function TransactionTable({ transactions, onFixPayment, onViewHis
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       {txn.status === 'STUCK' && (
-                        <Button size="sm" variant="primary" onClick={() => onFixPayment(txn)}>
+                        <Button size="sm" variant="primary" onClick={() => onFixPayment?.(txn)}>
                           <Wrench size={14} />
                           Fix
                         </Button>
                       )}
                       {txn.corrections && txn.corrections.length > 0 && (
-                        <Button size="sm" variant="outline" onClick={() => onViewHistory(txn)}>
+                        <Button size="sm" variant="outline" onClick={() => onViewHistory?.(txn)}>
                           <History size={14} />
                           History
                         </Button>

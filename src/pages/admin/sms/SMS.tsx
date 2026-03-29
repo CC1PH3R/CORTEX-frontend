@@ -7,9 +7,11 @@ import { StatCard } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import useToast from '../../../hooks/useToast';
 
+type SMSRow = { id: number; recipient: string; message: string; status: string; createdAt: string };
+
 export default function SMS() {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<SMSRow[]>([]);
   const [loading, setLoading] = useState(true);
   const toast = useToast();
 
@@ -22,8 +24,8 @@ export default function SMS() {
       setLoading(true);
       const response = await SMSService.getHistory();
       const smsData = response?.data ?? response?.sms ?? response;
-      setMessages(Array.isArray(smsData) ? smsData : []);
-    } catch (error: any) {
+      setMessages(Array.isArray(smsData) ? (smsData as SMSRow[]) : []);
+    } catch (error: unknown) {
       console.error('Error fetching SMS history:', error);
       toast.error('Failed to load SMS history');
       setMessages([]);
@@ -32,7 +34,7 @@ export default function SMS() {
     }
   };
 
-  const statusCounts = messages.reduce((acc: any, msg: any) => {
+  const statusCounts = messages.reduce((acc: Record<string, number>, msg) => {
     acc[msg.status] = (acc[msg.status] || 0) + 1;
     return acc;
   }, {});

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface CardHeaderProps {
@@ -50,14 +49,3 @@ export default function CardHeader({
     </div>
   );
 }
-
-CardHeader.propTypes = {
-  title: PropTypes.string,
-  subtitle: PropTypes.string,
-  description: PropTypes.string,
-  children: PropTypes.node,
-  actions: PropTypes.node,
-  action: PropTypes.node,
-  icon: PropTypes.node,
-  className: PropTypes.string
-};

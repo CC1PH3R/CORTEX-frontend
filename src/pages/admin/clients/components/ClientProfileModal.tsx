@@ -8,8 +8,9 @@ import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
 import GraceTab from './GraceTab';
 import BalanceTab from './BalanceTab';
 import SubscriptionsTab from './SubscriptionsTab';
+import type { Client } from '../../../../types/models';
 
-const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete }: any) => {
+const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete }: { client: Client; onClose: () => void; onUpdate?: (client: Client) => void; onDelete?: (id: number) => Promise<void> }) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [client, setClient] = useState(initialClient);
   const [loading, setLoading] = useState(false);
@@ -20,10 +21,10 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
   const refreshClient = async () => {
     try {
       setLoading(true);
-      const updated = await ClientService.getById(client.id);
+      const updated = await ClientService.getById(client.id) as Client;
       setClient(updated);
       if (onUpdate) onUpdate(updated);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to refresh client:', error);
     } finally {
       setLoading(false);
@@ -31,7 +32,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
   };
 
   // Get active subscription
-  const activeSubscription = client.subscription?.find((sub: any) => sub.status === 'ACTIVE');
+  const activeSubscription = client.subscription?.find((sub) => sub.status === 'ACTIVE');
   const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
 
   return (
@@ -154,7 +155,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                     <h3 className="font-semibold text-gray-900">Credit Balance</h3>
                   </div>
                   <p className="text-lg font-bold text-gray-900">
-                    KES {parseFloat(client.creditBalance || 0).toFixed(2)}
+                    KES {(client.creditBalance || 0).toFixed(2)}
                   </p>
                   {client.creditBalance > 0 && (
                     <p className="text-xs text-green-600">Available for renewal</p>
@@ -253,7 +254,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
       onConfirm={async () => {
         setDeleting(true);
         try {
-          await onDelete(client.id);
+          await onDelete?.(client.id);
           setShowDeleteConfirm(false);
           onClose();
         } finally {

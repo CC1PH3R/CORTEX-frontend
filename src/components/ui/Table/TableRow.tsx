@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface TableRowProps {
@@ -26,10 +25,3 @@ export default function TableRow({
     </tr>
   );
 }
-
-TableRow.propTypes = {
-  children: PropTypes.node.isRequired,
-  hoverable: PropTypes.bool,
-  onClick: PropTypes.func,
-  className: PropTypes.string
-};

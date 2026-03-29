@@ -2,15 +2,17 @@ import { TrendingUp, TrendingDown, Info } from 'lucide-react';
 import { Badge } from '../../../../components/ui/Badge';
 import EmptyState from '../../../../components/ui/EmptyState';
 import { formatDate } from '../../../../utils/formatters';
+import type { CreditLedger } from '../../../../types/models';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 
 const TX_CONFIG = {
   PAYMENT_APPLIED:      { variant: 'success', label: 'Payment Applied' },
   SUBSCRIPTION_CREATED: { variant: 'info',    label: 'Subscription Created' },
   MANUAL_ADJUSTMENT:    { variant: 'purple',  label: 'Manual Adjustment' },
   REFUND:               { variant: 'warning', label: 'Refund' },
-};
+} as const satisfies Record<string, { variant: BadgeVariant; label: string }>;
 
-export default function CreditLedgerTable({ transactions }: any) {
+export default function CreditLedgerTable({ transactions }: { transactions?: CreditLedger[] }) {
   if (!transactions || transactions.length === 0) {
     return (
       <EmptyState
@@ -41,8 +43,8 @@ export default function CreditLedgerTable({ transactions }: any) {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {transactions.map((tx: any) => {
-              const cfg = (TX_CONFIG as any)[tx.type] || { variant: 'default', label: tx.type };
+            {transactions.map((tx: CreditLedger) => {
+              const cfg = TX_CONFIG[tx.type as keyof typeof TX_CONFIG] || { variant: 'default' as BadgeVariant, label: tx.type };
               return (
                 <tr key={tx.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-5 py-3 whitespace-nowrap text-xs text-gray-600">

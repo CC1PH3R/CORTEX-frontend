@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface CardFooterProps {
@@ -16,8 +15,3 @@ export default function CardFooter({
     </div>
   );
 }
-
-CardFooter.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

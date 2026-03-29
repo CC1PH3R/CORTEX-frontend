@@ -8,6 +8,7 @@ import TenantAdminForm from './components/TenantAdminForm';
 import TenantCredentialsForm from './components/TenantCredentialsForm';
 import OnboardingSummary from './components/OnboardingSummary';
 import useToast from '../../../hooks/useToast';
+import type { TenantCredentialsData } from '../../../types/models';
 import { Card, CardBody } from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button/Button';
 
@@ -20,7 +21,7 @@ const TenantOnboarding = () => {
   // Wizard state
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [createdTenantId, setCreatedTenantId] = useState<any>(null);
+  const [createdTenantId, setCreatedTenantId] = useState<number | null>(null);
 
   // Form data
   const [tenantData, setTenantData] = useState({
@@ -38,7 +39,7 @@ const TenantOnboarding = () => {
     confirmPassword: ''
   });
 
-  const [credentialsData, setCredentialsData] = useState({
+  const [credentialsData, setCredentialsData] = useState<TenantCredentialsData>({
     mikrotik: { routerId: '' },
     mpesa: {
       env: 'https://sandbox.safaricom.co.ke',
@@ -95,7 +96,7 @@ const TenantOnboarding = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Create tenant error:', error);
       toast.error('Failed to create tenant');
     } finally {
@@ -113,7 +114,11 @@ const TenantOnboarding = () => {
     setLoading(true);
 
     try {
-      const result = await tenantService.setupTenantAdmin(createdTenantId, adminData as any);
+      const result = await tenantService.setupTenantAdmin(createdTenantId, {
+        username: adminData.adminUsername,
+        email: adminData.adminEmail,
+        password: adminData.adminPassword
+      });
 
       if (result.success) {
         toast.success('Admin user created successfully');
@@ -121,7 +126,7 @@ const TenantOnboarding = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Setup admin error:', error);
       toast.error('Failed to create admin user');
     } finally {
@@ -145,7 +150,7 @@ const TenantOnboarding = () => {
           ? tenantService.configureMikrotik(createdTenantId, credentialsData.mikrotik as any)
           : Promise.resolve({ success: true }),
         credentialsData.mpesa.consumerKey 
-          ? tenantService.configureMpesa(createdTenantId, credentialsData.mpesa)
+          ? tenantService.configureMpesa(createdTenantId, credentialsData.mpesa as unknown as Record<string, string>)
           : Promise.resolve({ success: true }),
         credentialsData.africastalking.apiKey 
           ? tenantService.configureAfricasTalking(createdTenantId, credentialsData.africastalking)
@@ -153,7 +158,7 @@ const TenantOnboarding = () => {
       ]);
 
       const allSucceeded = results.every(
-        (r: any) => r.status === 'fulfilled' && r.value.success
+        (r: PromiseSettledResult<{ success: boolean }>) => r.status === 'fulfilled' && r.value.success
       );
 
       if (allSucceeded) {
@@ -162,7 +167,7 @@ const TenantOnboarding = () => {
       } else {
         toast.error('Some credentials failed to configure');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Configure credentials error:', error);
       toast.error('Failed to configure credentials');
     } finally {

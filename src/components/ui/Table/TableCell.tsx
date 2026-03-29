@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 type CellAlign = 'left' | 'center' | 'right';
@@ -34,11 +33,3 @@ export default function TableCell({
     </td>
   );
 }
-
-TableCell.propTypes = {
-  children: PropTypes.node,
-  align: PropTypes.oneOf(['left', 'center', 'right']),
-  className: PropTypes.string,
-  colSpan: PropTypes.number,
-  onClick: PropTypes.func
-};

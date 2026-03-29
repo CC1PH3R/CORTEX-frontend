@@ -4,7 +4,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../componen
 import { Button } from '../../../../components/ui/Button';
 import { FormField } from '../../../../components/ui/Form';
 
-export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: any) {
+export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOpen: boolean; onClose: () => void; onSubmit: (formData: { mpesaCode: string; amount: string; name: string; phone: string; billRefNumber: string }) => Promise<void> }) {
   const [formData, setFormData] = useState({
     mpesaCode: '',
     amount: '',
@@ -75,7 +75,7 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: any) {
     }
   };
 
-  const handleChange = (field: any, value: any) => {
+  const handleChange = (field: string, value: string | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     // Clear error for this field
     if (errors[field]) {

@@ -12,8 +12,9 @@ import MetricCard from './components/MetricCard';
 import SystemHealthCard from './components/SystemHealthCard';
 import TenantActivityTable from './components/TenantActivityTable';
 import QuickActions from './components/QuickActions';
+import type { PlatformMetrics, SuperAdminSystemHealth, BillingOverviewData } from '../../../types/api';
 
-const DB_ROWS = [
+const DB_ROWS: { label: string; key: keyof PlatformMetrics }[] = [
   { label: 'Tenants',  key: 'totalTenants'  },
   { label: 'Users',    key: 'totalUsers'    },
   { label: 'Clients',  key: 'totalClients'  },
@@ -25,10 +26,10 @@ const Dashboard = () => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
-  const [platformMetrics, setPlatformMetrics] = useState<any>(null);
-  const [systemHealth, setSystemHealth] = useState<any>(null);
-  const [billingOverview, setBillingOverview] = useState<any>(null);
-  const [error, setError] = useState<any>(null);
+  const [platformMetrics, setPlatformMetrics] = useState<PlatformMetrics | null>(null);
+  const [systemHealth, setSystemHealth] = useState<SuperAdminSystemHealth | null>(null);
+  const [billingOverview, setBillingOverview] = useState<BillingOverviewData | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     loadDashboardData();
@@ -155,7 +156,7 @@ const Dashboard = () => {
       {/* System Health & Database Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SystemHealthCard
-          health={systemHealth}
+          health={systemHealth ?? undefined}
           onViewDetails={() => navigate('/superadmin/system')}
         />
 

@@ -5,18 +5,23 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../componen
 import { Button } from '../../../../components/ui/Button';
 import { FormField } from '../../../../components/ui/Form';
 import useToast from '../../../../hooks/useToast';
+import type { Package } from '../../../../types/models';
 
-export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: any) {
+type PackageFormModel = Pick<Package, 'id' | 'displayName' | 'profileName' | 'rateLimit' | 'price' | 'duration'> & {
+  subscriptionCount?: number;
+};
+
+export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpen: boolean; pkg?: PackageFormModel | null; onClose: () => void; onSuccess: () => void }) {
   const isEditMode = pkg !== null && pkg !== undefined;
-  const isLocked = isEditMode && (pkg?.subscriptionCount > 0);
+  const isLocked = isEditMode && ((pkg?.subscriptionCount ?? 0) > 0);
   const toast = useToast();
 
   const [formData, setFormData] = useState({
     displayName: pkg?.displayName || '',
     profileName: pkg?.profileName || '',
     rateLimit: pkg?.rateLimit || '',
-    price: pkg?.price || '',
-    duration: pkg?.duration || 31
+    price: pkg?.price?.toString() || '',
+    duration: pkg?.duration?.toString() || '31'
   });
   
   const [loading, setLoading] = useState(false);
@@ -28,8 +33,8 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: any) {
         displayName: pkg?.displayName || '',
         profileName: pkg?.profileName || '',
         rateLimit: pkg?.rateLimit || '',
-        price: pkg?.price || '',
-        duration: pkg?.duration || 31
+        price: pkg?.price?.toString() || '',
+        duration: pkg?.duration?.toString() || '31'
       });
       setError('');
     }
@@ -41,7 +46,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: any) {
     setError('');
 
     try {
-      const extractSpeed = (rateLimit: any) => {
+      const extractSpeed = (rateLimit: string) => {
         if (!rateLimit) return 0;
         const match = rateLimit.match(/\/(\d+)([KMG])?/i);
         if (!match) return 0;
@@ -55,7 +60,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: any) {
       const speed = extractSpeed(formData.rateLimit);
 
       if (isEditMode) {
-        const updateData: any = {
+        const updateData: Record<string, unknown> = {
           displayName: formData.displayName.trim() || null,
           speed: speed,
           rateLimit: formData.rateLimit.trim() || null
@@ -67,7 +72,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: any) {
           updateData.duration = parseInt(formData.duration, 10);
         }
 
-        await PackageService.update(pkg.id, updateData);
+        await PackageService.update(pkg!.id, updateData);
         toast.success(`Package "${updateData.displayName || pkg.profileName}" updated successfully`);
       } else {
         const createData = {
@@ -84,21 +89,22 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: any) {
 
       onSuccess();
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error saving package:', err);
+      const apiErr = err as { response?: { status?: number; data?: { lockedFields?: unknown; message?: string; error?: string } } };
       
       // Handle locked field error specifically
-      if (err.response?.status === 409 && err.response?.data?.lockedFields) {
-        setError(err.response.data.message);
+      if (apiErr.response?.status === 409 && apiErr.response?.data?.lockedFields) {
+        setError(apiErr.response.data.message || 'Package fields are locked');
       } else {
-        setError(err.response?.data?.error || err.response?.data?.message || 'Failed to save package. Please try again.');
+        setError(apiErr.response?.data?.error || apiErr.response?.data?.message || 'Failed to save package. Please try again.');
       }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleChange = (field: any, value: any) => {
+  const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 

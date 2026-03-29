@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface ModalHeaderProps {
@@ -15,8 +14,3 @@ export default function ModalHeader({ children, className = '' }: ModalHeaderPro
     </div>
   );
 }
-
-ModalHeader.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

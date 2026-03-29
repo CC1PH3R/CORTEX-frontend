@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface ButtonGroupProps {
@@ -13,8 +12,3 @@ export default function ButtonGroup({ children, className = '' }: ButtonGroupPro
     </div>
   );
 }
-
-ButtonGroup.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

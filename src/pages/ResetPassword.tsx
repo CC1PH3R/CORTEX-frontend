@@ -50,7 +50,7 @@ const ResetPassword = () => {
         setError(result.error || 'This password reset link is invalid or has expired.');
         setTokenValid(false);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setError('Failed to verify reset link. Please try again.');
       setTokenValid(false);
     } finally {
@@ -140,7 +140,7 @@ const ResetPassword = () => {
       } else {
         setError(result.error || 'Failed to reset password. Please try again.');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setError('An unexpected error occurred. Please try again.');
     } finally {
       setIsResetting(false);

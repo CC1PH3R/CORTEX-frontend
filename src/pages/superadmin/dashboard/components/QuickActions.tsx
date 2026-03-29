@@ -58,9 +58,9 @@ const QuickActions = () => {
       <h3 className="text-sm font-semibold text-gray-700 mb-4">Quick Actions</h3>
       
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        {actions.map((action: any) => {
+        {actions.map((action) => {
           const IconComponent = action.icon;
-          const colorClass = (colorVariants as any)[action.color];
+          const colorClass = (colorVariants as Record<string, string>)[action.color];
           
           return (
             <Button

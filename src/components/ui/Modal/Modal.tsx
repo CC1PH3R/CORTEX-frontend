@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full';
@@ -93,14 +92,3 @@ export default function Modal({
     </div>
   );
 }
-
-Modal.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
-  children: PropTypes.node.isRequired,
-  size: PropTypes.oneOf(['sm', 'md', 'lg', 'xl', 'full']),
-  closeOnBackdrop: PropTypes.bool,
-  closeOnEscape: PropTypes.bool,
-  showCloseButton: PropTypes.bool,
-  className: PropTypes.string
-};

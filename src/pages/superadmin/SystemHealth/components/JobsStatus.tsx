@@ -1,7 +1,7 @@
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 
-const JobsStatus = ({ data }: any) => {
+const JobsStatus = ({ data }: { data?: { status: string; paymentReconciliation?: { lastActivity: string; processedLast5Min: number }; subscriptionExpiry?: { lastActivity: string; processedLastHour: number } } }) => {
   if (!data) {
     return (
       <Card>
@@ -11,14 +11,14 @@ const JobsStatus = ({ data }: any) => {
     );
   }
 
-  const getStatusVariant = (status: any) => {
+  const getStatusVariant = (status: string) => {
     if (status === 'operational') return 'success';
     if (status === 'idle') return 'secondary';
     if (status === 'warning') return 'warning';
     return 'danger';
   };
 
-  const getActivityVariant = (activity: any) => {
+  const getActivityVariant = (activity: string) => {
     if (activity === 'active' || activity === 'running') return 'success';
     if (activity === 'idle') return 'secondary';
     return 'warning';

@@ -6,10 +6,11 @@ import { Button } from '../../../../components/ui/Button';
 import { FormField } from '../../../../components/ui/Form';
 import { Modal, ModalBody } from '../../../../components/ui/Modal';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import type { GraceLog } from '../../../../types/models';
 
-const GraceTab = ({ client, onUpdate }: any) => {
+const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: string | null; graceDaysGranted?: number | null; graceReason?: string | null }; onUpdate?: () => Promise<void> }) => {
   const toast = useToast();
-  const [graceHistory, setGraceHistory] = useState<any[]>([]);
+  const [graceHistory, setGraceHistory] = useState<GraceLog[]>([]);
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   
@@ -36,7 +37,7 @@ const GraceTab = ({ client, onUpdate }: any) => {
       setLoading(true);
       const response = await GraceService.getHistory(client.id);
       setGraceHistory(response.data || []);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to fetch grace history:', error);
     } finally {
       setLoading(false);
@@ -81,7 +82,7 @@ const GraceTab = ({ client, onUpdate }: any) => {
       await fetchGraceHistory();
       if (onUpdate) await onUpdate();
       
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to grant grace:', error);
       toast.error('Failed to grant grace period');
     } finally {
@@ -105,7 +106,7 @@ const GraceTab = ({ client, onUpdate }: any) => {
       await fetchGraceHistory();
       if (onUpdate) await onUpdate();
       
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to revoke grace:', error);
       toast.error('Failed to revoke grace period');
     } finally {
@@ -142,7 +143,7 @@ const GraceTab = ({ client, onUpdate }: any) => {
                 <strong>{client.graceDaysGranted} day(s)</strong>
               </p>
               <p className="text-xs text-amber-700">
-                Expires: {new Date(client.graceUntil).toLocaleString()}
+                Expires: {client.graceUntil ? new Date(client.graceUntil).toLocaleString() : '—'}
               </p>
               {client.graceReason && (
                 <p className="text-xs text-amber-600 mt-2 italic">
@@ -225,7 +226,7 @@ const GraceTab = ({ client, onUpdate }: any) => {
           <p className="text-sm text-gray-500 text-center py-8">No grace history</p>
         ) : (
           <div className="space-y-3">
-            {graceHistory.map((log: any) => (
+            {graceHistory.map((log: GraceLog) => (
               <div key={log.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
                 <div className="flex-shrink-0 mt-1">
                   {log.status === 'ACTIVE' && <CheckCircle size={16} className="text-amber-600" />}
@@ -249,7 +250,7 @@ const GraceTab = ({ client, onUpdate }: any) => {
                     Granted: {new Date(log.grantedAt).toLocaleDateString()}
                   </p>
                   <p className="text-xs text-gray-600">
-                    Expires: {new Date(log.expiresAt).toLocaleDateString()}
+                    Expires: {new Date(log.expiresAt || log.grantedAt).toLocaleDateString()}
                   </p>
                   {log.reason && (
                     <p className="text-xs text-gray-500 mt-1 italic">

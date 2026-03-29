@@ -8,12 +8,13 @@ import PackageRevenueChart from './components/PackageRevenueChart';
 import FinancialTable from './components/FinancialTable';
 import SystemHealthCard from './components/SystemHealthCard';
 import StatsSummary from './components/StatsSummary';
+import type { DashboardMetrics, DashboardFinancials, AdminSystemHealth, PackageRevenueItem } from '../../../types/api';
 
 const Dashboard = () => {
-  const [metrics, setMetrics] = useState<any>(null);
-  const [financials, setFinancials] = useState<any>(null);
-  const [systemHealth, setSystemHealth] = useState<any>(null);
-  const [packageRevenue, setPackageRevenue] = useState<any[]>([]);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
+  const [financials, setFinancials] = useState<DashboardFinancials | null>(null);
+  const [systemHealth, setSystemHealth] = useState<AdminSystemHealth | null>(null);
+  const [packageRevenue, setPackageRevenue] = useState<PackageRevenueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const toast = useToast();
 
@@ -34,7 +35,7 @@ const Dashboard = () => {
       setFinancials(financialsData);
       setSystemHealth(healthData);
       setPackageRevenue(packageData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to fetch dashboard data:', err);
       toast.error('Failed to load dashboard data');
     } finally {
@@ -77,8 +78,8 @@ const Dashboard = () => {
             label="Active Subscriptions"
             value={metrics?.subscriptions?.active ?? '—'}
             subLabel={
-              metrics?.subscriptions?.expiringIn7Days > 0
-                ? `${metrics.subscriptions.expiringIn7Days} expiring soon`
+              (metrics?.subscriptions?.expiringIn7Days ?? 0) > 0
+                ? `${metrics?.subscriptions?.expiringIn7Days} expiring soon`
                 : 'None expiring soon'
             }
             color="purple"
@@ -136,14 +137,14 @@ const Dashboard = () => {
             <h2 className="text-sm font-semibold text-gray-700 mb-1 uppercase tracking-wider">Financial Activity</h2>
             <p className="text-xs text-gray-400 mb-5">Last 30 days</p>
             {financials?.summary && <StatsSummary summary={financials.summary} />}
-            {financials?.dailyData?.length > 0 ? (
-              <FinancialTable data={financials.dailyData} />
+            {(financials?.dailyData?.length ?? 0) > 0 ? (
+              <FinancialTable data={financials?.dailyData ?? []} />
             ) : (
               <div className="text-center py-8 text-sm text-gray-400">No financial data available</div>
             )}
           </div>
           <div>
-            <SystemHealthCard healthData={systemHealth} />
+            <SystemHealthCard healthData={systemHealth ?? undefined} />
           </div>
         </div>
       )}

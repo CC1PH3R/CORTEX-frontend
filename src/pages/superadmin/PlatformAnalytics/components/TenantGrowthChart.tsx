@@ -4,20 +4,22 @@ import {
 } from 'recharts';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 
-const TenantGrowthChart = ({ data }: any) => {
+type GrowthItem = { createdAt: string; _count: number };
+
+const TenantGrowthChart = ({ data }: { data?: GrowthItem[] }) => {
   if (!data || data.length === 0) return null;
 
   // Group by month and count
-  const monthlyData = data.reduce((acc: any, item: any) => {
+  const monthlyData = data.reduce((acc: Record<string, number>, item) => {
     const date = new Date(item.createdAt);
     const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     acc[monthKey] = (acc[monthKey] || 0) + item._count;
     return acc;
   }, {});
 
-  const formatMonth = (monthStr: any) => {
+  const formatMonth = (monthStr: string) => {
     const [year, month] = monthStr.split('-');
-    return new Date(year, month - 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    return new Date(Number(year), Number(month) - 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
   };
 
   const chartData = Object.entries(monthlyData)
@@ -25,7 +27,7 @@ const TenantGrowthChart = ({ data }: any) => {
     .slice(-6)
     .map(([month, count]) => ({ month: formatMonth(month), count }));
 
-  const totalNew = chartData.reduce((sum: any, d: any) => sum + d.count, 0);
+  const totalNew = chartData.reduce((sum: number, d) => sum + d.count, 0);
 
   return (
     <Card>

@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
+import type { ElementType } from 'react';
 import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin } from 'lucide-react';
 import AuditLogService from '../../../services/admin/auditLog.service';
+import type { AuditLog } from '../../../types/models';
+import type { ActivityLogStats } from '../../../types/api';
+import type { BadgeVariant } from '../../../components/ui/Badge/Badge';
 import { StatCard } from '../../../components/ui/Card';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -9,7 +13,14 @@ import EmptyState from '../../../components/ui/EmptyState';
 import useToast from '../../../hooks/useToast';
 import { formatDate } from '../../../utils/formatters';
 
-const EVENT_CONFIG = {
+type EventConfig = {
+  icon: ElementType;
+  iconClass: string;
+  label: string;
+  badge: BadgeVariant;
+};
+
+const EVENT_CONFIG: Record<string, EventConfig> = {
   LOGIN_SUCCESS: {
     icon: CheckCircle,
     iconClass: 'text-green-600',
@@ -36,7 +47,7 @@ const EVENT_CONFIG = {
   },
 };
 
-const getBrowserInfo = (ua: any) => {
+const getBrowserInfo = (ua: string) => {
   if (!ua) return 'Unknown';
   if (ua.includes('Chrome'))  return 'Chrome';
   if (ua.includes('Firefox')) return 'Firefox';
@@ -45,7 +56,7 @@ const getBrowserInfo = (ua: any) => {
   return 'Browser';
 };
 
-const getDeviceInfo = (ua: any) => {
+const getDeviceInfo = (ua: string) => {
   if (!ua) return 'Unknown';
   if (ua.includes('Mobile')) return 'Mobile';
   if (ua.includes('Tablet')) return 'Tablet';
@@ -53,8 +64,8 @@ const getDeviceInfo = (ua: any) => {
 };
 
 export default function ActivityLogs() {
-  const [logs, setLogs]           = useState<any[]>([]);
-  const [stats, setStats]         = useState<any>(null);
+  const [logs, setLogs]           = useState<AuditLog[]>([]);
+  const [stats, setStats]         = useState<ActivityLogStats | null>(null);
   const [loading, setLoading]     = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages]   = useState(1);
@@ -78,7 +89,7 @@ export default function ActivityLogs() {
       setLogs(logsRes.data);
       setTotalPages(logsRes.pagination.totalPages);
       setStats(statsRes.data);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching activity logs:', error);
       toast.error('Failed to load activity logs');
     } finally {
@@ -164,8 +175,8 @@ export default function ActivityLogs() {
           />
         ) : (
           <div className="divide-y divide-gray-100">
-            {logs.map((log: any) => {
-              const cfg = (EVENT_CONFIG as any)[log.eventType] ?? {
+            {logs.map((log) => {
+              const cfg: EventConfig = EVENT_CONFIG[log.eventType] ?? {
                 icon: Shield,
                 iconClass: 'text-gray-500',
                 label: log.eventType.replace(/_/g, ' '),
@@ -185,7 +196,7 @@ export default function ActivityLogs() {
                     <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500">
                       <span className="flex items-center gap-1">
                         <Monitor size={11} />
-                        {getBrowserInfo(log.userAgent)} · {getDeviceInfo(log.userAgent)}
+                        {getBrowserInfo(log.userAgent ?? '')} · {getDeviceInfo(log.userAgent ?? '')}
                       </span>
                       <span className="flex items-center gap-1">
                         <MapPin size={11} />
@@ -223,4 +234,3 @@ export default function ActivityLogs() {
     </div>
   );
 }
-

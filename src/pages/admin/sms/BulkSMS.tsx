@@ -8,6 +8,18 @@ import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { Button } from '../../../components/ui/Button';
 import { FormField } from '../../../components/ui/Form';
+import type { SMSTemplate } from '../../../types/models';
+
+type CampaignSummary = {
+  name: string;
+  totalRecipients: number;
+  estimatedCost: number;
+};
+
+type PreviewData = {
+  recipientCount: number;
+  estimatedCost: number;
+};
 
 const STEPS = [
   { id: 1, name: 'Select Recipients', icon: Users },
@@ -19,18 +31,18 @@ export default function BulkSMS() {
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
   const [sending, setSending] = useState(false);
-  const [campaignCreated, setCampaignCreated] = useState<any>(null);
+  const [campaignCreated, setCampaignCreated] = useState<CampaignSummary | null>(null);
 
   // Step 1: Recipients
-  const [selectedIds, setSelectedIds] = useState<any[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
 
   // Step 2: Message
   const [campaignName, setCampaignName] = useState('');
   const [message, setMessage] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
 
   // Step 3: Preview data
-  const [preview, setPreview] = useState<any>(null);
+  const [preview, setPreview] = useState<PreviewData | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const toast = useToast();
 
@@ -66,8 +78,8 @@ export default function BulkSMS() {
       const response = await BulkSMSService.previewBulkSMS({
         recipientIds: selectedIds
       });
-      setPreview(response.data);
-    } catch (error: any) {
+      setPreview((response.data as PreviewData) || null);
+    } catch (error: unknown) {
       console.error('Error loading preview:', error);
       toast.error('Failed to load preview');
     } finally {
@@ -91,22 +103,23 @@ export default function BulkSMS() {
       
       const response = await BulkSMSService.sendBulkSMS({
         name: campaignName,
-        templateId: selectedTemplate,
+        templateId: selectedTemplate ?? undefined,
         message,
         recipientIds: selectedIds
       });
 
       toast.success(`Bulk SMS campaign queued! Sending to ${response.data.campaign.totalRecipients} recipients.`);
-      setCampaignCreated(response.data.campaign);
+      setCampaignCreated(response.data.campaign as CampaignSummary);
       
       // Navigate to SMS history after a delay
       setTimeout(() => {
         navigate('/sms');
       }, 3000);
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('Error sending bulk SMS:', error);
-      toast.error(error.response?.data?.error || 'Failed to send bulk SMS');
+      const apiError = error as { response?: { data?: { error?: string } } };
+      toast.error(apiError.response?.data?.error || 'Failed to send bulk SMS');
       setSending(false);
     }
   };

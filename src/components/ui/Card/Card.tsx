@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface CardProps {
@@ -35,11 +34,3 @@ export default function Card({
     </div>
   );
 }
-
-Card.propTypes = {
-  children: PropTypes.node.isRequired,
-  hoverable: PropTypes.bool,
-  clickable: PropTypes.bool,
-  onClick: PropTypes.func,
-  className: PropTypes.string
-};

@@ -21,12 +21,12 @@ const HEADERS = [
   { label: 'Actions',          align: 'center' as const },
 ];
 
-const getRevenueTrend = (current: any, previous: any) => {
+const getRevenueTrend = (current: number, previous: number) => {
   if (!previous || previous === 0) return null;
   return (((current - previous) / previous) * 100).toFixed(1);
 };
 
-const TenantActivityTable = ({ tenants }: any) => {
+const TenantActivityTable = ({ tenants }: { tenants?: { tenantId: number; tenantName: string; status: string; activeClients: number; pricePerClient: number; monthlyAmount: number; previousMonthAmount?: number }[] }) => {
   const navigate = useNavigate();
 
   if (!tenants || tenants.length === 0) {
@@ -45,8 +45,8 @@ const TenantActivityTable = ({ tenants }: any) => {
         </TableHeader>
 
         <TableBody>
-          {tenants.slice(0, 10).map((tenant: any) => {
-            const trend = getRevenueTrend(tenant.monthlyAmount, tenant.previousMonthAmount);
+          {tenants.slice(0, 10).map((tenant) => {
+            const trend = getRevenueTrend(tenant.monthlyAmount, tenant.previousMonthAmount ?? 0);
 
             return (
               <TableRow key={tenant.tenantId}>

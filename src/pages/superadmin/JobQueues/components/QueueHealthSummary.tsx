@@ -1,9 +1,10 @@
 import { CheckCircle, XCircle, AlertTriangle, Activity, Database, Wifi } from 'lucide-react';
 import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 
-const QueueHealthSummary = ({ status, redis, summary, alerts }: any) => {
-  const getStatusIcon = (s: any) => {
+const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string; redis: { connected: boolean; host?: string; port?: number }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number }; alerts?: { severity: string; queue: string; message: string }[] }) => {
+  const getStatusIcon = (s: string) => {
     if (s === 'healthy') return <CheckCircle size={20} className="text-green-600" />;
     if (s === 'degraded') return <AlertTriangle size={20} className="text-yellow-600" />;
     return <XCircle size={20} className="text-red-600" />;
@@ -27,22 +28,22 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: any) => {
     unhealthy:'Critical queue problems detected',
   };
 
-  const SEVERITY_VARIANT = { critical: 'danger', warning: 'warning', info: 'info' };
+  const SEVERITY_VARIANT = { critical: 'danger', warning: 'warning', info: 'info' } as const satisfies Record<string, BadgeVariant>;
 
   return (
     <div className="space-y-4">
       {/* Overall Status Banner */}
-      <Card className={(statusBgClass as any)[status] ?? 'bg-gray-50 border-gray-200'}>
+      <Card className={(statusBgClass as Record<string, string>)[status] ?? 'bg-gray-50 border-gray-200'}>
         <CardBody>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {getStatusIcon(status)}
               <div>
-                <h3 className={`font-semibold ${(statusTextClass as any)[status]}`}>
+                <h3 className={`font-semibold ${(statusTextClass as Record<string, string>)[status]}`}>
                   System Status: {status.charAt(0).toUpperCase() + status.slice(1)}
                 </h3>
-                <p className={`text-sm ${(statusTextClass as any)[status]} opacity-80`}>
-                  {(statusMessages as any)[status]}
+                <p className={`text-sm ${(statusTextClass as Record<string, string>)[status]} opacity-80`}>
+                  {(statusMessages as Record<string, string>)[status]}
                 </p>
               </div>
             </div>
@@ -78,9 +79,9 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: any) => {
               Alerts ({alerts.length})
             </h3>
             <div className="space-y-2">
-              {alerts.map((alert: any, index: any) => (
+              {alerts.map((alert, index: number) => (
                 <div key={index} className="flex items-start gap-3">
-                  <Badge variant={(SEVERITY_VARIANT as any)[alert.severity] ?? 'secondary'}>
+                  <Badge variant={SEVERITY_VARIANT[alert.severity as keyof typeof SEVERITY_VARIANT] ?? 'secondary'}>
                     {alert.severity.toUpperCase()}
                   </Badge>
                   <div className="flex-1">

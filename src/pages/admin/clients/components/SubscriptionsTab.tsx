@@ -1,10 +1,11 @@
 import { Calendar } from 'lucide-react';
+import type { Client } from '../../../../types/models';
 import { Badge } from '../../../../components/ui/Badge';
 import EmptyState from '../../../../components/ui/EmptyState';
 
-const SubscriptionsTab = ({ client }: any) => {
+const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'package'> }) => {
   // Get package name from subscription or fallback to client's current package
-  const getPackageName = (subscription: any) => {
+  const getPackageName = (subscription: { package?: { profileName?: string; displayName?: string | null } | null }) => {
     // First try to get from subscription's package object
     if (subscription.package?.profileName) {
       return subscription.package.profileName;
@@ -24,7 +25,7 @@ const SubscriptionsTab = ({ client }: any) => {
     return 'Unknown Package';
   };
 
-  const getPackageDetails = (subscription: any) => {
+  const getPackageDetails = (subscription: { package?: Client['package'] | null }) => {
     // Try to get package details from subscription first
     const pkg = subscription.package || client.package;
     
@@ -48,8 +49,8 @@ const SubscriptionsTab = ({ client }: any) => {
           </div>
           <div className="space-y-3">
             {client.subscription
-              .sort((a: any, b: any) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
-              .map((sub: any, index: any) => {
+              .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime())
+              .map((sub, index) => {
                 const isActive = sub.status === 'ACTIVE';
                 const isExpired = new Date(sub.endDate) < new Date();
                 const daysRemaining = Math.ceil((new Date(sub.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
@@ -77,9 +78,6 @@ const SubscriptionsTab = ({ client }: any) => {
                       {!isActive && isExpired && (
                         <Badge variant="default" size="sm">Expired</Badge>
                       )}
-                      {!isActive && !isExpired && sub.status === 'CANCELLED' && (
-                        <Badge variant="danger" size="sm">Cancelled</Badge>
-                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 text-sm">
@@ -95,12 +93,14 @@ const SubscriptionsTab = ({ client }: any) => {
                           {new Date(sub.endDate).toLocaleDateString()}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-gray-600">Amount:</span>
-                        <span className="ml-2 font-medium text-gray-900">
-                          KES {parseFloat(sub.amount || 0).toFixed(2)}
-                        </span>
-                      </div>
+                      {sub.package?.price && (
+                        <div>
+                          <span className="text-gray-600">Price:</span>
+                          <span className="ml-2 font-medium text-gray-900">
+                            KES {sub.package.price.toFixed(2)}/month
+                          </span>
+                        </div>
+                      )}
                       {isActive && (
                         <div>
                           <span className="text-gray-600">Days Remaining:</span>
@@ -131,14 +131,6 @@ const SubscriptionsTab = ({ client }: any) => {
                       </div>
                     )}
 
-                    {sub.payment && (
-                      <div className="mt-3 pt-3 border-t border-gray-200">
-                        <div className="text-xs text-gray-600">
-                          <span className="font-medium">Payment Method:</span>
-                          <span className="ml-2">{sub.payment.method || 'N/A'}</span>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })}

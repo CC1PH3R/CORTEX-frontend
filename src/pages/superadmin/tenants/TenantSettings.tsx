@@ -8,6 +8,7 @@ import useToast from '../../../hooks/useToast';
 import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button/Button';
 import { FormField, Input, Select } from '../../../components/ui/Form';
+import type { MikrotikCredentials } from '../../../types/models';
 
 const MPESA_ENV_OPTIONS = [
   { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },
@@ -23,7 +24,7 @@ const TenantSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<Record<string, boolean>>({});
-  const [tenant, setTenant] = useState<any>(null);
+  const [tenant, setTenant] = useState<{ displayName?: string; name?: string } | null>(null);
 
   const [showSecrets, setShowSecrets] = useState({
     mpesaConsumerKey: false,
@@ -46,7 +47,7 @@ const TenantSettings = () => {
     }
   });
 
-  const [testResults, setTestResults] = useState<any>({
+const [testResults, setTestResults] = useState<Record<string, { success: boolean; message?: string } | null>>({
     mikrotik: null,
     mpesa: null,
     africastalking: null
@@ -92,7 +93,7 @@ const TenantSettings = () => {
           }
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Load settings error:', error);
       toast.error('Failed to load tenant settings');
     } finally {
@@ -102,16 +103,16 @@ const TenantSettings = () => {
 
   
   // Toggle secret visibility
-  const toggleSecret = (field: any) => {
-    setShowSecrets({ ...showSecrets, [field]: !(showSecrets as any)[field] });
+  const toggleSecret = (field: string) => {
+    setShowSecrets({ ...showSecrets, [field]: !(showSecrets as Record<string, boolean>)[field] });
   };
 
    // Handle credential change
-  const handleChange = (integration: any, field: any, value: any) => {
+  const handleChange = (integration: string, field: string, value: string) => {
     setCredentialsData({
       ...credentialsData,
       [integration]: {
-        ...(credentialsData as any)[integration],
+        ...(credentialsData as Record<string, Record<string, string>>)[integration],
         [field]: value
       }
     });
@@ -121,7 +122,7 @@ const TenantSettings = () => {
   };
 
   // Save credentials
-  const handleSave = async (integration: any) => {
+  const handleSave = async (integration: string) => {
     setSaving(true);
 
     try {
@@ -156,7 +157,7 @@ const TenantSettings = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(`Save ${integration} error:`, error);
       toast.error(`Failed to save ${integration} credentials`);
     } finally {
@@ -165,7 +166,7 @@ const TenantSettings = () => {
   };
 
   // Test connection
-  const handleTest = async (integration: any) => {
+  const handleTest = async (integration: string) => {
     setTesting({ ...testing, [integration]: true });
 
     try {
@@ -196,11 +197,12 @@ const TenantSettings = () => {
       } else {
         toast.error(result.error || 'Test failed');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(`Test ${integration} error:`, error);
+      const errMessage = error instanceof Error ? error.message : 'Test failed';
       setTestResults({
         ...testResults,
-        [integration]: { success: false, error: error.message }
+        [integration]: { success: false, message: errMessage }
       });
     } finally {
       setTesting({ ...testing, [integration]: false });
@@ -219,7 +221,7 @@ const TenantSettings = () => {
       } else {
         toast.error(result.error);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Register webhooks error:', error);
       toast.error('Failed to register M-Pesa webhooks');
     } finally {

@@ -1,17 +1,16 @@
-import PropTypes from 'prop-types';
 import { StatCard } from '../../../../components/ui/Card';
 
-export default function ClientMetrics({ clients }: any) {
+export default function ClientMetrics({ clients }: { clients: { subscription?: { status: string }[]; routerStatus: string; graceUntil?: string | null }[] }) {
   const activeSubscriptions = clients.filter(
-    (c: any) => c.subscription?.some((s: any) => s.status === 'ACTIVE')
+    (c) => c.subscription?.some((s) => s.status === 'ACTIVE')
   ).length;
 
   const gracePeriod = clients.filter(
-    (c: any) => c.graceUntil && new Date(c.graceUntil) > new Date() &&
-      !c.subscription?.some((s: any) => s.status === 'ACTIVE')
+    (c) => c.graceUntil && new Date(c.graceUntil) > new Date() &&
+      !c.subscription?.some((s) => s.status === 'ACTIVE')
   ).length;
 
-  const inactive = clients.filter((c: any) => c.routerStatus === 'DISABLED').length;
+  const inactive = clients.filter((c) => c.routerStatus === 'DISABLED').length;
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -30,7 +29,3 @@ export default function ClientMetrics({ clients }: any) {
     </div>
   );
 }
-
-ClientMetrics.propTypes = {
-  clients: PropTypes.array.isRequired
-};

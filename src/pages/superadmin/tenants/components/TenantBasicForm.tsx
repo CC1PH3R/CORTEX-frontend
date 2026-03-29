@@ -9,8 +9,16 @@ const SUBSCRIPTION_TIER_OPTIONS = [
   { value: 'enterprise', label: 'Enterprise' },
 ];
 
+type TenantBasicData = {
+  name: string;
+  displayName: string;
+  subdomain: string;
+  subscriptionTier: string;
+  pricePerClient: number;
+};
+
 // Step 1: Collect basic tenant information
-const TenantBasicForm = ({ data, onChange }: any) => {
+const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: (data: TenantBasicData) => void }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Auto-generate subdomain from display name
@@ -28,7 +36,7 @@ const TenantBasicForm = ({ data, onChange }: any) => {
   }, [data.displayName]);
 
   // Validate field
-  const validateField = (name: any, value: any) => {
+  const validateField = (name: string, value: string) => {
     const newErrors = { ...errors };
 
     switch (name) {
@@ -79,7 +87,7 @@ const TenantBasicForm = ({ data, onChange }: any) => {
     setErrors(newErrors);
   };
 
-  const handleChange = (e: any) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     
     onChange({

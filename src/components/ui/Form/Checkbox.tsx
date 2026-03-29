@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { InputHTMLAttributes } from 'react';
 
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
@@ -36,12 +35,3 @@ export default function Checkbox({
     </label>
   );
 }
-
-Checkbox.propTypes = {
-  name: PropTypes.string,
-  checked: PropTypes.bool,
-  onChange: PropTypes.func,
-  label: PropTypes.string,
-  disabled: PropTypes.bool,
-  className: PropTypes.string
-};

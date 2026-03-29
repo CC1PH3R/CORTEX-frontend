@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface TableProps {
@@ -18,8 +17,3 @@ export default function Table({
     </div>
   );
 }
-
-Table.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

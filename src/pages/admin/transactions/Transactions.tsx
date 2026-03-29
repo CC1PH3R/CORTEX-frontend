@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import TransactionService from '../../../services/admin/transaction.service';
-import TransactionTable from './components/TransactionTable';
+import TransactionTable, { type TransactionRow } from './components/TransactionTable';
 import FixPaymentModal from './components/FixPaymentModal';
 import CorrectionHistoryModal from './components/CorrectionHistoryModal';
 import ManualPaymentModal from './components/ManualPaymentModal';
@@ -9,14 +9,15 @@ import { Button } from '../../../components/ui/Button';
 import useModal from '../../../hooks/useModal';
 import useToast from '../../../hooks/useToast';
 import { RefreshCw, AlertCircle, Plus } from 'lucide-react';
+import type { PaymentCorrection } from '../../../types/models';
 
 export default function Transactions() {
   const [searchParams] = useSearchParams();
-  const [transactions, setTransactions] = useState<any[]>([]);
+  const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [reconciling, setReconciling] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState<any>(null);
-  const [correctionHistory, setCorrectionHistory] = useState<any[]>([]);
+  const [selectedPayment, setSelectedPayment] = useState<TransactionRow | null>(null);
+  const [correctionHistory, setCorrectionHistory] = useState<Array<PaymentCorrection & { corrector?: { username: string; email: string } }>>([]);
 
   const toast = useToast();
   const fixModal = useModal();
@@ -31,8 +32,8 @@ export default function Transactions() {
     setLoading(true);
     try {
       const response = await TransactionService.getAll();
-      setTransactions(response.data || []);
-    } catch (error: any) {
+      setTransactions((response.data as TransactionRow[]) || []);
+    } catch (error: unknown) {
       console.error('Error fetching transactions:', error);
       toast.error('Failed to load transactions');
     } finally {
@@ -47,15 +48,16 @@ export default function Transactions() {
     try {
       const response = await TransactionService.triggerReconciliation();
       
+      const reconciliation = (response.data || { succeeded: 0, failed: 0 }) as { succeeded: number; failed: number };
       toast.success(
-        `Reconciliation completed: ${response.data.succeeded} succeeded, ${response.data.failed} failed`,
+        `Reconciliation completed: ${reconciliation.succeeded} succeeded, ${reconciliation.failed} failed`,
         { id: loadingToast, duration: 5000 }
       );
       
       // Refresh data
       await fetchData();
       
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Reconciliation error:', error);
       toast.error('Reconciliation failed', { id: loadingToast });
     } finally {
@@ -63,17 +65,17 @@ export default function Transactions() {
     }
   };
 
-  const handleFixPayment = (payment: any) => {
+  const handleFixPayment = (payment: TransactionRow) => {
     setSelectedPayment(payment);
     fixModal.open();
   };
 
-  const handleSubmitCorrection = async (correctedBillRef: any, reason: any) => {
+  const handleSubmitCorrection = async (correctedBillRef: string, reason: string) => {
     const loadingToast = toast.loading('Applying correction...');
     
     try {
       await TransactionService.correctPayment(
-        selectedPayment.id,
+        selectedPayment!.id,
         correctedBillRef,
         reason
       );
@@ -99,30 +101,34 @@ export default function Transactions() {
         await fetchData();
       }, 1000);
       
-    } catch (error: any) {
+    } catch (error) {
       console.error('Correction error:', error);
-      toast.error(error.response?.data?.error || 'Failed to correct payment', { id: loadingToast });
+      const apiError = error as { response?: { data?: { error?: string } } };
+      toast.error(apiError.response?.data?.error || 'Failed to correct payment', { id: loadingToast });
     }
   };
 
-  const handleViewHistory = async (payment: any) => {
+  const handleViewHistory = async (payment: TransactionRow) => {
     setSelectedPayment(payment);
     
     try {
       const response = await TransactionService.getCorrectionHistory(payment.id);
-      setCorrectionHistory(response.data || []);
+      setCorrectionHistory((response.data as Array<PaymentCorrection & { corrector?: { username: string; email: string } }>) || []);
       historyModal.open();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to fetch history:', error);
       toast.error('Failed to load correction history');
     }
   };
 
-  const handleManualPayment = async (paymentData: any) => {
+  const handleManualPayment = async (paymentData: { mpesaCode: string; amount: string; name: string; phone: string; billRefNumber: string }) => {
     const loadingToast = toast.loading('Creating payment...');
     
     try {
-      await TransactionService.createManualPayment(paymentData);
+      await TransactionService.createManualPayment({
+        ...paymentData,
+        amount: parseFloat(paymentData.amount)
+      });
       
       toast.success('Payment created! It will be processed in the next reconciliation.', { 
         id: loadingToast,
@@ -134,9 +140,10 @@ export default function Transactions() {
       // Refresh data
       await fetchData();
       
-    } catch (error: any) {
+    } catch (error) {
       console.error('Manual payment error:', error);
-      toast.error(error.response?.data?.error || 'Failed to create payment', { id: loadingToast });
+      const apiError = error as { response?: { data?: { error?: string } } };
+      toast.error(apiError.response?.data?.error || 'Failed to create payment', { id: loadingToast });
     }
   };
 
@@ -191,7 +198,7 @@ export default function Transactions() {
         transactions={transactions}
         onFixPayment={handleFixPayment}
         onViewHistory={handleViewHistory}
-        initialFilter={searchParams.get('filter')}
+        initialFilter={searchParams.get('filter') || undefined}
         loading={loading}
       />
 

@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { FileX, Search, Package, AlertCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -54,12 +53,3 @@ export default function EmptyState({
     </div>
   );
 }
-
-EmptyState.propTypes = {
-  title: PropTypes.string,
-  description: PropTypes.string,
-  icon: PropTypes.node,
-  variant: PropTypes.oneOf(['default', 'search', 'error', 'empty']),
-  action: PropTypes.node,
-  className: PropTypes.string
-};

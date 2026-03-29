@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { Loader2 } from 'lucide-react';
 
 type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -57,11 +56,3 @@ export default function LoadingSpinner({
 
   return spinner;
 }
-
-LoadingSpinner.propTypes = {
-  size: PropTypes.oneOf(['sm', 'md', 'lg', 'xl']),
-  variant: PropTypes.oneOf(['primary', 'secondary', 'white']),
-  text: PropTypes.string,
-  fullScreen: PropTypes.bool,
-  className: PropTypes.string
-};

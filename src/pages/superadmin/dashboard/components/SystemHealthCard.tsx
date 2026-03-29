@@ -5,7 +5,7 @@ import CardBody from '../../../../components/ui/Card/CardBody';
 import Badge from '../../../../components/ui/Badge/Badge';
 import Button from '../../../../components/ui/Button/Button';
 
-const SystemHealthCard = ({ health, onViewDetails }: any) => {
+const SystemHealthCard = ({ health, onViewDetails }: { health?: { status: string; uptime?: string; database?: { status: string; tenants?: number; users?: number; clients?: number }; memory?: { heapUsed: string; heapTotal: string }; timestamp: string }; onViewDetails?: () => void }) => {
   if (!health) {
     return (
       <Card className="shadow-none p-6">
@@ -82,7 +82,7 @@ const SystemHealthCard = ({ health, onViewDetails }: any) => {
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600">DB Records</span>
               <span className="text-sm font-medium text-gray-800">
-                {health.database.tenants + health.database.users + health.database.clients || 0}
+                {(health.database.tenants ?? 0) + (health.database.users ?? 0) + (health.database.clients ?? 0)}
               </span>
             </div>
           )}

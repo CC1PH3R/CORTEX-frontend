@@ -3,6 +3,7 @@ import { Server, Smartphone, MessageSquare, AlertCircle, Eye, EyeOff } from 'luc
 import { Card, CardBody } from '../../../../components/ui/Card';
 import { FormField, Input, Select } from '../../../../components/ui/Form';
 import Button from '../../../../components/ui/Button/Button';
+import type { TenantCredentialsData } from '../../../../types/models';
 
 const MPESA_ENV_OPTIONS = [
   { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },
@@ -10,25 +11,25 @@ const MPESA_ENV_OPTIONS = [
 ];
 
 // Step 3: Configure integration credentials (all optional)
-const TenantCredentialsForm = ({ data, onChange }: any) => {
+const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData; onChange: (data: TenantCredentialsData) => void }) => {
   const [showSecrets, setShowSecrets] = useState({
     mpesaConsumerKey: false,
     mpesaConsumerSecret: false,
     atApiKey: false
   });
 
-  const toggleSecret = (field: any) => {
-    setShowSecrets({ ...showSecrets, [field]: !(showSecrets as any)[field] });
+  const toggleSecret = (field: string) => {
+    setShowSecrets({ ...showSecrets, [field]: !(showSecrets as Record<string, boolean>)[field] });
   };
 
-  const handleChange = (integration: any, field: any, value: any) => {
+  const handleChange = (integration: keyof TenantCredentialsData, field: string, value: string) => {
     onChange({
       ...data,
       [integration]: {
-        ...data[integration],
+        ...(data[integration] as unknown as Record<string, unknown>),
         [field]: value
       }
-    });
+    } as TenantCredentialsData);
   };
 
   return (

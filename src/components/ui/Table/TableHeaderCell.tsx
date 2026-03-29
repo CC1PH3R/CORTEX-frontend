@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { ChevronUp, ChevronDown, ChevronsUpDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -64,14 +63,3 @@ export default function TableHeaderCell({
     </th>
   );
 }
-
-TableHeaderCell.propTypes = {
-  children: PropTypes.node.isRequired,
-  sortable: PropTypes.bool,
-  sortKey: PropTypes.string,
-  currentSort: PropTypes.string,
-  sortDirection: PropTypes.oneOf(['asc', 'desc']),
-  onSort: PropTypes.func,
-  align: PropTypes.oneOf(['left', 'center', 'right']),
-  className: PropTypes.string
-};

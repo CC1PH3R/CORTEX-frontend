@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 type StatColor = 'blue' | 'green' | 'amber' | 'gray' | 'red' | 'purple' | 'orange';
@@ -49,11 +48,3 @@ export default function StatCard({ label, value, subLabel, color = 'blue', icon 
     </div>
   );
 }
-
-StatCard.propTypes = {
-  label:    PropTypes.string.isRequired,
-  value:    PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-  subLabel: PropTypes.string,
-  color:    PropTypes.oneOf(['blue', 'green', 'amber', 'gray', 'red', 'purple']),
-  icon:     PropTypes.node,
-};

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import PropTypes from 'prop-types';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
 import SyncService from '../../../../services/admin/sync.service';
 import useToast from '../../../../hooks/useToast';
@@ -7,10 +6,18 @@ import { Button } from '../../../../components/ui/Button';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import SearchInput from '../../../../components/ui/SearchInput';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import { extractApiError } from '../../../../services/utils';
 
-export default function BulkImportModal({ isOpen, onClose, existingClients, onImportSuccess }: any) {
+type RouterClient = {
+  name: string;
+  profile?: string;
+  alreadyExists?: boolean;
+  disabled?: boolean;
+};
+
+export default function BulkImportModal({ isOpen, onClose, existingClients, onImportSuccess }: { isOpen: boolean; onClose: () => void; existingClients: { account: string }[]; onImportSuccess: () => Promise<void> }) {
   const toast = useToast();
-  const [routerClients, setRouterClients] = useState<any[]>([]);
+  const [routerClients, setRouterClients] = useState<RouterClient[]>([]);
   const [selectedClients, setSelectedClients] = useState(new Set());
   const [loadingRouterClients, setLoadingRouterClients] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -27,8 +34,8 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
       const response = await SyncService.testClients();
       
       if (response.success && response.clients) {
-        const existingAccounts = new Set(existingClients.map((c: any) => c.account));
-        const clientsWithStatus = response.clients.map((client: any) => ({
+        const existingAccounts = new Set(existingClients.map((c) => c.account));
+        const clientsWithStatus = (response.clients as RouterClient[]).map((client) => ({
           ...client,
           alreadyExists: existingAccounts.has(client.name)
         }));
@@ -38,7 +45,7 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
       } else {
         toast.error('Failed to fetch clients from router');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error fetching router clients:', error);
       toast.error('Failed to connect to router');
     } finally {
@@ -63,7 +70,7 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
     onClose();
   };
 
-  const handleSelectClient = (clientName: any) => {
+  const handleSelectClient = (clientName: string) => {
     const newSelected = new Set(selectedClients);
     if (newSelected.has(clientName)) {
       newSelected.delete(clientName);
@@ -106,9 +113,9 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
       } else {
         toast.error('Import failed');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Import error:', error);
-      toast.error(error.response?.data?.error || 'Failed to import clients');
+      toast.error(extractApiError(error, 'Failed to import clients'));
     } finally {
       setImporting(false);
     }
@@ -221,7 +228,7 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
                           </td>
                         </tr>
                       ) : (
-                        filteredRouterClients.map((client: any) => (
+                        filteredRouterClients.map((client) => (
                           <tr 
                             key={client.name} 
                             className={`hover:bg-gray-50 transition-colors ${
@@ -310,10 +317,3 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
     </Modal>
   );
 }
-
-BulkImportModal.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
-  existingClients: PropTypes.array.isRequired,
-  onImportSuccess: PropTypes.func.isRequired
-};

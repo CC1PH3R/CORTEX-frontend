@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface ModalBodyProps {
@@ -13,8 +12,3 @@ export default function ModalBody({ children, className = '' }: ModalBodyProps) 
     </div>
   );
 }
-
-ModalBody.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

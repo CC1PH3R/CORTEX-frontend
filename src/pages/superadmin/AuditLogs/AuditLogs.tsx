@@ -9,10 +9,16 @@ import Button from '../../../components/ui/Button/Button';
 import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
+import type { AuditLog } from '../../../types/models';
+
+type AuditLogWithRelations = AuditLog & {
+  user?: { username: string; email: string; id: number } | null;
+  tenant?: { displayName: string; id: number } | null;
+};
 
 const AuditLogs = () => {
   const toast = useToast();
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<AuditLogWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -37,7 +43,7 @@ const AuditLogs = () => {
     const result = await auditService.getAuditLogs(params);
     
     if (result.success) {
-      setLogs(result.data);
+      setLogs((result.data as AuditLogWithRelations[]) || []);
       setPagination(prev => ({
         ...prev,
         ...result.pagination
@@ -53,7 +59,7 @@ const AuditLogs = () => {
     toast.success('Audit logs refreshed');
   };
 
-  const handlePageChange = (newPage: any) => {
+  const handlePageChange = (newPage: number) => {
     setPagination(prev => ({ ...prev, page: newPage }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

@@ -3,7 +3,7 @@ import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../componen
 import { Button } from '../../../../components/ui/Button';
 import EmptyState from '../../../../components/ui/EmptyState';
 
-export default function SyncPreviewModal({ isOpen, profiles, onClose, onConfirm, loading }: any) {
+export default function SyncPreviewModal({ isOpen, profiles, onClose, onConfirm, loading }: { isOpen: boolean; profiles: { name: string; localAddress?: string; remoteAddress?: string; rateLimit?: string; 'dns-server'?: string }[]; onClose: () => void; onConfirm: () => Promise<void>; loading?: boolean }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="lg" closeOnBackdrop={!loading} showCloseButton={!loading}>
       <ModalHeader>
@@ -32,7 +32,7 @@ export default function SyncPreviewModal({ isOpen, profiles, onClose, onConfirm,
                 </p>
               </div>
 
-              {profiles.map((profile: any, index: any) => (
+              {profiles.map((profile, index: number) => (
                 <div
                   key={index}
                   className="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:border-blue-300 hover:shadow-sm transition-all"
@@ -74,7 +74,7 @@ export default function SyncPreviewModal({ isOpen, profiles, onClose, onConfirm,
                           </div>
                         )}
 
-                        {profile['dns-server'] && (
+                        {('dns-server' in profile) && profile['dns-server'] && (
                           <div>
                             <span className="text-gray-600">DNS:</span>
                             <p className="font-mono text-xs text-gray-900 mt-1">

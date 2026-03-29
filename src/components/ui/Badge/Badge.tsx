@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 export type BadgeVariant = 'success' | 'danger' | 'warning' | 'info' | 'default' | 'purple' | 'orange' | 'secondary' | 'primary';
@@ -53,12 +52,3 @@ export default function Badge({
     </span>
   );
 }
-
-Badge.propTypes = {
-  variant: PropTypes.oneOf(['success', 'danger', 'warning', 'info', 'default', 'purple', 'orange']),
-  size: PropTypes.oneOf(['sm', 'md', 'lg']),
-  icon: PropTypes.node,
-  dot: PropTypes.bool,
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

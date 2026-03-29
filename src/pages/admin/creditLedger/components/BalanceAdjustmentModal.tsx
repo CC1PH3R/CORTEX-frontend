@@ -6,12 +6,12 @@ import { FormField, Input, Textarea } from '../../../../components/ui/Form';
 import { Button } from '../../../../components/ui/Button';
 import useToast from '../../../../hooks/useToast';
 
-export default function BalanceAdjustmentModal({ clientId, clientName, currentBalance, onClose, onSuccess }: any) {
+export default function BalanceAdjustmentModal({ clientId, clientName, currentBalance, onClose, onSuccess }: { clientId: number; clientName?: string; currentBalance: number; onClose: () => void; onSuccess: () => Promise<void> }) {
   const [formData, setFormData] = useState({ amount: '', reason: '' });
   const [submitting, setSubmitting] = useState(false);
   const toast = useToast();
 
-  const set = (field: any, value: any) => setFormData(prev => ({ ...prev, [field]: value }));
+  const set = (field: string, value: string) => setFormData(prev => ({ ...prev, [field]: value }));
 
   const newBalance = () => {
     const amt = parseFloat(formData.amount);

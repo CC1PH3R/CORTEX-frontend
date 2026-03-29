@@ -8,6 +8,40 @@ import {
 import MikroTikService from '../../../../services/admin/mikrotik.service';
 import useToast from '../../../../hooks/useToast';
 
+type IntegrityIssue = {
+  account: string;
+  dbStatus?: string;
+  routerState?: string;
+  package?: string;
+  subscription?: { status: string };
+};
+
+type PhantomIssue = {
+  account: string;
+  routerState?: string;
+};
+
+type IntegritySummary = {
+  integrityScore: number;
+  phantomAccounts: number;
+  revenueLeaks: number;
+  serviceDisruptions: number;
+  totalDbAccounts: number;
+  totalRouterAccounts: number;
+  syncPending: number;
+  automationRate: number;
+  notOnRouter: number;
+};
+
+export type IntegrityReport = {
+  checkedAt: string;
+  summary: IntegritySummary;
+  revenueLeaks: IntegrityIssue[];
+  serviceDisruptions: IntegrityIssue[];
+  notOnRouter: IntegrityIssue[];
+  phantomAccounts: PhantomIssue[];
+};
+
 function scoreColor(score: number) {
   if (score >= 95) return { bar: 'bg-green-500', text: 'text-green-700', bg: 'bg-green-50', gradient: 'from-green-50', borderL: 'border-l-green-500' };
   if (score >= 85) return { bar: 'bg-amber-500', text: 'text-amber-700', bg: 'bg-amber-50', gradient: 'from-amber-50', borderL: 'border-l-amber-500' };
@@ -21,7 +55,7 @@ function scoreLabel(score: number) {
 }
 
 
-function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAll, resolving }: any) {
+function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAll, resolving }: { title: string; count: number; icon: React.ReactNode; colorTheme: string; type: string; items: IntegrityIssue[]; onResolveAll: (type: string, accounts: string[]) => void; resolving: boolean }) {
   const [expanded, setExpanded] = useState(false);
 
   const colors = {
@@ -30,7 +64,7 @@ function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAl
     gray:   { card: 'border border-gray-100 border-l-4 border-l-gray-500 bg-gradient-to-br from-gray-50 to-white shadow-lg hover:shadow-xl transition-all duration-300',   badge: 'bg-gray-100 text-gray-800',   btn: 'bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white shadow-sm',   iconBg: 'bg-gray-100 text-gray-600' },
     purple: { card: 'border border-gray-100 border-l-4 border-l-purple-500 bg-gradient-to-br from-purple-50 to-white shadow-lg hover:shadow-xl transition-all duration-300', badge: 'bg-purple-100 text-purple-800', btn: 'bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-sm', iconBg: 'bg-purple-100 text-purple-600' },
   };
-  const c = (colors as any)[colorTheme];
+  const c = (colors as Record<string, { card: string; badge: string; btn: string; iconBg: string }>)[colorTheme] || colors.gray;
 
   const canFixAll = type === 'revenueLeaks' || type === 'serviceDisruptions';
 
@@ -49,7 +83,7 @@ function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAl
         <div className="flex items-center gap-2">
           {count > 0 && canFixAll && (
             <button
-              onClick={() => onResolveAll(type, items.map((i: any) => i.account))}
+              onClick={() => onResolveAll(type, items.map((i) => i.account))}
               disabled={resolving}
               className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors disabled:opacity-50 ${c.btn}`}
             >
@@ -69,8 +103,8 @@ function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAl
 
       {expanded && count > 0 && (
         <div className="space-y-2 border-t border-gray-200/60 px-4 pb-4 pt-3">
-          {items.map((item: any) => (
-            <IssueRow key={item.account} item={item} type={type} />
+          {items.map((item) => (
+            <IssueRow key={item.account} item={item} />
           ))}
         </div>
       )}
@@ -78,7 +112,7 @@ function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAl
   );
 }
 
-function IssueRow({ item }: any) {
+function IssueRow({ item }: { item: { account: string; dbStatus?: string; routerState?: string; package?: string; subscription?: { status: string } } }) {
   return (
     <div className="flex items-center justify-between bg-white/70 rounded-lg px-3 py-2 text-xs">
       <div className="min-w-0 flex-1">
@@ -100,7 +134,7 @@ function IssueRow({ item }: any) {
 // These are DB clients whose PPP secret was never created on the router, or
 // was deleted directly on the router outside of Cortex. Recommend deletion.
 
-function NotOnRouterCard({ count, items }: any) {
+function NotOnRouterCard({ count, items }: { count: number; items: IntegrityIssue[] }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -146,7 +180,7 @@ function NotOnRouterCard({ count, items }: any) {
 
       {expanded && count > 0 && (
         <div className="space-y-2 border-t border-gray-200/60 px-4 pb-4 pt-3">
-          {items.map((item: any) => (
+          {items.map((item) => (
             <div key={item.account} className="flex items-center justify-between bg-white/70 rounded-lg px-3 py-2 text-xs">
               <div>
                 <p className="font-mono font-semibold text-gray-900">{item.account}</p>
@@ -172,7 +206,7 @@ function NotOnRouterCard({ count, items }: any) {
 // These are PPP secrets on the router with no corresponding billing DB record.
 // They haven't been migrated/onboarded to Cortex yet — manual router management.
 
-function PhantomAccountsCard({ count, items }: any) {
+function PhantomAccountsCard({ count, items }: { count: number; items: PhantomIssue[] }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -218,7 +252,7 @@ function PhantomAccountsCard({ count, items }: any) {
 
       {expanded && count > 0 && (
         <div className="space-y-2 border-t border-gray-200/60 px-4 pb-4 pt-3">
-          {items.map((item: any) => (
+          {items.map((item) => (
             <div key={item.account} className="flex items-center justify-between bg-white/70 rounded-lg px-3 py-2 text-xs">
               <div>
                 <p className="font-mono font-semibold text-gray-900">{item.account}</p>
@@ -236,9 +270,9 @@ function PhantomAccountsCard({ count, items }: any) {
   );
 }
 
-const IntegrityPanel = ({ initialData }: any) => {
+const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null }) => {
   const toast = useToast();
-  const [report, setReport] = useState(initialData ?? null);
+  const [report, setReport] = useState<IntegrityReport | null>(initialData ?? null);
   const [checking, setChecking] = useState(false);
   const [resolving, setResolving] = useState(false);
 
@@ -251,40 +285,40 @@ const IntegrityPanel = ({ initialData }: any) => {
     try {
       const res = await MikroTikService.checkIntegrity();
       if (res.success) {
-        setReport(res.data);
+        setReport((res.data as IntegrityReport) || null);
         toast.success('Integrity check complete');
       } else {
         toast.error(res.message || 'Check failed');
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Integrity check failed');
+    } catch (err) {
+      toast.error((err as Error)?.message || 'Integrity check failed');
     } finally {
       setChecking(false);
     }
   }, [toast]);
 
-  const resolveAll = useCallback(async (type: any, accounts: any) => {
+  const resolveAll = useCallback(async (type: string, accounts: string[]) => {
     if (accounts.length === 0) return;
     setResolving(true);
     try {
       const res = await MikroTikService.resolveIntegrityIssues(type, accounts);
       if (res.success) {
-        const { resolved, failed } = res.data;
+        const { resolved, failed } = (res.data || { resolved: [], failed: [] }) as { resolved: string[]; failed: string[] };
         if (resolved.length > 0) toast.success(`Fixed ${resolved.length} account${resolved.length > 1 ? 's' : ''}`);
         if (failed.length > 0) toast.error(`${failed.length} account${failed.length > 1 ? 's' : ''} failed — check logs`);
         await runCheck();
       } else {
         toast.error(res.message || 'Resolution failed');
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to resolve issues');
+    } catch (err) {
+      toast.error((err as Error)?.message || 'Failed to resolve issues');
     } finally {
       setResolving(false);
     }
   }, [runCheck, toast]);
 
   const s = report?.summary;
-  const scoreColors = s ? scoreColor(s.integrityScore) : null!;
+  const scoreColors = scoreColor(s?.integrityScore ?? 0);
   const unmanaged = s ? s.phantomAccounts : 0;
 
   return (
@@ -320,7 +354,7 @@ const IntegrityPanel = ({ initialData }: any) => {
       <div className="p-6 space-y-5">
 
         {/* ── Critical alerts ── */}
-        {s?.revenueLeaks > 0 && (
+        {s && s.revenueLeaks > 0 && (
           <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl p-4">
             <AlertTriangle className="text-red-600 flex-shrink-0 mt-0.5" size={20} />
             <div>

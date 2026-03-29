@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface FormFieldProps {
@@ -39,12 +38,3 @@ export default function FormField({
     </div>
   );
 }
-
-FormField.propTypes = {
-  label: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
-  error: PropTypes.string,
-  required: PropTypes.bool,
-  helperText: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};

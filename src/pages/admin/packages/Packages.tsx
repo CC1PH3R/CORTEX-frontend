@@ -17,14 +17,28 @@ import useSorting from '../../../hooks/useSorting';
 import usePagination from '../../../hooks/usePagination';
 import useSearch from '../../../hooks/useSearch';
 import useToast from '../../../hooks/useToast';
+import type { Client, Package as PackageModel } from '../../../types/models';
+
+type PackageRow = PackageModel & {
+  clientCount?: number;
+  subscriptionCount?: number;
+};
+
+type RouterProfile = {
+  name: string;
+  localAddress?: string;
+  remoteAddress?: string;
+  rateLimit?: string;
+  'dns-server'?: string;
+};
 
 export default function Packages() {
-  const [packages, setPackages] = useState<any[]>([]);
+  const [packages, setPackages] = useState<PackageRow[]>([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
-  const [selectedPackage, setSelectedPackage] = useState<any>(null);
-  const [selectedPackageId, setSelectedPackageId] = useState<any>(null);
-  const [previewProfiles, setPreviewProfiles] = useState<any[]>([]);
+  const [selectedPackage, setSelectedPackage] = useState<PackageRow | null>(null);
+  const [selectedPackageId, setSelectedPackageId] = useState<number | null>(null);
+  const [previewProfiles, setPreviewProfiles] = useState<RouterProfile[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [testingProfiles, setTestingProfiles] = useState(false);
 
@@ -56,7 +70,7 @@ export default function Packages() {
 
   // Stats
   const activePackages = packages.filter(p => (p.subscriptionCount || 0) > 0).length;
-  const totalClients = packages.reduce((sum: any, p: any) => sum + (p.clientCount || 0), 0);
+  const totalClients = packages.reduce((sum: number, p) => sum + (p.clientCount || 0), 0);
 
   useEffect(() => {
     fetchPackages();
@@ -65,7 +79,7 @@ export default function Packages() {
   const fetchPackages = async () => {
     try {
       setLoading(true);
-      const data = await PackageService.getAll();
+      const data = await PackageService.getAll() as PackageRow[];
       setPackages(data);
     } catch (err) {
       console.error('Package fetch error:', err);
@@ -80,12 +94,12 @@ export default function Packages() {
     formModal.open();
   };
 
-  const handleEditClick = (pkg: any) => {
+  const handleEditClick = (pkg: PackageRow) => {
     setSelectedPackage(pkg);
     formModal.open();
   };
 
-  const handleViewProfile = (pkg: any) => {
+  const handleViewProfile = (pkg: PackageRow) => {
     setSelectedPackageId(pkg.id);
     profileModal.open();
   };
@@ -102,7 +116,7 @@ export default function Packages() {
     try {
       const result = await SyncService.testProfiles();
       if (result.success && result.profiles) {
-        setPreviewProfiles(result.profiles);
+        setPreviewProfiles(result.profiles as RouterProfile[]);
         syncModal.open();
         toast.success(`Found ${result.profiles.length} profile(s)`, { id: toastId });
       } else {
@@ -253,7 +267,7 @@ export default function Packages() {
                   </td>
                 </tr>
               ) : (
-                paginatedPackages.map((pkg: any) => (
+                paginatedPackages.map((pkg) => (
                   <tr 
                     key={pkg.id}
                     onClick={() => handleViewProfile(pkg)}
@@ -295,7 +309,7 @@ export default function Packages() {
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap" onClick={(e: any) => e.stopPropagation()}>
+                    <td className="px-6 py-4 whitespace-nowrap" onClick={(e: React.MouseEvent) => e.stopPropagation()}>
                       <div className="flex items-center gap-2">
                         <Button
                           variant="ghost"
@@ -335,7 +349,7 @@ export default function Packages() {
       {/* Package Profile Modal */}
       <PackageProfileModal
         isOpen={profileModal.isOpen && !!selectedPackageId}
-        packageId={selectedPackageId}
+        packageId={selectedPackageId ?? undefined}
         onClose={() => { profileModal.close(); setSelectedPackageId(null); }}
         onDelete={fetchPackages}
       />

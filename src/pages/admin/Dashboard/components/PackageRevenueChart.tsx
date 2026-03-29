@@ -2,7 +2,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import EmptyState from '../../../../components/ui/EmptyState';
 import { BarChart2 } from 'lucide-react';
 
-const formatKES = (value: any) => {
+const formatKES = (value: number) => {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
   return String(value);
@@ -10,7 +10,7 @@ const formatKES = (value: any) => {
 
 const COLORS = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe', '#ede9fe'];
 
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ value: number; payload: { packageName: string; revenue: number; activeSubscriptions: number } }> }) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
@@ -22,7 +22,7 @@ const CustomTooltip = ({ active, payload }: any) => {
   );
 };
 
-const PackageRevenueChart = ({ data }: any) => {
+const PackageRevenueChart = ({ data }: { data?: { packageName: string; revenue: number; activeSubscriptions: number }[] }) => {
   if (!data || data.length === 0) {
     return (
       <div className="bg-white rounded-lg border border-gray-200 p-6 flex flex-col">
@@ -39,7 +39,7 @@ const PackageRevenueChart = ({ data }: any) => {
   }
 
   // Sort descending by revenue, cap at top 8 packages
-  const sorted = [...data].sort((a: any, b: any) => b.revenue - a.revenue).slice(0, 8);
+  const sorted = [...data].sort((a: { revenue: number }, b: { revenue: number }) => b.revenue - a.revenue).slice(0, 8);
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6">
@@ -69,7 +69,7 @@ const PackageRevenueChart = ({ data }: any) => {
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f5f3ff' }} />
           <Bar dataKey="revenue" radius={[0, 4, 4, 0]} maxBarSize={22}>
-            {sorted.map((_: any, i: any) => (
+            {sorted.map((_: unknown, i: number) => (
               <Cell key={i} fill={COLORS[i % COLORS.length]} />
             ))}
           </Bar>

@@ -6,6 +6,8 @@ import { Badge } from '../../../../components/ui/Badge';
 import Button from '../../../../components/ui/Button/Button';
 import EmptyState from '../../../../components/ui/EmptyState';
 import { Card } from '../../../../components/ui/Card';
+import type { AuditLog } from '../../../../types/models';
+import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 
 const EVENT_TYPE_VARIANT_MAP = {
   LOGIN_SUCCESS:       'success',
@@ -19,14 +21,19 @@ const EVENT_TYPE_VARIANT_MAP = {
   USER_DELETED:        'danger',
   CREDENTIALS_UPDATED: 'warning',
   SYSTEM_ACCESS:       'secondary',
+} as const satisfies Record<string, BadgeVariant>;
+
+type AuditLogWithRelations = AuditLog & {
+  user?: { username: string; email: string; id: number } | null;
+  tenant?: { displayName: string; id: number } | null;
 };
 
-const AuditLogTable = ({ logs, loading }: any) => {
-  const [selectedLog, setSelectedLog] = useState<any>(null);
+const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loading?: boolean }) => {
+  const [selectedLog, setSelectedLog] = useState<AuditLogWithRelations | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
   // Format timestamp
-  const formatTimestamp = (timestamp: any) => {
+  const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp);
     return date.toLocaleString('en-US', {
       year: 'numeric',
@@ -39,14 +46,14 @@ const AuditLogTable = ({ logs, loading }: any) => {
   };
 
   // Format event type for display
-  const formatEventType = (eventType: any) => {
+  const formatEventType = (eventType: string) => {
     return eventType
       .split('_')
-      .map((word: any) => word.charAt(0) + word.slice(1).toLowerCase())
+      .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
       .join(' ');
   };
 
-  const handleViewDetails = (log: any) => {
+  const handleViewDetails = (log: AuditLogWithRelations) => {
     setSelectedLog(log);
     setShowDetailModal(true);
   };
@@ -77,7 +84,7 @@ const AuditLogTable = ({ logs, loading }: any) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {logs.map((log: any) => (
+              {logs.map((log) => (
                 <TableRow
                   key={log.id}
                   className={`transition-colors ${!log.success ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-gray-50'}`}
@@ -87,7 +94,7 @@ const AuditLogTable = ({ logs, loading }: any) => {
                   </TableCell>
 
                   <TableCell className="whitespace-nowrap">
-                    <Badge variant={(EVENT_TYPE_VARIANT_MAP as any)[log.eventType] ?? 'secondary'}>
+                    <Badge variant={EVENT_TYPE_VARIANT_MAP[log.eventType as keyof typeof EVENT_TYPE_VARIANT_MAP] ?? 'secondary'}>
                       {formatEventType(log.eventType)}
                     </Badge>
                   </TableCell>

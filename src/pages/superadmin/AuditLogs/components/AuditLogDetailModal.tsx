@@ -1,9 +1,15 @@
 import { Calendar, User, MapPin, Monitor, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import type { AuditLog } from '../../../../types/models';
 
-const AuditLogDetailModal = ({ log, onClose }: any) => {
+type AuditLogWithRelations = AuditLog & {
+  user?: { username: string; email: string; id: number } | null;
+  tenant?: { displayName: string; id: number } | null;
+};
+
+const AuditLogDetailModal = ({ log, onClose }: { log: AuditLogWithRelations; onClose: () => void }) => {
   // Format timestamp with full details
-  const formatTimestamp = (timestamp: any) => {
+  const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp);
     return date.toLocaleString('en-US', {
       weekday: 'long',
@@ -18,15 +24,15 @@ const AuditLogDetailModal = ({ log, onClose }: any) => {
   };
 
   // Format event type
-  const formatEventType = (eventType: any) => {
+  const formatEventType = (eventType: string) => {
     return eventType
       .split('_')
-      .map((word: any) => word.charAt(0) + word.slice(1).toLowerCase())
+      .map((word: string) => word.charAt(0) + word.slice(1).toLowerCase())
       .join(' ');
   };
 
   // Format metadata for display
-  const formatMetadata = (metadata: any) => {
+  const formatMetadata = (metadata: Record<string, unknown> | string | null) => {
     if (!metadata) return null;
     
     try {

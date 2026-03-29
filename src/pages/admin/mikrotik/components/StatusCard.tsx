@@ -1,4 +1,4 @@
-const StatusCard = ({ title, items, className = "", color = "blue", icon }: any) => {
+const StatusCard = ({ title, items, className = "", color = "blue", icon }: { title: string; items: { label: string; value: string | number }[]; className?: string; color?: string; icon?: React.ReactNode }) => {
   const colorClasses = {
     blue: {
       border: "border-l-blue-500",
@@ -30,7 +30,7 @@ const StatusCard = ({ title, items, className = "", color = "blue", icon }: any)
     }
   };
 
-  const colors = (colorClasses as any)[color] || colorClasses.blue;
+  const colors = (colorClasses as Record<string, { border: string; gradient: string; iconBg: string; iconText: string; title: string }>)[color] || colorClasses.blue;
 
   return (
     <div className={`bg-gradient-to-br ${colors.gradient} p-6 rounded-xl shadow-lg border-l-4 ${colors.border} border-t border-r border-b border-gray-100 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 ${className}`}>
@@ -45,7 +45,7 @@ const StatusCard = ({ title, items, className = "", color = "blue", icon }: any)
         )}
       </div>
       <div className="space-y-4">
-        {items.map((item: any, index: any) => (
+        {items.map((item, index: number) => (
           <div key={index} className="flex justify-between items-center pb-3 border-b border-gray-100 last:border-0 last:pb-0">
             <span className="text-gray-700 font-medium text-sm">{item.label}</span>
             <span className={`font-bold text-sm ${

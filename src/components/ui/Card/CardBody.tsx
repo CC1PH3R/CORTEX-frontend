@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface CardBodyProps {
@@ -20,9 +19,3 @@ export default function CardBody({
     </div>
   );
 }
-
-CardBody.propTypes = {
-  children: PropTypes.node.isRequired,
-  noPadding: PropTypes.bool,
-  className: PropTypes.string
-};

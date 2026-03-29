@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 import Card from './Card';
 
@@ -65,13 +64,3 @@ export default function MetricCard({
     </Card>
   );
 }
-
-MetricCard.propTypes = {
-  title: PropTypes.string.isRequired,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
-  icon: PropTypes.node,
-  trend: PropTypes.oneOf(['up', 'down', 'neutral']),
-  trendValue: PropTypes.string,
-  variant: PropTypes.oneOf(['primary', 'success', 'warning', 'danger', 'info']),
-  className: PropTypes.string
-};

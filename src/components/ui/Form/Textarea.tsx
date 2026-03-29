@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { TextareaHTMLAttributes } from 'react';
 
 interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
@@ -45,15 +44,3 @@ export default function Textarea({
     />
   );
 }
-
-Textarea.propTypes = {
-  name: PropTypes.string,
-  value: PropTypes.string,
-  onChange: PropTypes.func,
-  placeholder: PropTypes.string,
-  rows: PropTypes.number,
-  disabled: PropTypes.bool,
-  required: PropTypes.bool,
-  hasError: PropTypes.bool,
-  className: PropTypes.string
-};

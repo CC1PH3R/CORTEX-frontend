@@ -2,12 +2,23 @@ import { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
 import MikroTikService from '../../../services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
-import IntegrityPanel from './components/IntegrityPanel';
+import IntegrityPanel, { type IntegrityReport } from './components/IntegrityPanel';
 import useToast from '../../../hooks/useToast';
+
+type RouterHealth = {
+  cpuLoad: string;
+  freeMemory: string;
+  totalMemory: string;
+  uptime: string;
+  boardName: string;
+  version: string;
+  status: string;
+  lastUpdate: string | null;
+};
 
 const MikroTikPage = () => {
   const toast = useToast();
-  const [health, setHealth] = useState({
+  const [health, setHealth] = useState<RouterHealth>({
     cpuLoad: 'N/A',
     freeMemory: 'N/A',
     totalMemory: 'N/A',
@@ -15,12 +26,12 @@ const MikroTikPage = () => {
     boardName: 'N/A',
     version: 'N/A',
     status: 'Disconnected',
-    lastUpdate: null as any
+    lastUpdate: null
   });
   const [isConnected, setIsConnected] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [lastError, setLastError] = useState<any>(null);
-  const [lastIntegrity, setLastIntegrity] = useState<any>(null);
+  const [lastError, setLastError] = useState<string | null>(null);
+  const [lastIntegrity, setLastIntegrity] = useState<IntegrityReport | null>(null);
 
   const checkConnection = useCallback(async (showToast = false) => {
     setIsLoading(true);
@@ -30,8 +41,17 @@ const MikroTikPage = () => {
       const response = await MikroTikService.getHealth();
       
       if (response.success) {
-        setHealth(response.data);
-        const connected = response.data.status === 'Connected';
+        setHealth((response.data as RouterHealth) || {
+          cpuLoad: 'N/A',
+          freeMemory: 'N/A',
+          totalMemory: 'N/A',
+          uptime: 'N/A',
+          boardName: 'N/A',
+          version: 'N/A',
+          status: 'Disconnected',
+          lastUpdate: null
+        });
+        const connected = (response.data as RouterHealth).status === 'Connected';
         setIsConnected(connected);
         
         if (showToast) {
@@ -40,8 +60,8 @@ const MikroTikPage = () => {
       } else {
         throw new Error(response.message || 'Failed to get router status');
       }
-    } catch (error: any) {
-      const errorMsg = error.message || 'Connection failed';
+    } catch (error) {
+      const errorMsg = (error as Error)?.message || 'Connection failed';
       setLastError(errorMsg);
       setIsConnected(false);
       
@@ -70,8 +90,8 @@ const MikroTikPage = () => {
       } else {
         toast.error(response.message || 'Connection test failed');
       }
-    } catch (error: any) {
-      toast.error(error.message || 'Connection test failed');
+    } catch (error) {
+      toast.error((error as Error)?.message || 'Connection test failed');
     } finally {
       setIsLoading(false);
     }
@@ -87,7 +107,7 @@ const MikroTikPage = () => {
     MikroTikService.getLastIntegrity()
       .then(res => {
         if (!isMounted) return;
-        if (res?.success && res.data) setLastIntegrity(res.data);
+        if (res?.success && res.data) setLastIntegrity(res.data as IntegrityReport);
       })
       .catch(() => {}); // non-fatal — panel shows empty state
 

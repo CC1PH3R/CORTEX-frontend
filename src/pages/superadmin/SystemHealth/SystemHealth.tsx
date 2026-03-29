@@ -10,17 +10,27 @@ import ServiceStatus from './components/ServiceStatus';
 import JobsStatus from './components/JobsStatus';
 import QueueHealth from './components/QueueHealth';
 
+type HealthData = { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string };
+type JobsData = { status: string; paymentReconciliation?: { lastActivity: string; processedLast5Min: number }; subscriptionExpiry?: { lastActivity: string; processedLastHour: number } };
+type DatabaseData = { tables?: Record<string, number>; total: number };
+type QueueData = { queues: { name: string; description: string; health: string; stats: { total: number; active: number; waiting: number; delayed: number; failed: number; completed: number } }[]; redis: { connected: boolean; status: string }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number; healthStatus: string }; alerts?: { severity: string; queue: string; message: string }[]; timestamp?: string };
+
 const SystemHealth = () => {
   const toast = useToast();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [systemData, setSystemData] = useState({
+  const [systemData, setSystemData] = useState<{
+    health: HealthData | null;
+    jobs: JobsData | null;
+    database: DatabaseData | null;
+    queues: QueueData | null;
+  }>({
     health: null,
     jobs: null,
     database: null,
     queues: null
   });
-  const [error, setError] = useState<any>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchSystemData = async (isRefresh = false) => {
     try {
@@ -138,16 +148,16 @@ const SystemHealth = () => {
       )}
 
       {/* Service Status Cards */}
-      <ServiceStatus data={systemData.health} />
+      <ServiceStatus data={systemData.health ?? undefined} />
 
       {/* Queue Health */}
-      <QueueHealth data={systemData.queues} />
+      <QueueHealth data={systemData.queues ?? undefined} />
 
       {/* Background Jobs Status */}
-      <JobsStatus data={systemData.jobs} />
+      <JobsStatus data={systemData.jobs ?? undefined} />
 
       {/* Database Statistics */}
-      <DatabaseStats data={systemData.database} />
+      <DatabaseStats data={systemData.database ?? undefined} />
     </div>
   );
 };

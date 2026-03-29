@@ -9,9 +9,18 @@ import QueueHealthSummary from './components/QueueHealthSummary';
 import QueueStatsCard from './components/QueueStatsCard';
 import { RefreshCw, ExternalLink, AlertCircle, Activity } from 'lucide-react';
 
+type QueueInfo = { name: string; description: string; stats: { waiting: number; active: number; completed: number; failed: number; total: number }; health: string };
+type QueueHealthData = {
+  status: string;
+  redis: { connected: boolean; host?: string; port?: number };
+  summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number };
+  alerts?: { severity: string; queue: string; message: string }[];
+  queues: QueueInfo[];
+};
+
 const JobQueues = () => {
   const toast = useToast();
-  const [queueHealth, setQueueHealth] = useState<any>(null);
+  const [queueHealth, setQueueHealth] = useState<QueueHealthData | null>(null);
   const [loading, setLoading] = useState(true);
   const [showDashboard, setShowDashboard] = useState(true);
 
@@ -28,7 +37,7 @@ const JobQueues = () => {
     const result = await queueService.getQueueHealth();
     
     if (result.success) {
-      setQueueHealth(result.data);
+      setQueueHealth((result.data as QueueHealthData) || null);
     } else {
       toast.error(result.error || 'Failed to load queue health');
     }
@@ -101,7 +110,7 @@ const JobQueues = () => {
 
       {/* Queue Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {queues.map((queue: any) => (
+        {queues.map((queue) => (
           <QueueStatsCard key={queue.name} queue={queue} />
         ))}
       </div>

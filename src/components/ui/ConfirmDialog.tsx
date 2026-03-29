@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { AlertTriangle, Trash2, Info } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Modal, ModalHeader, ModalBody, ModalFooter } from './Modal';
@@ -98,15 +97,3 @@ export default function ConfirmDialog({
     </Modal>
   );
 }
-
-ConfirmDialog.propTypes = {
-  isOpen: PropTypes.bool.isRequired,
-  onConfirm: PropTypes.func.isRequired,
-  onCancel: PropTypes.func.isRequired,
-  title: PropTypes.string,
-  message: PropTypes.string,
-  confirmLabel: PropTypes.string,
-  cancelLabel: PropTypes.string,
-  variant: PropTypes.oneOf(['danger', 'warning', 'info']),
-  loading: PropTypes.bool,
-};

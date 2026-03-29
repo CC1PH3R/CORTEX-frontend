@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import type { ReactNode } from 'react';
 
 interface ModalFooterProps {
@@ -13,8 +12,3 @@ export default function ModalFooter({ children, className = '' }: ModalFooterPro
     </div>
   );
 }
-
-ModalFooter.propTypes = {
-  children: PropTypes.node.isRequired,
-  className: PropTypes.string
-};
