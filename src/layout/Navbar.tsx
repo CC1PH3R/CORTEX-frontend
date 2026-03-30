@@ -9,11 +9,14 @@ import NotificationBell from '../components/NotificationBell';
 type NavbarTheme = 'admin' | 'super';
 
 interface ThemeStyles {
+  nav: string;
   badge: string;
   button: string;
   menuButton: string;
   userIcon: string;
   menuLink: string;
+  text: string;
+  subText: string;
 }
 
 interface NavbarProps {
@@ -45,25 +48,31 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
   // Theme-specific colors
   const themeClasses: Record<NavbarTheme, ThemeStyles> = {
     admin: {
-      badge: 'bg-blue-100 text-blue-700 border-blue-200',
-      button: 'text-red-600 hover:text-red-800 hover:bg-red-50',
-      menuButton: 'text-gray-600 hover:text-blue-600 hover:bg-blue-50',
-      userIcon: 'bg-blue-100 text-blue-600 hover:bg-blue-200',
-      menuLink: 'hover:bg-blue-50'
+      nav: 'bg-gradient-to-r from-sky-700 via-sky-600 to-sky-500 shadow-lg shadow-sky-600/30',
+      badge: 'bg-white/20 text-white border-white/30',
+      button: 'text-red-300 hover:text-red-200 hover:bg-white/10',
+      menuButton: 'text-white/80 hover:text-white hover:bg-white/15',
+      userIcon: 'bg-white/20 text-white hover:bg-white/30',
+      menuLink: 'hover:bg-sky-50',
+      text: 'text-white',
+      subText: 'text-sky-100'
     },
     super: {
-      badge: 'bg-green-100 text-green-700 border-green-200',
-      button: 'text-red-600 hover:text-red-800 hover:bg-red-50',
-      menuButton: 'text-gray-600 hover:text-green-600 hover:bg-green-50',
-      userIcon: 'bg-green-100 text-green-600 hover:bg-green-200',
-      menuLink: 'hover:bg-green-50'
+      nav: 'bg-gradient-to-r from-emerald-700 via-emerald-600 to-emerald-500 shadow-lg shadow-emerald-600/30',
+      badge: 'bg-white/20 text-white border-white/30',
+      button: 'text-red-300 hover:text-red-200 hover:bg-white/10',
+      menuButton: 'text-white/80 hover:text-white hover:bg-white/15',
+      userIcon: 'bg-white/20 text-white hover:bg-white/30',
+      menuLink: 'hover:bg-emerald-50',
+      text: 'text-white',
+      subText: 'text-emerald-100'
     }
   };
 
   const styles = themeClasses[theme];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 z-40">
+    <nav className={`fixed top-0 left-0 right-0 h-16 z-40 ${styles.nav}`}>
       <div className="flex items-center justify-between h-full px-4">
         <div className="flex items-center gap-4">
           <button
@@ -75,13 +84,13 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
           <Logo collapsed={false} theme={theme} />
         </div>
         
-        <div className="absolute left-1/2 transform -translate-x-1/2">
-          <span className="text-gray-600 text-sm">
-            Welcome <span className="font-medium text-gray-800">{user?.username || user?.email || 'User'}</span>
+        <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-3">
+          <span className={`text-sm ${styles.subText}`}>
+            Welcome <span className={`font-semibold ${styles.text}`}>{user?.username || user?.email || 'User'}</span>
           </span>
           {isSuperAdmin() && (
-            <span className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border ${styles.badge}`}>
-              <Shield size={12} />
+            <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${styles.badge}`}>
+              <Shield size={10} />
               Super Admin
             </span>
           )}

@@ -123,14 +123,14 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
   // Theme-specific colors
   const themeClasses: Record<NotificationTheme, ThemeClasses> = {
     admin: {
-      button: 'text-gray-600 hover:text-blue-600 hover:bg-blue-50',
-      badge: 'bg-red-600',
-      dropdown: 'border-blue-200'
+      button: 'text-white/80 hover:text-white hover:bg-white/15',
+      badge: 'bg-red-500',
+      dropdown: 'border-sky-300'
     },
     super: {
-      button: 'text-gray-600 hover:text-green-600 hover:bg-green-50',
-      badge: 'bg-red-600',
-      dropdown: 'border-green-200'
+      button: 'text-white/80 hover:text-white hover:bg-white/15',
+      badge: 'bg-red-500',
+      dropdown: 'border-emerald-300'
     }
   };
 
