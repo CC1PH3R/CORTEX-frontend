@@ -45,21 +45,21 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
             <User className="text-blue-600" size={24} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">{client.username || client.account}</h2>
-            <p className="text-sm text-gray-600">{client.account}</p>
-            <p className="text-sm text-gray-500">{client.phone || 'No phone number'}</p>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100">{client.username || client.account}</h2>
+            <p className="text-sm text-gray-600 dark:text-slate-400">{client.account}</p>
+            <p className="text-sm text-gray-500 dark:text-slate-400">{client.phone || 'No phone number'}</p>
           </div>
         </div>
       </ModalHeader>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-gray-200 px-6">
+        <div className="flex border-b border-gray-200 dark:border-slate-700 px-6">
           <button
             onClick={() => setActiveTab('overview')}
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'overview'
                 ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-700'
             }`}
           >
             Overview
@@ -69,7 +69,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors relative ${
               activeTab === 'subscriptions'
                 ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-700'
             }`}
           >
             Subscriptions
@@ -82,7 +82,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors relative ${
               activeTab === 'grace'
                 ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-700'
             }`}
           >
             Grace Period
@@ -95,7 +95,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
             className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === 'balance'
                 ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-700'
             }`}
           >
             Balance
@@ -109,26 +109,26 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
               {/* Status Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Package Card */}
-                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div className="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-gray-200 dark:border-slate-700">
                   <div className="flex items-center gap-2 mb-2">
-                    <PackageIcon size={18} className="text-gray-600" />
-                    <h3 className="font-semibold text-gray-900">Package</h3>
+                    <PackageIcon size={18} className="text-gray-600 dark:text-slate-400" />
+                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">Package</h3>
                   </div>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-lg font-bold text-gray-900 dark:text-slate-100">
                     {client.package?.profileName || 'No package'}
                   </p>
                   {client.package && (
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-gray-600 dark:text-slate-400">
                       {client.package.speed}Mbps • KES {client.package.price}/month
                     </p>
                   )}
                 </div>
 
                 {/* Router Status Card */}
-                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div className="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-gray-200 dark:border-slate-700">
                   <div className="flex items-center gap-2 mb-2">
-                    <Wifi size={18} className="text-gray-600" />
-                    <h3 className="font-semibold text-gray-900">Router Status</h3>
+                    <Wifi size={18} className="text-gray-600 dark:text-slate-400" />
+                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">Router Status</h3>
                   </div>
                   <div className="flex items-center gap-2">
                     {client.routerStatus === 'ENABLED' ? (
@@ -149,12 +149,12 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                 </div>
 
                 {/* Credit Balance Card */}
-                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div className="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-gray-200 dark:border-slate-700">
                   <div className="flex items-center gap-2 mb-2">
-                    <DollarSign size={18} className="text-gray-600" />
-                    <h3 className="font-semibold text-gray-900">Credit Balance</h3>
+                    <DollarSign size={18} className="text-gray-600 dark:text-slate-400" />
+                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">Credit Balance</h3>
                   </div>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-lg font-bold text-gray-900 dark:text-slate-100">
                     KES {(client.creditBalance || 0).toFixed(2)}
                   </p>
                   {client.creditBalance > 0 && (
@@ -163,15 +163,15 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                 </div>
 
                 {/* Subscription Card */}
-                <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <div className="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-gray-200 dark:border-slate-700">
                   <div className="flex items-center gap-2 mb-2">
-                    <Clock size={18} className="text-gray-600" />
-                    <h3 className="font-semibold text-gray-900">Subscription</h3>
+                    <Clock size={18} className="text-gray-600 dark:text-slate-400" />
+                    <h3 className="font-semibold text-gray-900 dark:text-slate-100">Subscription</h3>
                   </div>
                   {activeSubscription ? (
                     <>
-                      <p className="text-sm font-medium text-gray-900">Active</p>
-                      <p className="text-xs text-gray-600">
+                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">Active</p>
+                      <p className="text-xs text-gray-600 dark:text-slate-400">
                         Expires: {new Date(activeSubscription.endDate).toLocaleDateString()}
                       </p>
                     </>
@@ -182,22 +182,22 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
               </div>
 
               {/* Additional Info */}
-              <div className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                <h3 className="font-semibold text-gray-900 mb-3">Details</h3>
+              <div className="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-gray-200 dark:border-slate-700">
+                <h3 className="font-semibold text-gray-900 dark:text-slate-100 mb-3">Details</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <span className="text-gray-600">Service:</span>
-                    <span className="ml-2 font-medium text-gray-900">{client.service || 'PPPoE'}</span>
+                    <span className="text-gray-600 dark:text-slate-400">Service:</span>
+                    <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">{client.service || 'PPPoE'}</span>
                   </div>
                   <div>
-                    <span className="text-gray-600">Created:</span>
-                    <span className="ml-2 font-medium text-gray-900">
+                    <span className="text-gray-600 dark:text-slate-400">Created:</span>
+                    <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
                       {new Date(client.createdAt).toLocaleDateString()}
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-600">Last Sync:</span>
-                    <span className="ml-2 font-medium text-gray-900">
+                    <span className="text-gray-600 dark:text-slate-400">Last Sync:</span>
+                    <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
                       {client.lastSync ? new Date(client.lastSync).toLocaleDateString() : 'Never'}
                     </span>
                   </div>
@@ -227,7 +227,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
         </div>
 
         {loading && (
-          <div className="absolute inset-0 bg-white/50 backdrop-blur-sm flex items-center justify-center rounded-xl z-10">
+          <div className="absolute inset-0 bg-white dark:bg-slate-800/50 backdrop-blur-sm flex items-center justify-center rounded-xl z-10">
             <LoadingSpinner size="lg" />
           </div>
         )}

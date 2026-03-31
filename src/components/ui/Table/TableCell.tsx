@@ -27,7 +27,7 @@ export default function TableCell({
     <td
       colSpan={colSpan}
       onClick={onClick}
-      className={`px-6 py-4 text-sm text-gray-900 align-middle ${alignStyles[align]} ${className}`}
+      className={`px-6 py-4 text-sm text-gray-900 dark:text-slate-200 align-middle ${alignStyles[align]} ${className}`}
     >
       {children}
     </td>

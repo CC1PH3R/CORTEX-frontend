@@ -97,10 +97,10 @@ const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">
           Admin User Setup
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           Create the first administrator account for this tenant
         </p>
       </div>
@@ -109,7 +109,7 @@ const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: 
       <FormField label="Username" required error={errors.adminUsername}>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <User size={18} className="text-gray-400" />
+            <User size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type="text"
@@ -127,7 +127,7 @@ const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: 
       <FormField label="Email" required error={errors.adminEmail}>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Mail size={18} className="text-gray-400" />
+            <Mail size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type="email"
@@ -145,7 +145,7 @@ const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: 
       <FormField label="Password" required error={errors.adminPassword}>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Lock size={18} className="text-gray-400" />
+            <Lock size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type={showPassword ? 'text' : 'password'}
@@ -171,17 +171,17 @@ const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: 
         {data.adminPassword && (
           <div className="mt-2">
             <div className="flex items-center gap-2 mb-1">
-              <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div className="flex-1 h-2 bg-gray-200 dark:bg-slate-600 rounded-full overflow-hidden">
                 <div
                   className={`h-full ${passwordStrength.color} transition-all`}
                   style={{ width: `${(passwordStrength.strength / 5) * 100}%` }}
                 />
               </div>
-              <span className="text-xs font-medium text-gray-600">
+              <span className="text-xs font-medium text-gray-600 dark:text-slate-400">
                 {passwordStrength.label}
               </span>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-slate-400">
               Use at least 8 characters with uppercase, lowercase, numbers, and symbols
             </p>
           </div>
@@ -196,7 +196,7 @@ const TenantAdminForm = ({ data, onChange }: { data: TenantAdminData; onChange: 
       >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Lock size={18} className="text-gray-400" />
+            <Lock size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type={showConfirmPassword ? 'text' : 'password'}

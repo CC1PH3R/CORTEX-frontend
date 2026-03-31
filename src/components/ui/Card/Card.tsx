@@ -15,7 +15,7 @@ export default function Card({
   onClick,
   className = ''
 }: CardProps) {
-  const baseStyles = 'bg-white rounded-lg shadow-md border border-gray-200';
+  const baseStyles = 'bg-white dark:bg-slate-800 rounded-lg shadow-md border border-gray-200 dark:border-slate-700';
   
   const interactiveStyles = hoverable || clickable
     ? 'transition-shadow hover:shadow-lg'

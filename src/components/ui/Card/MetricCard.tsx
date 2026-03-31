@@ -24,17 +24,17 @@ export default function MetricCard({
   className = ''
 }: MetricCardProps) {
   const variantStyles: Record<MetricVariant, string> = {
-    primary: 'bg-blue-50 text-blue-600',
-    success: 'bg-green-50 text-green-600',
-    warning: 'bg-yellow-50 text-yellow-600',
-    danger: 'bg-red-50 text-red-600',
-    info: 'bg-purple-50 text-purple-600'
+    primary: 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400',
+    success: 'bg-green-50 dark:bg-green-900/30 text-green-600 dark:text-green-400',
+    warning: 'bg-yellow-50 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400',
+    danger: 'bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400',
+    info: 'bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400'
   };
 
   const trendStyles: Record<TrendDirection, string> = {
-    up: 'text-green-600',
-    down: 'text-red-600',
-    neutral: 'text-gray-600'
+    up: 'text-green-600 dark:text-green-400',
+    down: 'text-red-600 dark:text-red-400',
+    neutral: 'text-gray-600 dark:text-slate-400'
   };
 
   return (
@@ -42,8 +42,8 @@ export default function MetricCard({
       <div className="px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <p className="text-sm font-medium text-gray-600">{title}</p>
-            <p className="text-2xl font-bold text-gray-900 mt-2">{value}</p>
+            <p className="text-sm font-medium text-gray-600 dark:text-slate-400">{title}</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-slate-100 mt-2">{value}</p>
             
             {trend && trendValue && (
               <p className={`text-sm mt-2 ${trendStyles[trend]}`}>

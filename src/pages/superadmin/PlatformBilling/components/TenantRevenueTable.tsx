@@ -53,10 +53,10 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
               </TableHeader>
               <TableBody>
                 {sortedTenants.map((tenant) => (
-                  <TableRow key={tenant.tenantId} className="hover:bg-gray-50">
+                  <TableRow key={tenant.tenantId} className="hover:bg-gray-50 dark:hover:bg-slate-700">
                     <TableCell>
-                      <p className="text-sm font-medium text-gray-900">{tenant.tenantName}</p>
-                      <p className="text-xs text-gray-500">ID: {tenant.tenantId}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{tenant.tenantName}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">ID: {tenant.tenantId}</p>
                     </TableCell>
                     <TableCell align="center">
                       <StatusBadge
@@ -67,8 +67,8 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                     <TableCell align="right">{tenant.activeClients.toLocaleString()}</TableCell>
                     <TableCell align="right">KSH {tenant.pricePerClient.toLocaleString()}</TableCell>
                     <TableCell align="right">
-                      <p className="text-sm font-bold text-gray-900">KSH {tenant.monthlyAmount.toLocaleString()}</p>
-                      <p className="text-xs text-gray-500">{tenant.activeClients} × {tenant.pricePerClient}</p>
+                      <p className="text-sm font-bold text-gray-900 dark:text-slate-100">KSH {tenant.monthlyAmount.toLocaleString()}</p>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.activeClients} × {tenant.pricePerClient}</p>
                     </TableCell>
                     <TableCell align="center">
                       <Button
@@ -83,7 +83,7 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                   </TableRow>
                 ))}
                 {/* Total row */}
-                <TableRow className="bg-gray-50 border-t-2 border-gray-300">
+                <TableRow className="bg-gray-50 dark:bg-slate-900/50 border-t-2 border-gray-300 dark:border-slate-600">
                   <TableCell colSpan={4} className="font-semibold">
                     Total Monthly Revenue
                   </TableCell>

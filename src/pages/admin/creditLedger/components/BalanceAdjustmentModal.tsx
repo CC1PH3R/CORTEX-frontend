@@ -55,14 +55,14 @@ export default function BalanceAdjustmentModal({ clientId, clientName, currentBa
     <Modal isOpen={true} onClose={onClose} size="sm">
       <ModalHeader>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Deduct Balance</h2>
-          {clientName && <p className="text-sm text-gray-500 mt-0.5">{clientName}</p>}
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Deduct Balance</h2>
+          {clientName && <p className="text-sm text-gray-500 dark:text-slate-400 mt-0.5">{clientName}</p>}
         </div>
       </ModalHeader>
 
-      <div className="px-6 py-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-        <span className="text-sm text-gray-600">Current Balance</span>
-        <span className="text-base font-bold text-gray-900">KES {currentBalance?.toFixed(2)}</span>
+      <div className="px-6 py-3 bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
+        <span className="text-sm text-gray-600 dark:text-slate-400">Current Balance</span>
+        <span className="text-base font-bold text-gray-900 dark:text-slate-100">KES {currentBalance?.toFixed(2)}</span>
       </div>
 
       <ModalBody>
@@ -107,7 +107,7 @@ export default function BalanceAdjustmentModal({ clientId, clientName, currentBa
           )}
 
           {/* Audit note */}
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-gray-400 dark:text-slate-500">
             This deduction will be logged in the audit trail. Reason must be at least 10 characters for compliance.
           </p>
         </form>

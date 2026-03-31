@@ -53,8 +53,8 @@ const TenantActivityTable = ({ tenants }: { tenants?: { tenantId: number; tenant
                 {/* Tenant Name */}
                 <TableCell>
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium text-gray-800">{tenant.tenantName}</span>
-                    <span className="text-xs text-gray-500">ID: {tenant.tenantId}</span>
+                    <span className="text-sm font-medium text-gray-800 dark:text-slate-200">{tenant.tenantName}</span>
+                    <span className="text-xs text-gray-500 dark:text-slate-400">ID: {tenant.tenantId}</span>
                   </div>
                 </TableCell>
 
@@ -108,7 +108,7 @@ const TenantActivityTable = ({ tenants }: { tenants?: { tenantId: number; tenant
       </Table>
 
       {tenants.length > 10 && (
-        <div className="text-center py-4 border-t border-gray-200">
+        <div className="text-center py-4 border-t border-gray-200 dark:border-slate-700">
           <Button
             variant="ghost"
             size="sm"

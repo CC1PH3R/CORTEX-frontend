@@ -60,8 +60,8 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
       {/* Header */}
       <ModalHeader>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">{tenant.tenantName}</h2>
-            <p className="text-sm text-gray-600 mt-1">Billing Details & History</p>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100">{tenant.tenantName}</h2>
+            <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">Billing Details & History</p>
           </div>
       </ModalHeader>
 
@@ -95,7 +95,7 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
 
               {/* Billing History */}
               <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Billing History</h3>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-4">Billing History</h3>
                 {detailedBilling.history && detailedBilling.history.length > 0 ? (
                   <Card className="overflow-hidden">
                     <div className="overflow-x-auto">
@@ -111,7 +111,7 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                         </TableHeader>
                         <TableBody>
                           {detailedBilling.history.map((cycle) => (
-                            <TableRow key={cycle.id} className="hover:bg-gray-50">
+                            <TableRow key={cycle.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
                               <TableCell>{formatDate(cycle.startDate)} - {formatDate(cycle.endDate)}</TableCell>
                               <TableCell align="right">{cycle.activeClients}</TableCell>
                               <TableCell align="right">KSH {cycle.pricePerClient}</TableCell>
@@ -148,7 +148,7 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
               </Card>
             </div>
           ) : (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-gray-500 dark:text-slate-400">
               <p>Failed to load billing details</p>
             </div>
           )}

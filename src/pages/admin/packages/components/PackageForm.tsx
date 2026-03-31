@@ -112,7 +112,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
     <Modal isOpen={isOpen} onClose={onClose} size="md" showCloseButton={!loading}>
       <ModalHeader>
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-slate-100">
             {isEditMode ? 'Edit Package' : 'Create New Package'}
           </h2>
           {isLocked && (
@@ -134,26 +134,26 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
           {isEditMode ? (
             <>
               {isLocked ? (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex gap-3">
-                  <Lock className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-amber-700">
+                <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-4 flex gap-3">
+                  <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                  <div className="text-sm text-amber-700 dark:text-amber-300">
                     <p className="font-medium">Package Locked for Data Integrity</p>
                     <p className="mt-1">This package has {pkg.subscriptionCount} active subscription{pkg.subscriptionCount !== 1 ? 's' : ''}. Price and Duration cannot be changed. You can still modify Display Name, Profile Name, and Rate Limit.</p>
                   </div>
                 </div>
               ) : (
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex gap-3">
-                  <AlertCircle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div className="text-sm text-blue-700">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 flex gap-3">
+                  <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                  <div className="text-sm text-blue-700 dark:text-blue-300">
                     <p className="font-medium">Note: Profile Name cannot be changed after creation</p>
                   </div>
                 </div>
               )}
             </>
           ) : (
-            <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex gap-3">
-              <AlertCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-green-700">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 flex gap-3">
+              <AlertCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
+              <div className="text-sm text-green-700 dark:text-green-300">
                 <p className="font-medium">This will create a package on both the billing system and MikroTik router</p>
               </div>
             </div>
@@ -161,8 +161,8 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
 
           {/* Error Message */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <p className="text-sm text-red-700">{error}</p>
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
+              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             </div>
           )}
 
@@ -175,7 +175,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
                   type="text"
                   value={formData.displayName}
                   onChange={(e) => handleChange('displayName', e.target.value)}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 ${
                     isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 5 Mbps"
@@ -193,9 +193,9 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
                   value={formData.profileName}
                   onChange={(e) => handleChange('profileName', e.target.value)}
                   disabled={isEditMode}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  className={`w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 ${
                     isEditMode 
-                      ? 'bg-gray-100 text-gray-600 cursor-not-allowed' 
+                      ? 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 cursor-not-allowed' 
                       : 'focus:ring-green-500 focus:border-transparent'
                   } outline-none`}
                   placeholder="e.g., LAN1_5Mbps"
@@ -210,7 +210,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
                   type="text"
                   value={formData.rateLimit}
                   onChange={(e) => handleChange('rateLimit', e.target.value)}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 ${
                     isEditMode ? 'focus:ring-blue-500' : 'focus:ring-green-500'
                   } focus:border-transparent outline-none`}
                   placeholder="e.g., 5M/5M"
@@ -230,9 +230,9 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
                   value={formData.price}
                   onChange={(e) => handleChange('price', e.target.value)}
                   disabled={isLocked}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  className={`w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 ${
                     isLocked
-                      ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                      ? 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 cursor-not-allowed'
                       : isEditMode 
                         ? 'focus:ring-blue-500' 
                         : 'focus:ring-green-500'
@@ -253,9 +253,9 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
                   value={formData.duration}
                   onChange={(e) => handleChange('duration', e.target.value)}
                   disabled={isLocked}
-                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 ${
+                  className={`w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 ${
                     isLocked
-                      ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                      ? 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 cursor-not-allowed'
                       : isEditMode 
                         ? 'focus:ring-blue-500' 
                         : 'focus:ring-green-500'

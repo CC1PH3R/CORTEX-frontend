@@ -47,15 +47,15 @@ const Dashboard = () => {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard Overview</h1>
-        <p className="text-sm text-gray-500 mt-1">Monitor your ISP business performance and system health</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Dashboard Overview</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Monitor your ISP business performance and system health</p>
       </div>
 
       {/* 5 Stat Cards */}
       {loading ? (
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 bg-gray-100 rounded-lg animate-pulse" />
+            <div key={i} className="h-28 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
           ))}
         </div>
       ) : (
@@ -111,8 +111,8 @@ const Dashboard = () => {
       {/* Charts row */}
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          <div className="lg:col-span-3 h-72 bg-gray-100 rounded-lg animate-pulse" />
-          <div className="lg:col-span-2 h-72 bg-gray-100 rounded-lg animate-pulse" />
+          <div className="lg:col-span-3 h-72 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
+          <div className="lg:col-span-2 h-72 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
@@ -128,19 +128,19 @@ const Dashboard = () => {
       {/* Financial Activity + System Health */}
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 h-96 bg-gray-100 rounded-lg animate-pulse" />
-          <div className="h-96 bg-gray-100 rounded-lg animate-pulse" />
+          <div className="lg:col-span-2 h-96 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
+          <div className="h-96 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-white rounded-lg border border-gray-200 p-6">
-            <h2 className="text-sm font-semibold text-gray-700 mb-1 uppercase tracking-wider">Financial Activity</h2>
-            <p className="text-xs text-gray-400 mb-5">Last 30 days</p>
+          <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Financial Activity</h2>
+            <p className="text-xs text-gray-400 dark:text-slate-500 mb-5">Last 30 days</p>
             {financials?.summary && <StatsSummary summary={financials.summary} />}
             {(financials?.dailyData?.length ?? 0) > 0 ? (
               <FinancialTable data={financials?.dailyData ?? []} />
             ) : (
-              <div className="text-center py-8 text-sm text-gray-400">No financial data available</div>
+              <div className="text-center py-8 text-sm text-gray-400 dark:text-slate-500">No financial data available</div>
             )}
           </div>
           <div>

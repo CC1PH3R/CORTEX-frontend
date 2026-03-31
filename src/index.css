@@ -1,2 +1,170 @@
 @import "tailwindcss";
 @config "../tailwind.config.js";
+
+/* ============================================
+   CORTEX DESIGN TOKENS — LIGHT / DARK MODE
+   ============================================ */
+:root {
+  /* Surfaces */
+  --bg-page:        #f8fafc;  /* slate-50  */
+  --bg-card:        #ffffff;
+  --bg-card-hover:  #f1f5f9;  /* slate-100 */
+  --bg-input:       #ffffff;
+  --bg-input-disabled: #f1f5f9;
+
+  /* Borders */
+  --border:         #e2e8f0;  /* slate-200 */
+  --border-strong:  #cbd5e1;  /* slate-300 */
+
+  /* Text */
+  --text-primary:   #0f172a;  /* slate-900 */
+  --text-secondary: #475569;  /* slate-600 */
+  --text-muted:     #94a3b8;  /* slate-400 */
+  --text-inverted:  #ffffff;
+
+  /* Focus ring offset */
+  --ring-offset:    #ffffff;
+
+  /* Toast */
+  --toast-bg:              #ffffff;
+  --toast-text:            #374151;
+  --toast-border:          #e5e7eb;
+  --toast-success-bg:      #f0fdf4;
+  --toast-success-text:    #166534;
+  --toast-success-border:  #bbf7d0;
+  --toast-error-bg:        #fef2f2;
+  --toast-error-text:      #991b1b;
+  --toast-error-border:    #fecaca;
+  --toast-loading-bg:      #eff6ff;
+  --toast-loading-text:    #1e40af;
+  --toast-loading-border:  #bfdbfe;
+}
+
+:root.dark {
+  /* Surfaces */
+  --bg-page:        #0f172a;  /* slate-900 */
+  --bg-card:        #1e293b;  /* slate-800 */
+  --bg-card-hover:  #334155;  /* slate-700 */
+  --bg-input:       #1e293b;
+  --bg-input-disabled: #334155;
+
+  /* Borders */
+  --border:         #334155;  /* slate-700 */
+  --border-strong:  #475569;  /* slate-600 */
+
+  /* Text */
+  --text-primary:   #f1f5f9;  /* slate-100 */
+  --text-secondary: #94a3b8;  /* slate-400 */
+  --text-muted:     #64748b;  /* slate-500 */
+  --text-inverted:  #0f172a;
+
+  /* Focus ring offset */
+  --ring-offset:    #1e293b;
+
+  /* Toast */
+  --toast-bg:              #1e293b;
+  --toast-text:            #e2e8f0;
+  --toast-border:          #334155;
+  --toast-success-bg:      rgba(20,83,45,0.35);
+  --toast-success-text:    #86efac;
+  --toast-success-border:  rgba(22,101,52,0.5);
+  --toast-error-bg:        rgba(127,29,29,0.35);
+  --toast-error-text:      #fca5a5;
+  --toast-error-border:    rgba(153,27,27,0.5);
+  --toast-loading-bg:      rgba(29,78,216,0.35);
+  --toast-loading-text:    #93c5fd;
+  --toast-loading-border:  rgba(30,64,175,0.5);
+}
+
+/* Apply design tokens to base elements */
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Smooth dark mode transitions on all elements */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+}
+
+/* Suppress transitions on common UI elements on initial load to prevent FOUC */
+html:not(.theme-ready) body,
+html:not(.theme-ready) body::before,
+html:not(.theme-ready) body::after,
+html:not(.theme-ready) main,
+html:not(.theme-ready) main::before,
+html:not(.theme-ready) main::after,
+html:not(.theme-ready) header,
+html:not(.theme-ready) header::before,
+html:not(.theme-ready) header::after,
+html:not(.theme-ready) footer,
+html:not(.theme-ready) footer::before,
+html:not(.theme-ready) footer::after,
+html:not(.theme-ready) section,
+html:not(.theme-ready) section::before,
+html:not(.theme-ready) section::after,
+html:not(.theme-ready) article,
+html:not(.theme-ready) article::before,
+html:not(.theme-ready) article::after,
+html:not(.theme-ready) nav,
+html:not(.theme-ready) nav::before,
+html:not(.theme-ready) nav::after,
+html:not(.theme-ready) aside,
+html:not(.theme-ready) aside::before,
+html:not(.theme-ready) aside::after,
+html:not(.theme-ready) div,
+html:not(.theme-ready) div::before,
+html:not(.theme-ready) div::after,
+html:not(.theme-ready) span,
+html:not(.theme-ready) span::before,
+html:not(.theme-ready) span::after,
+html:not(.theme-ready) p,
+html:not(.theme-ready) p::before,
+html:not(.theme-ready) p::after,
+html:not(.theme-ready) h1,
+html:not(.theme-ready) h1::before,
+html:not(.theme-ready) h1::after,
+html:not(.theme-ready) h2,
+html:not(.theme-ready) h2::before,
+html:not(.theme-ready) h2::after,
+html:not(.theme-ready) h3,
+html:not(.theme-ready) h3::before,
+html:not(.theme-ready) h3::after,
+html:not(.theme-ready) h4,
+html:not(.theme-ready) h4::before,
+html:not(.theme-ready) h4::after,
+html:not(.theme-ready) h5,
+html:not(.theme-ready) h5::before,
+html:not(.theme-ready) h5::after,
+html:not(.theme-ready) h6,
+html:not(.theme-ready) h6::before,
+html:not(.theme-ready) h6::after,
+html:not(.theme-ready) a,
+html:not(.theme-ready) a::before,
+html:not(.theme-ready) a::after,
+html:not(.theme-ready) button,
+html:not(.theme-ready) button::before,
+html:not(.theme-ready) button::after,
+html:not(.theme-ready) input,
+html:not(.theme-ready) input::before,
+html:not(.theme-ready) input::after,
+html:not(.theme-ready) textarea,
+html:not(.theme-ready) textarea::before,
+html:not(.theme-ready) textarea::after,
+html:not(.theme-ready) select,
+html:not(.theme-ready) select::before,
+html:not(.theme-ready) select::after,
+html:not(.theme-ready) label,
+html:not(.theme-ready) label::before,
+html:not(.theme-ready) label::after,
+html:not(.theme-ready) img,
+html:not(.theme-ready) img::before,
+html:not(.theme-ready) img::after,
+html:not(.theme-ready) svg,
+html:not(.theme-ready) svg::before,
+html:not(.theme-ready) svg::after {
+  transition: none !important;
+}

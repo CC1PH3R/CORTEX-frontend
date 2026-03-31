@@ -120,8 +120,8 @@ const SystemHealth = () => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Health</h1>
-          <p className="text-gray-600 mt-1">Monitor platform infrastructure and performance</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">System Health</h1>
+          <p className="text-gray-600 dark:text-slate-400 mt-1">Monitor platform infrastructure and performance</p>
         </div>
         <Button
           variant="primary"
@@ -134,7 +134,7 @@ const SystemHealth = () => {
       </div>
 
       {error && (
-        <Card className="bg-red-50 border-red-200">
+        <Card className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
           <CardBody>
             <div className="flex items-start gap-3">
               <AlertCircle size={20} className="text-red-600 mt-0.5 flex-shrink-0" />

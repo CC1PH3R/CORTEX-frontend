@@ -115,8 +115,8 @@ export default function Subscriptions() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Subscriptions</h1>
-          <p className="text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Subscriptions</h1>
+          <p className="text-gray-600 dark:text-slate-400 mt-1">
             View all active and expired subscriptions. Subscriptions are created automatically when payments are received and processed.
           </p>
         </div>

@@ -35,12 +35,12 @@ export default function EmptyState({
         {displayIcon}
       </div>
       
-      <h3 className="text-lg font-semibold text-gray-900 mb-2">
+      <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">
         {title}
       </h3>
       
       {description && (
-        <p className="text-sm text-gray-600 mb-6 max-w-md">
+        <p className="text-sm text-gray-600 dark:text-slate-400 mb-6 max-w-md">
           {description}
         </p>
       )}

@@ -11,15 +11,15 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string
   };
 
   const statusBgClass = {
-    healthy:  'bg-green-50 border-green-200',
-    degraded: 'bg-yellow-50 border-yellow-200',
-    unhealthy:'bg-red-50 border-red-200',
+    healthy:  'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
+    degraded: 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800',
+    unhealthy:'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
   };
 
   const statusTextClass = {
-    healthy:  'text-green-900',
-    degraded: 'text-yellow-900',
-    unhealthy:'text-red-900',
+    healthy:  'text-green-900 dark:text-green-300',
+    degraded: 'text-yellow-900 dark:text-yellow-300',
+    unhealthy:'text-red-900 dark:text-red-300',
   };
 
   const statusMessages = {
@@ -33,7 +33,7 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string
   return (
     <div className="space-y-4">
       {/* Overall Status Banner */}
-      <Card className={(statusBgClass as Record<string, string>)[status] ?? 'bg-gray-50 border-gray-200'}>
+      <Card className={(statusBgClass as Record<string, string>)[status] ?? 'bg-gray-50 dark:bg-slate-900/50 border-gray-200 dark:border-slate-700'}>
         <CardBody>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -48,8 +48,8 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string
               </div>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-gray-900">{summary.totalJobs.toLocaleString()}</div>
-              <div className="text-xs text-gray-600">Total Jobs</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-slate-100">{summary.totalJobs.toLocaleString()}</div>
+              <div className="text-xs text-gray-600 dark:text-slate-400">Total Jobs</div>
             </div>
           </div>
         </CardBody>
@@ -72,9 +72,9 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string
 
       {/* Alerts Section */}
       {alerts && alerts.length > 0 && (
-        <Card className="bg-yellow-50 border-yellow-200">
+        <Card className="bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800">
           <CardBody>
-            <h3 className="font-semibold text-yellow-900 mb-3 flex items-center gap-2">
+            <h3 className="font-semibold text-yellow-900 dark:text-yellow-300 mb-3 flex items-center gap-2">
               <AlertTriangle size={18} />
               Alerts ({alerts.length})
             </h3>
@@ -85,8 +85,8 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string
                     {alert.severity.toUpperCase()}
                   </Badge>
                   <div className="flex-1">
-                    <span className="font-medium text-gray-900">{alert.queue}:</span>{' '}
-                    <span className="text-gray-700">{alert.message}</span>
+                    <span className="font-medium text-gray-900 dark:text-slate-100">{alert.queue}:</span>{' '}
+                    <span className="text-gray-700 dark:text-slate-300">{alert.message}</span>
                   </div>
                 </div>
               ))}

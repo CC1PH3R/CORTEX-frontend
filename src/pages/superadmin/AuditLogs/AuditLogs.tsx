@@ -77,11 +77,11 @@ const AuditLogs = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
             <Shield size={28} className="text-green-600" />
             Audit Logs
           </h1>
-          <p className="text-gray-600 mt-1">Platform-wide activity tracking and security monitoring</p>
+          <p className="text-gray-600 dark:text-slate-400 mt-1">Platform-wide activity tracking and security monitoring</p>
         </div>
         <Button
           variant="primary"
@@ -126,9 +126,9 @@ const AuditLogs = () => {
         </>
       )}
 
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
         <CardBody>
-          <p className="text-sm text-blue-800">
+          <p className="text-sm text-blue-800 dark:text-blue-300">
             <span className="font-medium">Note:</span> Audit logs track all platform activity including authentication,
             tenant management, and system operations. Logs are retained for security and compliance purposes.
             Failed login attempts and security events are highlighted for quick identification.

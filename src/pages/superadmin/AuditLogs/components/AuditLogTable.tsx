@@ -87,9 +87,9 @@ const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loadi
               {logs.map((log) => (
                 <TableRow
                   key={log.id}
-                  className={`transition-colors ${!log.success ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-gray-50'}`}
+                  className={`transition-colors ${!log.success ? 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30' : 'hover:bg-gray-50 dark:hover:bg-slate-700'}`}
                 >
-                  <TableCell className="whitespace-nowrap text-sm text-gray-900">
+                  <TableCell className="whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
                     {formatTimestamp(log.createdAt)}
                   </TableCell>
 
@@ -102,30 +102,30 @@ const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loadi
                   <TableCell>
                     {log.user ? (
                       <>
-                        <div className="text-sm font-medium text-gray-900">{log.user.username}</div>
-                        <div className="text-xs text-gray-500">{log.user.email}</div>
+                        <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{log.user.username}</div>
+                        <div className="text-xs text-gray-500 dark:text-slate-400">{log.user.email}</div>
                       </>
                     ) : log.email ? (
-                      <div className="text-sm text-gray-700">{log.email}</div>
+                      <div className="text-sm text-gray-700 dark:text-slate-300">{log.email}</div>
                     ) : (
-                      <span className="text-sm text-gray-400">N/A</span>
+                      <span className="text-sm text-gray-400 dark:text-slate-500">N/A</span>
                     )}
                   </TableCell>
 
                   <TableCell className="whitespace-nowrap">
                     {log.tenant ? (
                       <>
-                        <div className="text-sm text-gray-900">{log.tenant.displayName}</div>
-                        <div className="text-xs text-gray-500">ID: {log.tenantId}</div>
+                        <div className="text-sm text-gray-900 dark:text-slate-100">{log.tenant.displayName}</div>
+                        <div className="text-xs text-gray-500 dark:text-slate-400">ID: {log.tenantId}</div>
                       </>
                     ) : log.tenantId ? (
-                      <div className="text-sm text-gray-700">Tenant {log.tenantId}</div>
+                      <div className="text-sm text-gray-700 dark:text-slate-300">Tenant {log.tenantId}</div>
                     ) : (
-                      <span className="text-sm text-gray-400">Platform</span>
+                      <span className="text-sm text-gray-400 dark:text-slate-500">Platform</span>
                     )}
                   </TableCell>
 
-                  <TableCell className="whitespace-nowrap text-sm text-gray-700">
+                  <TableCell className="whitespace-nowrap text-sm text-gray-700 dark:text-slate-300">
                     {log.ipAddress}
                   </TableCell>
 
@@ -157,7 +157,7 @@ const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loadi
         </div>
 
         {loading && logs.length > 0 && (
-          <div className="absolute inset-0 bg-white bg-opacity-75 flex items-center justify-center">
+          <div className="absolute inset-0 bg-white dark:bg-slate-800 bg-opacity-75 flex items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" />
           </div>
         )}

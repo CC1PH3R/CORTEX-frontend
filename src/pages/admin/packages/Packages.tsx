@@ -154,8 +154,8 @@ export default function Packages() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Packages</h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Packages</h1>
+          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
             Manage internet packages and router profiles
           </p>
         </div>
@@ -207,9 +207,9 @@ export default function Packages() {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
         {/* Toolbar */}
-        <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+        <div className="px-4 py-3 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <SearchInput
               value={searchTerm}
@@ -222,14 +222,14 @@ export default function Packages() {
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }}
-              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+              className="text-sm text-gray-900 dark:text-slate-100 border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
             >
               <option value="all">All Status</option>
               <option value="active">Active Only</option>
               <option value="inactive">Inactive Only</option>
             </select>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-slate-400">
             {loading
               ? 'Loading packages...'
               : `Showing ${Math.min(startIndex + 1, sortedPackages?.length || 0)}\u2013${Math.min(endIndex, sortedPackages?.length || 0)} of ${sortedPackages?.length || 0} packages`
@@ -238,7 +238,7 @@ export default function Packages() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700">
               <tr>
                 <TableHeaderCell sortable sortKey="displayName" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Display Name</TableHeaderCell>
                 <TableHeaderCell sortable sortKey="profileName" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Profile Name</TableHeaderCell>
@@ -249,14 +249,14 @@ export default function Packages() {
                 <TableHeaderCell>Actions</TableHeaderCell>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
               {loading ? (
                 <SkeletonTableRows rowCount={10} columnCount={7} />
               ) : paginatedPackages.length === 0 ? (
                 <tr>
                   <td colSpan={7}>
                     <EmptyState
-                      icon={<Package className="w-16 h-16 text-gray-400" />}
+                      icon={<Package className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
                       title="No packages found"
                       description={
                         searchTerm || statusFilter !== 'all'
@@ -271,31 +271,31 @@ export default function Packages() {
                   <tr 
                     key={pkg.id}
                     onClick={() => handleViewProfile(pkg)}
-                    className="hover:bg-gray-50 transition-colors cursor-pointer"
+                    className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                   >
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">
+                      <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
                         {pkg.displayName || pkg.profileName}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-600 font-mono">{pkg.profileName}</div>
+                      <div className="text-sm text-gray-600 dark:text-slate-400 font-mono">{pkg.profileName}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-gray-900">{pkg.speed} Mbps</div>
+                      <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">{pkg.speed} Mbps</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-semibold text-gray-900">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
                         KSh {pkg.price.toLocaleString()}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-600">{pkg.duration} days</div>
+                      <div className="text-sm text-gray-600 dark:text-slate-400">{pkg.duration} days</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         <span className={`text-sm font-semibold ${
-                          (pkg.clientCount || 0) > 0 ? 'text-blue-600' : 'text-gray-400'
+                          (pkg.clientCount || 0) > 0 ? 'text-blue-600' : 'text-gray-400 dark:text-slate-500'
                         }`}>
                           {pkg.clientCount || 0}
                         </span>

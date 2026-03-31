@@ -78,8 +78,8 @@ const JobQueues = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Job Queues</h1>
-          <p className="text-gray-600 mt-1">Monitor background job processing with BullMQ</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Job Queues</h1>
+          <p className="text-gray-600 dark:text-slate-400 mt-1">Monitor background job processing with BullMQ</p>
         </div>
         <div className="flex items-center gap-3">
           <Button
@@ -133,7 +133,7 @@ const JobQueues = () => {
         <Card className="overflow-hidden">
           <CardHeader
             title="Live Queue Dashboard"
-            action={<span className="text-xs text-gray-500">Powered by BullMQ Board</span>}
+            action={<span className="text-xs text-gray-500 dark:text-slate-400">Powered by BullMQ Board</span>}
           />
           <CardBody className="p-0">
             <div className="relative" style={{ height: '800px' }}>
@@ -148,9 +148,9 @@ const JobQueues = () => {
         </Card>
       )}
 
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
         <CardBody>
-          <h3 className="font-semibold text-blue-900 mb-3">Queue Descriptions</h3>
+          <h3 className="font-semibold text-blue-900 dark:text-blue-300 mb-3">Queue Descriptions</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
               { name: 'payment-processing', desc: "M-Pesa payment reconciliation (every 5 min)" },
@@ -161,17 +161,17 @@ const JobQueues = () => {
               { name: 'scheduled-jobs', desc: 'Cron-like scheduled tasks' },
             ].map(({ name, desc }) => (
               <div key={name}>
-                <h4 className="text-sm font-medium text-blue-900">{name}</h4>
-                <p className="text-sm text-blue-800">{desc}</p>
+                <h4 className="text-sm font-medium text-blue-900 dark:text-blue-300">{name}</h4>
+                <p className="text-sm text-blue-800 dark:text-blue-400">{desc}</p>
               </div>
             ))}
           </div>
         </CardBody>
       </Card>
 
-      <Card className="bg-gray-50 border-gray-200">
+      <Card className="bg-gray-50 dark:bg-slate-900/50 border-gray-200 dark:border-slate-700">
         <CardBody>
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-gray-700 dark:text-slate-300">
             <span className="font-medium">Note:</span> The dashboard auto-refreshes every 30 seconds.
             Use the BullMQ Board interface below for detailed job inspection, retry, and cleanup operations.
             For manual operations, click "Open in New Tab" to access the full dashboard.

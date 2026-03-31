@@ -16,10 +16,10 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">
           Review & Confirm
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           Please review all information before creating the tenant
         </p>
       </div>
@@ -32,35 +32,35 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
             <Building2 size={24} className="text-green-600" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-800">Tenant Information</h3>
-            <p className="text-sm text-gray-600">Basic tenant details</p>
+            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">Tenant Information</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Basic tenant details</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <p className="text-sm text-gray-600">Tenant Name</p>
-            <p className="text-sm font-medium text-gray-800">{tenantData.name}</p>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Tenant Name</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{tenantData.name}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Display Name</p>
-            <p className="text-sm font-medium text-gray-800">{tenantData.displayName}</p>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Display Name</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{tenantData.displayName}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Subdomain</p>
-            <p className="text-sm font-medium text-gray-800">
+            <p className="text-sm text-gray-600 dark:text-slate-400">Subdomain</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
               {tenantData.subdomain}.cortexautobill.com
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Subscription Tier</p>
-            <p className="text-sm font-medium text-gray-800 capitalize">
+            <p className="text-sm text-gray-600 dark:text-slate-400">Subscription Tier</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200 capitalize">
               {tenantData.subscriptionTier}
             </p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Price per Client</p>
-            <p className="text-sm font-medium text-gray-800">
+            <p className="text-sm text-gray-600 dark:text-slate-400">Price per Client</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
               KES {tenantData.pricePerClient.toLocaleString()}
             </p>
           </div>
@@ -76,23 +76,23 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
             <User size={24} className="text-blue-600" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-800">Admin User</h3>
-            <p className="text-sm text-gray-600">Primary administrator account</p>
+            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">Admin User</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Primary administrator account</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <p className="text-sm text-gray-600">Username</p>
-            <p className="text-sm font-medium text-gray-800">{adminData.adminUsername}</p>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Username</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{adminData.adminUsername}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Email</p>
-            <p className="text-sm font-medium text-gray-800">{adminData.adminEmail}</p>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Email</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{adminData.adminEmail}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-600">Password</p>
-            <p className="text-sm font-medium text-gray-800">••••••••</p>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Password</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">••••••••</p>
           </div>
         </div>
         </CardBody>
@@ -103,8 +103,8 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
         <CardBody>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-base font-semibold text-gray-800">Integrations</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">Integrations</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">
               {credentialsCount} of 3 configured
             </p>
           </div>
@@ -112,31 +112,31 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
 
         <div className="space-y-3">
           {/* MikroTik */}
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
             <div className="flex items-center gap-3">
-              <Server size={20} className="text-gray-600" />
+              <Server size={20} className="text-gray-600 dark:text-slate-400" />
               <div>
-                <p className="text-sm font-medium text-gray-800">MikroTik Router</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-slate-200">MikroTik Router</p>
                 {hasCredentials.mikrotik && (
-                  <p className="text-xs text-gray-500">Router ID: {credentialsData.mikrotik.routerId}</p>
+                  <p className="text-xs text-gray-500 dark:text-slate-400">Router ID: {credentialsData.mikrotik.routerId}</p>
                 )}
               </div>
             </div>
             {hasCredentials.mikrotik ? (
               <CheckCircle size={20} className="text-green-600" />
             ) : (
-              <XCircle size={20} className="text-gray-400" />
+              <XCircle size={20} className="text-gray-400 dark:text-slate-500" />
             )}
           </div>
 
           {/* M-Pesa */}
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
             <div className="flex items-center gap-3">
-              <Smartphone size={20} className="text-gray-600" />
+              <Smartphone size={20} className="text-gray-600 dark:text-slate-400" />
               <div>
-                <p className="text-sm font-medium text-gray-800">M-Pesa Gateway</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-slate-200">M-Pesa Gateway</p>
                 {hasCredentials.mpesa && (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-slate-400">
                     {credentialsData.mpesa.env && credentialsData.mpesa.env.includes('sandbox') ? 'Sandbox' : 'Production'} - 
                     Shortcode: {credentialsData.mpesa.shortcode || 'Not set'}
                   </p>
@@ -146,18 +146,18 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
             {hasCredentials.mpesa ? (
               <CheckCircle size={20} className="text-green-600" />
             ) : (
-              <XCircle size={20} className="text-gray-400" />
+              <XCircle size={20} className="text-gray-400 dark:text-slate-500" />
             )}
           </div>
 
           {/* Africa's Talking */}
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
             <div className="flex items-center gap-3">
-              <MessageSquare size={20} className="text-gray-600" />
+              <MessageSquare size={20} className="text-gray-600 dark:text-slate-400" />
               <div>
-                <p className="text-sm font-medium text-gray-800">Africa's Talking SMS</p>
+                <p className="text-sm font-medium text-gray-800 dark:text-slate-200">Africa's Talking SMS</p>
                 {hasCredentials.africastalking && (
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-gray-500 dark:text-slate-400">
                     Username: {credentialsData.africastalking.username}
                   </p>
                 )}
@@ -166,7 +166,7 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
             {hasCredentials.africastalking ? (
               <CheckCircle size={20} className="text-green-600" />
             ) : (
-              <XCircle size={20} className="text-gray-400" />
+              <XCircle size={20} className="text-gray-400 dark:text-slate-500" />
             )}
           </div>
         </div>

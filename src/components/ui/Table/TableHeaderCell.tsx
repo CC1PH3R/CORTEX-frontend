@@ -51,13 +51,13 @@ export default function TableHeaderCell({
 
   return (
     <th
-      className={`px-6 py-3 ${alignStyles[align]} text-xs font-medium text-gray-500 uppercase tracking-wider ${sortable ? 'cursor-pointer select-none hover:bg-gray-100' : ''} ${className}`}
+      className={`px-6 py-3 ${alignStyles[align]} text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider ${sortable ? 'cursor-pointer select-none hover:bg-gray-100 dark:hover:bg-slate-600/50' : ''} ${className}`}
       onClick={handleSort}
     >
       <div className={`flex items-center gap-2 ${flexAlignStyles[align]}`}>
         {children}
         {sortable && (
-          <SortIcon className={`w-4 h-4 ${isSorted ? 'text-blue-600' : 'text-gray-400'}`} />
+          <SortIcon className={`w-4 h-4 ${isSorted ? 'text-blue-600 dark:text-sky-400' : 'text-gray-400 dark:text-slate-500'}`} />
         )}
       </div>
     </th>

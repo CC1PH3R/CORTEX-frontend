@@ -6,10 +6,10 @@ import { formatDate } from '../../../../utils/formatters';
 const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; period: { month: string; start: string; end: string }; activeClients: number; pricePerClient: number; totalAmount: number; finalizedAt?: string }; loading?: boolean }) => {
   if (loading) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
-        <div className="h-5 bg-gray-200 rounded w-48 mb-6" />
+      <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6 animate-pulse">
+        <div className="h-5 bg-gray-200 dark:bg-slate-600 rounded w-48 mb-6" />
         <div className="grid grid-cols-3 gap-4">
-          {[1, 2, 3].map(i => <div key={i} className="h-24 bg-gray-100 rounded-lg" />)}
+          {[1, 2, 3].map(i => <div key={i} className="h-24 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
         </div>
       </div>
     );
@@ -20,16 +20,16 @@ const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; 
   const isFinalized = billing.status === 'FINALIZED';
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-gray-800">Current Billing Period</h2>
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200">Current Billing Period</h2>
         <Badge variant={isFinalized ? 'success' : 'info'}>
           {isFinalized ? <><CheckCircle size={12} className="inline mr-1" />Finalized</> : <><Clock size={12} className="inline mr-1" />Active</>}
         </Badge>
       </div>
 
       {/* Period */}
-      <div className="mb-4 flex items-center gap-2 text-sm text-gray-500">
+      <div className="mb-4 flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400">
         <Calendar size={14} />
         <span>{billing.period.month}</span>
         <span className="text-gray-300">·</span>
@@ -59,8 +59,8 @@ const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; 
 
       {/* Finalized Info */}
       {isFinalized && billing.finalizedAt && (
-        <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-          <p className="text-xs text-green-700">
+        <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+          <p className="text-xs text-green-700 dark:text-green-400">
             <span className="font-medium">Finalized on:</span>{' '}
             {formatDate(billing.finalizedAt)}
           </p>

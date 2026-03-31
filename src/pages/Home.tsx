@@ -70,7 +70,7 @@ const Home = () => {
       </div>
 
       {/* Payment Success Showcase Section */}
-      <div className="bg-white py-16">
+      <div className="bg-white dark:bg-slate-800 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-4">
             <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 mb-4">
@@ -133,7 +133,7 @@ const Home = () => {
           {features.map((feature, index) => (
             <div 
               key={index}
-              className="bg-white p-6 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-200"
+              className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-200"
             >
               <div className="bg-blue-100 w-16 h-16 rounded-xl flex items-center justify-center mb-4">
                 {feature.icon}
@@ -149,7 +149,7 @@ const Home = () => {
         </div>
 
         {/* Benefits Section */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 sm:p-12 mb-16">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 sm:p-12 mb-16">
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
               <h3 className="text-3xl font-bold text-neutral-900 mb-6">
@@ -180,7 +180,7 @@ const Home = () => {
         </div>
 
         {/* Pricing Calculator */}
-        <div className="bg-white rounded-2xl shadow-xl p-8 sm:p-12">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 sm:p-12">
           <div className="text-center mb-8">
             <div className="bg-blue-100 w-16 h-16 rounded-xl flex items-center justify-center mx-auto mb-4">
               <Calculator className="w-8 h-8 text-blue-600" />
@@ -289,7 +289,7 @@ const Home = () => {
           </p>
           <Link 
             to="/login" 
-            className="inline-flex items-center px-8 py-4 bg-white text-blue-600 
+            className="inline-flex items-center px-8 py-4 bg-white dark:bg-slate-800 text-blue-600 
             text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl 
             transition-all duration-200 transform hover:scale-105"
           >

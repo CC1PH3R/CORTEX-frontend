@@ -11,7 +11,7 @@ export default function Table({
 }: TableProps) {
   return (
     <div className="overflow-x-auto">
-      <table className={`min-w-full divide-y divide-gray-200 ${className}`}>
+      <table className={`min-w-full divide-y divide-gray-200 dark:divide-slate-700 ${className}`}>
         {children}
       </table>
     </div>

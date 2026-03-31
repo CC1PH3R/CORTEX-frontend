@@ -155,8 +155,8 @@ export default function Transactions() {
       {/* Header */}
       <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Payment Transactions</h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Payment Transactions</h1>
+          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
             Manage and track all payment transactions
           </p>
         </div>

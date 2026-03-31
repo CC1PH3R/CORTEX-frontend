@@ -123,14 +123,14 @@ const MikroTikPage = () => {
   }, [checkConnection]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-900">
       <div className="container mx-auto px-4 py-8">
         {/* Header Section */}
         <div className="mb-8">
-          <div className="bg-white rounded-2xl shadow-lg p-6 border-t-4 border-blue-600">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 border-t-4 border-blue-600">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-4">
-                <div className={`p-4 rounded-xl ${isConnected ? 'bg-green-100' : 'bg-red-100'}`}>
+                <div className={`p-4 rounded-xl ${isConnected ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'}`}>
                   {isConnected ? (
                     <Router className="text-green-600" size={32} />
                   ) : (
@@ -138,7 +138,7 @@ const MikroTikPage = () => {
                   )}
                 </div>
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-800 mb-1">
+                  <h1 className="text-3xl font-bold text-gray-800 dark:text-slate-200 mb-1">
                     MikroTik Router Control Panel
                   </h1>
                   <div className="flex items-center gap-4 flex-wrap">
@@ -155,13 +155,13 @@ const MikroTikPage = () => {
                       </span>
                     </div>
                     {health.lastUpdate && (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-slate-400">
                         Last updated: {new Date(health.lastUpdate).toLocaleString()}
                       </span>
                     )}
                   </div>
                   {lastError && (
-                    <div className="mt-2 inline-flex items-center gap-2 text-xs text-red-600 bg-red-50 px-3 py-1 rounded-full">
+                    <div className="mt-2 inline-flex items-center gap-2 text-xs text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-3 py-1 rounded-full">
                       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                       </svg>

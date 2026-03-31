@@ -35,7 +35,7 @@ const EVENT_CONFIG: Record<string, EventConfig> = {
   },
   LOGOUT: {
     icon: LogOut,
-    iconClass: 'text-gray-500',
+    iconClass: 'text-gray-500 dark:text-slate-400',
     label: 'Logout',
     badge: 'default',
   },
@@ -107,8 +107,8 @@ export default function ActivityLogs() {
     <div className="space-y-6 p-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Account Activity</h1>
-        <p className="text-sm text-gray-500 mt-1">Login history and security events — last 30 days</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Account Activity</h1>
+        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Login history and security events — last 30 days</p>
       </div>
 
       {/* Stats */}
@@ -153,47 +153,47 @@ export default function ActivityLogs() {
       </div>
 
       {/* Activity feed */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
         {loading ? (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-gray-100 dark:divide-slate-700">
             {Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="flex items-center gap-3 px-5 py-3 animate-pulse">
-                <div className="w-5 h-5 bg-gray-200 rounded-full shrink-0" />
+                <div className="w-5 h-5 bg-gray-200 dark:bg-slate-600 rounded-full shrink-0" />
                 <div className="flex-1 space-y-1.5">
-                  <div className="h-3 bg-gray-200 rounded w-1/4" />
-                  <div className="h-2.5 bg-gray-100 rounded w-1/3" />
+                  <div className="h-3 bg-gray-200 dark:bg-slate-600 rounded w-1/4" />
+                  <div className="h-2.5 bg-gray-100 dark:bg-slate-700 rounded w-1/3" />
                 </div>
-                <div className="h-2.5 bg-gray-100 rounded w-16" />
+                <div className="h-2.5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
               </div>
             ))}
           </div>
         ) : logs.length === 0 ? (
           <EmptyState
-            icon={<Shield className="w-16 h-16 text-gray-400" />}
+            icon={<Shield className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
             title="No activity found"
             description="Security events will appear here."
           />
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-gray-100 dark:divide-slate-700">
             {logs.map((log) => {
               const cfg: EventConfig = EVENT_CONFIG[log.eventType] ?? {
                 icon: Shield,
-                iconClass: 'text-gray-500',
+                iconClass: 'text-gray-500 dark:text-slate-400',
                 label: log.eventType.replace(/_/g, ' '),
                 badge: 'default',
               };
               const Icon = cfg.icon;
               return (
-                <div key={log.id} className="flex items-start gap-3 px-5 py-3 hover:bg-gray-50 transition-colors">
+                <div key={log.id} className="flex items-start gap-3 px-5 py-3 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
                   <Icon size={16} className={`shrink-0 mt-0.5 ${cfg.iconClass}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium text-gray-900">{cfg.label}</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{cfg.label}</span>
                       <Badge variant={cfg.badge} size="sm">
                         {log.success ? 'Success' : 'Failed'}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500">
+                    <div className="flex items-center gap-3 mt-0.5 text-xs text-gray-500 dark:text-slate-400">
                       <span className="flex items-center gap-1">
                         <Monitor size={11} />
                         {getBrowserInfo(log.userAgent ?? '')} · {getDeviceInfo(log.userAgent ?? '')}
@@ -204,12 +204,12 @@ export default function ActivityLogs() {
                       </span>
                     </div>
                     {!log.success && log.errorMessage && (
-                      <p className="mt-1 text-xs text-red-700 bg-red-50 border border-red-100 rounded px-2 py-1">
+                      <p className="mt-1 text-xs text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/40 rounded px-2 py-1">
                         {log.errorMessage}
                       </p>
                     )}
                   </div>
-                  <span className="flex items-center gap-1 text-xs text-gray-400 shrink-0 mt-0.5">
+                  <span className="flex items-center gap-1 text-xs text-gray-400 dark:text-slate-500 shrink-0 mt-0.5">
                     <Clock size={11} />
                     {formatDate(log.createdAt)}
                   </span>
@@ -220,7 +220,7 @@ export default function ActivityLogs() {
         )}
 
         {totalPages > 1 && (
-          <div className="border-t border-gray-200">
+          <div className="border-t border-gray-200 dark:border-slate-700">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

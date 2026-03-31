@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLayout } from '../context/LayoutContext';
+import { useTheme } from '../context/ThemeContext';
 import { Link } from 'react-router-dom';
-import { Menu, Shield, User, LogOut, Settings, FileText } from 'lucide-react';
+import { Menu, Shield, User, LogOut, Settings, FileText, Sun, Moon } from 'lucide-react';
 import Logo from '../components/ui/Logo';
 import NotificationBell from '../components/NotificationBell';
 
@@ -27,6 +28,7 @@ interface NavbarProps {
 const Navbar = ({ theme = 'admin' }: NavbarProps) => {
   const { user, logout, isSuperAdmin } = useAuth();
   const { toggleSidebar } = useLayout();
+  const { isDark, toggleTheme } = useTheme();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -97,6 +99,15 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
         </div>
         
         <div className="flex items-center gap-2">
+          {/* Theme Toggle */}
+          <button
+            onClick={toggleTheme}
+            className={`p-2 rounded-md transition-colors ${styles.menuButton}`}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+
           {/* Notification Bell */}
           <NotificationBell theme={theme} />
           
@@ -112,18 +123,18 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
 
             {/* Dropdown Menu */}
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-72 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-50">
+              <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 py-2 z-50">
                 {/* User Info Header */}
-                <div className="px-4 py-3 border-b border-gray-100">
+                <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700">
                   <div className="flex items-center gap-3">
                     <div className={`p-3 rounded-full ${styles.userIcon}`}>
                       <User size={24} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 truncate">
+                      <p className="text-sm font-semibold text-gray-900 dark:text-slate-100 truncate">
                         {user?.username || 'User'}
                       </p>
-                      <p className="text-xs text-gray-500 truncate">
+                      <p className="text-xs text-gray-500 dark:text-slate-400 truncate">
                         {user?.email || 'No email'}
                       </p>
                     </div>
@@ -135,29 +146,29 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
                   <Link
                     to={theme === 'super' ? '/superadmin/system' : '/account'}
                     onClick={() => setShowUserMenu(false)}
-                    className={`flex items-center gap-3 px-4 py-2 text-sm text-gray-700 ${styles.menuLink} transition-colors`}
+                    className={`flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 ${styles.menuLink} transition-colors`}
                   >
-                    <Settings size={16} className="text-gray-500" />
+                    <Settings size={16} className="text-gray-500 dark:text-slate-500" />
                     {theme === 'super' ? 'System' : 'Account'}
                   </Link>
                   <Link
                     to={theme === 'super' ? '/superadmin/audit' : '/activity-logs'}
                     onClick={() => setShowUserMenu(false)}
-                    className={`flex items-center gap-3 px-4 py-2 text-sm text-gray-700 ${styles.menuLink} transition-colors`}
+                    className={`flex items-center gap-3 px-4 py-2 text-sm text-gray-700 dark:text-slate-300 ${styles.menuLink} transition-colors`}
                   >
-                    <FileText size={16} className="text-gray-500" />
+                    <FileText size={16} className="text-gray-500 dark:text-slate-500" />
                     {theme === 'super' ? 'Logs' : 'Logs'}
                   </Link>
                 </div>
 
                 {/* Logout Button */}
-                <div className="border-t border-gray-100 pt-1 mt-1">
+                <div className="border-t border-gray-100 dark:border-slate-700 pt-1 mt-1">
                   <button
                     onClick={() => {
                       setShowUserMenu(false);
                       handleLogout();
                     }}
-                    className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                    className="flex items-center gap-3 w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
                   >
                     <LogOut size={16} />
                     Sign out

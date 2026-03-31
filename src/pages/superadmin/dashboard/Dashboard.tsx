@@ -93,8 +93,8 @@ const Dashboard = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
         <AlertCircle className="h-12 w-12 text-red-500 mb-4" />
-        <h3 className="text-lg font-semibold text-gray-800 mb-2">Failed to Load Dashboard</h3>
-        <p className="text-gray-600 mb-4">{error}</p>
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">Failed to Load Dashboard</h3>
+        <p className="text-gray-600 dark:text-slate-400 mb-4">{error}</p>
         <Button variant="success" onClick={handleRefresh}>Try Again</Button>
       </div>
     );
@@ -105,8 +105,8 @@ const Dashboard = () => {
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">Platform Overview</h1>
-          <p className="text-gray-600 mt-1">Monitor your ISP management platform</p>
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-200">Platform Overview</h1>
+          <p className="text-gray-600 dark:text-slate-400 mt-1">Monitor your ISP management platform</p>
         </div>
         <Button variant="success" onClick={handleRefresh}>
           <Activity size={18} />
@@ -164,15 +164,15 @@ const Dashboard = () => {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-50 rounded-lg">
-                  <Database className="h-5 w-5 text-green-600" />
+                <div className="p-2 bg-green-50 dark:bg-green-900/30 rounded-lg">
+                  <Database className="h-5 w-5 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-800">Database</h3>
-                  <p className="text-sm text-gray-500">Record counts</p>
+                  <h3 className="font-semibold text-gray-800 dark:text-slate-200">Database</h3>
+                  <p className="text-sm text-gray-500 dark:text-slate-400">Record counts</p>
                 </div>
               </div>
-              <span className="px-2 py-1 bg-green-100 text-green-700 text-xs font-medium rounded">
+              <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs font-medium rounded">
                 Connected
               </span>
             </div>
@@ -181,8 +181,8 @@ const Dashboard = () => {
             <div className="space-y-3">
               {DB_ROWS.map(({ label, key }) => (
                 <div key={key} className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">{label}</span>
-                  <span className="text-sm font-medium text-gray-800">
+                  <span className="text-sm text-gray-600 dark:text-slate-400">{label}</span>
+                  <span className="text-sm font-medium text-gray-800 dark:text-slate-200">
                     {platformMetrics?.[key] || 0}
                   </span>
                 </div>
@@ -197,12 +197,12 @@ const Dashboard = () => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-50 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-green-600" />
+                <div className="p-2 bg-green-50 dark:bg-green-900/30 rounded-lg">
+                <TrendingUp className="h-5 w-5 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <h3 className="font-semibold text-gray-800">Tenant Activity</h3>
-                <p className="text-sm text-gray-500">Recent tenant metrics</p>
+                <h3 className="font-semibold text-gray-800 dark:text-slate-200">Tenant Activity</h3>
+                <p className="text-sm text-gray-500 dark:text-slate-400">Recent tenant metrics</p>
               </div>
             </div>
             <Button

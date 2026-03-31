@@ -91,9 +91,9 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow">
+    <div className="bg-white dark:bg-slate-800 rounded-lg shadow">
       {/* Tabs */}
-      <div className="border-b border-gray-200">
+      <div className="border-b border-gray-200 dark:border-slate-700">
         <div className="flex gap-6 px-6">
           {tabs.map(tab => (
             <button
@@ -104,7 +104,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
                 py-4 px-2 border-b-2 font-medium text-sm transition-colors
                 ${activeTab === tab.id
                   ? 'border-blue-600 text-blue-600'
-                  : 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+                  : 'border-transparent text-gray-600 dark:text-slate-400 hover:text-gray-900 hover:border-gray-300'
                 }
                 ${loading ? 'opacity-50 cursor-not-allowed' : ''}
               `}
@@ -115,7 +115,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
                   ml-2 px-2 py-0.5 rounded-full text-xs
                   ${activeTab === tab.id
                     ? tab.alert ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
-                    : 'bg-gray-100 text-gray-600'
+                    : 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400'
                   }
                 `}>
                   {tab.count}
@@ -127,7 +127,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
       </div>
 
       {/* Search & Count */}
-      <div className="p-4 border-b border-gray-200 space-y-2">
+      <div className="p-4 border-b border-gray-200 dark:border-slate-700 space-y-2">
         <SearchInput
           value={searchTerm}
           onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
@@ -135,7 +135,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
           placeholder="Search by M-Pesa code, phone, bill ref, name or status..."
           disabled={loading}
         />
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           {loading
             ? 'Loading transactions...'
             : `Showing ${paginatedData.length} of ${sortedData?.length || 0} transactions${searchTerm ? ` (filtered from ${tabFiltered.length} in ${activeTab})` : ''}`
@@ -146,7 +146,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700">
             <tr>
               <TableHeaderCell sortable sortKey="createdAt" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Date</TableHeaderCell>
               <TableHeaderCell>M-Pesa Code</TableHeaderCell>
@@ -158,12 +158,12 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
               <TableHeaderCell>Actions</TableHeaderCell>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
             {loading ? (
               <SkeletonTableRows rowCount={10} columnCount={8} />
             ) : paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-6 py-12 text-center text-gray-500">
+                <td colSpan={8} className="px-6 py-12 text-center text-gray-500 dark:text-slate-400">
                   {searchTerm
                     ? 'No transactions found matching your search'
                     : `No ${activeTab} transactions`
@@ -172,32 +172,32 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
               </tr>
             ) : (
               paginatedData.map((txn) => (
-                <tr key={txn.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <tr key={txn.id} className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
                     {formatDate(txn.createdAt)}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 font-mono">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-slate-400 font-mono">
                     {txn.mpesaCode}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-slate-100">
                     KES {txn.amount.toLocaleString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <div className="space-y-1">
                       {txn.correctedBillRefNumber ? (
                         <>
-                          <div className="text-gray-400 line-through text-xs font-mono">{txn.billRefNumber}</div>
+                          <div className="text-gray-400 dark:text-slate-500 line-through text-xs font-mono">{txn.billRefNumber}</div>
                           <div className="text-green-700 font-mono font-medium">{txn.correctedBillRefNumber}</div>
                         </>
                       ) : (
-                        <span className="text-gray-900 font-mono">{txn.billRefNumber || 'N/A'}</span>
+                        <span className="text-gray-900 dark:text-slate-100 font-mono">{txn.billRefNumber || 'N/A'}</span>
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-slate-400">
                     {txn.phone || 'N/A'}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
                     {txn.name}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">

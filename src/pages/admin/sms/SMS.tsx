@@ -44,8 +44,8 @@ export default function SMS() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">SMS History</h1>
-          <p className="text-sm text-gray-500 mt-1">View all sent SMS messages</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">SMS History</h1>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">View all sent SMS messages</p>
         </div>
         <Button onClick={() => navigate('/sms/bulk')}>
           <Send size={16} />

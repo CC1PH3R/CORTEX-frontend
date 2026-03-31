@@ -84,8 +84,8 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: { isOp
     <Modal isOpen={isOpen} onClose={onClose} size="sm">
       <ModalHeader>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Export Clients</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Export Clients</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Select fields to include in export
           </p>
         </div>
@@ -100,22 +100,22 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: { isOp
           </div>
 
           <div className="space-y-3">
-            <label className="text-sm font-medium text-gray-700">
+            <label className="text-sm font-medium text-gray-700 dark:text-slate-300">
               Select Fields to Export:
             </label>
             
             <div className="space-y-2">
               {EXPORT_FIELD_CONFIG.map(({ key, label, description }) => (
-                <label key={key} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                <label key={key} className="flex items-center gap-3 p-3 border border-gray-200 dark:border-slate-700 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700 cursor-pointer transition-colors">
                   <input
                     type="checkbox"
                     checked={exportFields[key]}
                     onChange={() => handleExportFieldToggle(key)}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    className="w-4 h-4 text-blue-600 border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-blue-500"
                   />
                   <div className="flex-1">
-                    <div className="text-sm font-medium text-gray-900">{label}</div>
-                    <div className="text-xs text-gray-500">{description}</div>
+                    <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{label}</div>
+                    <div className="text-xs text-gray-500 dark:text-slate-400">{description}</div>
                   </div>
                 </label>
               ))}

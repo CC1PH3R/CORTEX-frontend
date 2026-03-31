@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { Toaster } from 'react-hot-toast';
 import { LayoutProvider } from './context/LayoutContext';
+import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layout/DashboardLayout';
 import { Analytics } from '@vercel/analytics/react';
@@ -43,9 +44,10 @@ function App(): React.JSX.Element {
       <Analytics />
       <SpeedInsights />
       
-      <AuthProvider>
-        <NotificationProvider>
-          <LayoutProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <LayoutProvider>
             <BrowserRouter>
               <Routes>
                 {/* Public routes */}
@@ -94,15 +96,35 @@ function App(): React.JSX.Element {
               containerStyle={{ top: 70 }}
               toastOptions={{
                 duration: 4000,
-                className: 'bg-white text-gray-700 text-sm px-4 py-3 rounded-lg border border-gray-200 shadow-lg',
+                style: {
+                  background: 'var(--toast-bg)',
+                  color: 'var(--toast-text)',
+                  border: '1px solid var(--toast-border)',
+                  borderRadius: '8px',
+                  fontSize: '0.875rem',
+                  padding: '12px 16px',
+                  boxShadow: '0 10px 15px -3px rgba(0,0,0,0.12),0 4px 6px -2px rgba(0,0,0,0.07)',
+                },
                 success: {
-                  className: 'bg-green-50 border-green-200 text-green-800 [&>div>svg]:text-green-500',
+                  style: {
+                    background: 'var(--toast-success-bg)',
+                    color: 'var(--toast-success-text)',
+                    border: '1px solid var(--toast-success-border)',
+                  },
                 },
                 error: {
-                  className: 'bg-red-50 border-red-200 text-red-800 [&>div>svg]:text-red-500',
+                  style: {
+                    background: 'var(--toast-error-bg)',
+                    color: 'var(--toast-error-text)',
+                    border: '1px solid var(--toast-error-border)',
+                  },
                 },
-                loading: { 
-                  className: 'bg-blue-50 border-blue-200 text-blue-800 [&>div>svg]:text-blue-500'
+                loading: {
+                  style: {
+                    background: 'var(--toast-loading-bg)',
+                    color: 'var(--toast-loading-text)',
+                    border: '1px solid var(--toast-loading-border)',
+                  },
                 },
               }}
             />
@@ -110,6 +132,7 @@ function App(): React.JSX.Element {
         </LayoutProvider>
       </NotificationProvider>
       </AuthProvider>
+      </ThemeProvider>
     </>
   );
 }

@@ -186,13 +186,13 @@ const Login = () => {
         />
       </div>
       
-      <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
+      <div className="w-full max-w-md p-8 bg-white/85 dark:bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 dark:border-slate-700/40 relative z-10">
         {/* Header */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-neutral-900 mb-2 drop-shadow-sm">
+          <h2 className="text-3xl font-bold text-neutral-900 dark:text-white mb-2 drop-shadow-sm">
             {currentStep === 1 ? 'Welcome Back' : 'Verify Your Identity'}
           </h2>
-          <p className="text-neutral-700 drop-shadow-sm">
+          <p className="text-neutral-700 dark:text-slate-300 drop-shadow-sm">
             {currentStep === 1 
               ? 'Sign in to access your account' 
               : `Enter the code sent to ${email}`}
@@ -201,7 +201,7 @@ const Login = () => {
 
         {/* Success Message */}
         {successMessage && (
-          <div className="bg-green-500/20 backdrop-blur-md border border-green-400/40 text-green-900 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
+            <div className="bg-green-500/20 backdrop-blur-md border border-green-400/40 text-green-900 dark:text-green-200 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
             <CheckCircle2 className="h-5 w-5 text-green-500 mr-2 flex-shrink-0 mt-0.5" />
             <div className="text-sm">{successMessage}</div>
           </div>
@@ -209,7 +209,7 @@ const Login = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
+            <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 dark:text-red-200 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
             <AlertCircle className="h-5 w-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
             <div className="text-sm">{error}</div>
           </div>
@@ -219,12 +219,12 @@ const Login = () => {
         {currentStep === 1 && (
           <form onSubmit={handleRequestOTP} className="space-y-6">
             <div className="space-y-2">
-              <label htmlFor="email" className="block text-sm font-semibold text-neutral-800 drop-shadow-sm">
+              <label htmlFor="email" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
                 Email address
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className={`h-5 w-5 ${emailError && emailTouched ? 'text-red-600' : 'text-neutral-700'}`} />
+                  <Mail className={`h-5 w-5 ${emailError && emailTouched ? 'text-red-600' : 'text-neutral-700 dark:text-slate-400'}`} />
                 </div>
                 <input
                   id="email"
@@ -236,10 +236,10 @@ const Login = () => {
                   value={email}
                   onChange={handleEmailChange}
                   onBlur={handleEmailBlur}
-                  className={`block w-full pl-10 pr-3 py-3 bg-white/30 backdrop-blur-md border ${
+                  className={`block w-full pl-10 pr-3 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border ${
                     emailError && emailTouched ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
                     'border-white/40 focus:ring-blue-500 focus:border-blue-400'
-                  } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
+                  } rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
                 />
               </div>
               {emailError && emailTouched && (
@@ -253,12 +253,12 @@ const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="password" className="block text-sm font-semibold text-neutral-800 drop-shadow-sm">
+              <label htmlFor="password" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-neutral-700" />
+                  <Lock className="h-5 w-5 text-neutral-700 dark:text-slate-400" />
                 </div>
                 <input
                   id="password"
@@ -269,12 +269,12 @@ const Login = () => {
                   required
                   value={password}
                   onChange={handlePasswordChange}
-                  className="block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border border-white/40 rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-colors shadow-inner"
+                  className="block w-full pl-10 pr-10 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border border-white/40 dark:border-slate-600/50 rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-colors shadow-inner"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-blue-600 transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 dark:text-slate-400 hover:text-blue-600 transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -316,14 +316,14 @@ const Login = () => {
             <button
               type="button"
               onClick={handleBackToCredentials}
-              className="flex items-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
+              className="flex items-center text-sm text-neutral-700 dark:text-slate-300 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
             >
               <ArrowLeft className="h-4 w-4 mr-1" />
               Back to login
             </button>
 
             <div className="space-y-2">
-              <label htmlFor="otp" className="block text-sm font-semibold text-neutral-800 drop-shadow-sm">
+              <label htmlFor="otp" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
                 Verification Code
               </label>
               <OTPInput
@@ -333,7 +333,7 @@ const Login = () => {
                 length={6}
                 disabled={isLoading}
               />
-              <p className="text-xs text-neutral-500 text-center mt-2">
+              <p className="text-xs text-neutral-500 dark:text-slate-400 text-center mt-2">
                 Enter the 6-digit code from your email
               </p>
             </div>

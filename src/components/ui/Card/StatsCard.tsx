@@ -30,13 +30,13 @@ export default function StatsCard({
           {stats.map((stat, index) => (
             <div key={index} className="flex items-center gap-3">
               {stat.icon && (
-                <div className="p-2 bg-gray-100 rounded-lg text-gray-600">
+                <div className="p-2 bg-gray-100 dark:bg-slate-700 rounded-lg text-gray-600 dark:text-slate-400">
                   {stat.icon}
                 </div>
               )}
               <div>
-                <p className="text-xs text-gray-600">{stat.label}</p>
-                <p className="text-lg font-semibold text-gray-900">{stat.value}</p>
+                <p className="text-xs text-gray-600 dark:text-slate-400">{stat.label}</p>
+                <p className="text-lg font-semibold text-gray-900 dark:text-slate-100">{stat.value}</p>
               </div>
             </div>
           ))}

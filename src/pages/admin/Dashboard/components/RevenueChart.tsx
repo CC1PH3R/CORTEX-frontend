@@ -18,8 +18,8 @@ const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?:
   if (!active || !payload?.length) return null;
   const revenue = payload[0].value;
   return (
-    <div className="bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2 text-sm">
-      <p className="text-gray-500 text-xs mb-1">{formatShortDate(label ?? '')}</p>
+    <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg px-3 py-2 text-sm">
+      <p className="text-gray-500 dark:text-slate-400 text-xs mb-1">{formatShortDate(label ?? '')}</p>
       <p className="font-semibold text-blue-700">
         KES {revenue.toLocaleString('en-KE')}
       </p>
@@ -30,8 +30,8 @@ const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?:
 const RevenueChart = ({ data }: { data?: { date: string; revenue: number }[] }) => {
   if (!data || data.length === 0) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-6 flex flex-col">
-        <h2 className="text-sm font-semibold text-gray-700 mb-4 uppercase tracking-wider">Revenue Trend — Last 30 Days</h2>
+      <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6 flex flex-col">
+        <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-4 uppercase tracking-wider">Revenue Trend — Last 30 Days</h2>
         <div className="flex-1 flex items-center justify-center py-8">
           <EmptyState
             icon={<TrendingUp size={36} className="text-gray-300" />}
@@ -44,9 +44,9 @@ const RevenueChart = ({ data }: { data?: { date: string; revenue: number }[] }) 
   }
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <h2 className="text-sm font-semibold text-gray-700 mb-1 uppercase tracking-wider">Revenue Trend</h2>
-      <p className="text-xs text-gray-400 mb-5">Daily completed payments — last 30 days</p>
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">
+      <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Revenue Trend</h2>
+      <p className="text-xs text-gray-400 dark:text-slate-500 mb-5">Daily completed payments — last 30 days</p>
       <ResponsiveContainer width="100%" height={220}>
         <AreaChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
           <defs>

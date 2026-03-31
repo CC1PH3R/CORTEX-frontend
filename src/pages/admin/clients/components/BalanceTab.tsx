@@ -18,8 +18,8 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
             <DollarSign className="text-white" size={20} />
           </div>
           <div>
-            <p className="text-sm text-gray-600">Current Balance</p>
-            <p className="text-2xl font-bold text-gray-900">
+            <p className="text-sm text-gray-600 dark:text-slate-400">Current Balance</p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">
               KES {(client.creditBalance || 0).toFixed(2)}
             </p>
           </div>
@@ -49,28 +49,28 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
       </Button>
 
       {/* Quick Info */}
-      <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-        <h3 className="font-semibold text-gray-900 mb-3">Balance Info</h3>
+      <div className="p-4 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-lg">
+        <h3 className="font-semibold text-gray-900 dark:text-slate-100 mb-3">Balance Info</h3>
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-600">Account:</span>
-            <span className="font-medium text-gray-900">{client.account}</span>
+            <span className="text-gray-600 dark:text-slate-400">Account:</span>
+            <span className="font-medium text-gray-900 dark:text-slate-100">{client.account}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Username:</span>
-            <span className="font-medium text-gray-900">{client.username || client.account}</span>
+            <span className="text-gray-600 dark:text-slate-400">Username:</span>
+            <span className="font-medium text-gray-900 dark:text-slate-100">{client.username || client.account}</span>
           </div>
           {client.package && (
             <>
               <div className="flex justify-between">
-                <span className="text-gray-600">Package Price:</span>
-                <span className="font-medium text-gray-900">
+                <span className="text-gray-600 dark:text-slate-400">Package Price:</span>
+                <span className="font-medium text-gray-900 dark:text-slate-100">
                   KES {client.package.price.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Duration:</span>
-                <span className="font-medium text-gray-900">
+                <span className="text-gray-600 dark:text-slate-400">Duration:</span>
+                <span className="font-medium text-gray-900 dark:text-slate-100">
                   {client.package.duration} days
                 </span>
               </div>

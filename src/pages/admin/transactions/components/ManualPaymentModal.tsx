@@ -91,8 +91,8 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
     <Modal isOpen={isOpen} onClose={onClose} size="lg">
       <ModalHeader>
         <div>
-          <h3 className="text-xl font-semibold text-gray-900">Manual Payment Entry</h3>
-          <p className="text-sm text-gray-600 mt-1">
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-slate-100">Manual Payment Entry</h3>
+          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
             Add a payment manually when M-Pesa callback fails
           </p>
         </div>
@@ -125,14 +125,14 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             className="col-span-1"
           >
             <div className="relative">
-              <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <Hash className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
             type="text"
             value={formData.mpesaCode}
             onChange={(e) => handleChange('mpesaCode', e.target.value.toUpperCase())}
             placeholder="e.g., SKG4H2X8YZ"
-            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${
-              errors.mpesaCode ? 'border-red-300' : 'border-gray-300'
+            className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${
+              errors.mpesaCode ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
             }`}
               />
             </div>
@@ -145,7 +145,7 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             className="col-span-1"
           >
             <div className="relative">
-              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
             type="number"
             step="0.01"
@@ -153,8 +153,8 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             value={formData.amount}
             onChange={(e) => handleChange('amount', e.target.value)}
             placeholder="e.g., 1000"
-            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.amount ? 'border-red-300' : 'border-gray-300'
+            className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              errors.amount ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
             }`}
               />
             </div>
@@ -168,14 +168,14 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             className="col-span-1"
           >
             <div className="relative">
-              <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <FileText className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
             type="text"
             value={formData.billRefNumber}
             onChange={(e) => handleChange('billRefNumber', e.target.value.toUpperCase())}
             placeholder="e.g., ACC0001"
-            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${
-              errors.billRefNumber ? 'border-red-300' : 'border-gray-300'
+            className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono ${
+              errors.billRefNumber ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
             }`}
               />
             </div>
@@ -188,14 +188,14 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             className="col-span-1"
           >
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
             type="text"
             value={formData.name}
             onChange={(e) => handleChange('name', e.target.value)}
             placeholder="e.g., JOHN"
-            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.name ? 'border-red-300' : 'border-gray-300'
+            className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              errors.name ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
             }`}
               />
             </div>
@@ -209,7 +209,7 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             className="col-span-1"
           >
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+              <Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
             type="tel"
             value={formData.phone}
@@ -224,8 +224,8 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
             }}
             placeholder="254712345678"
             maxLength={12}
-            className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-              errors.phone ? 'border-red-300' : 'border-gray-300'
+            className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+              errors.phone ? 'border-red-300' : 'border-gray-300 dark:border-slate-600'
             }`}
               />
             </div>

@@ -24,17 +24,17 @@ export default function CardHeader({
   const displaySubtitle = subtitle || description;
   const displayActions = actions || action;
   return (
-    <div className={`px-6 py-4 border-b border-gray-200 ${className}`}>
+    <div className={`px-6 py-4 border-b border-gray-200 dark:border-slate-700 ${className}`}>
       {children || (
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {icon && icon}
             <div>
               {title && (
-                <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{title}</h3>
               )}
               {displaySubtitle && (
-                <p className="text-sm text-gray-600 mt-1">{displaySubtitle}</p>
+                <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">{displaySubtitle}</p>
               )}
             </div>
           </div>

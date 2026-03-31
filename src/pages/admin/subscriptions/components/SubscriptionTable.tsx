@@ -61,9 +61,9 @@ export default function SubscriptionTable({
   );
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
       {/* Header toolbar */}
-      <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
             value={searchTerm}
@@ -77,7 +77,7 @@ export default function SubscriptionTable({
             <select
               value={statusFilter}
               onChange={(e) => { onStatusChange(e.target.value); goToPage(1); }}
-              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+              className="text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
             >
               <option value="ALL">All Statuses</option>
               <option value="ACTIVE">Active</option>
@@ -89,7 +89,7 @@ export default function SubscriptionTable({
             <select
               value={dateRange}
               onChange={(e) => { onDateRangeChange(e.target.value); goToPage(1); }}
-              className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+              className="text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
             >
               <option value="current_month">Current Month</option>
               <option value="last_month">Last Month</option>
@@ -101,14 +101,14 @@ export default function SubscriptionTable({
           {dateRange === 'custom' && onCustomStartChange && (
             <>
               <input type="date" value={customStartDate} onChange={(e) => onCustomStartChange(e.target.value)}
-                className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
-              <span className="text-xs text-gray-400">to</span>
+                className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+              <span className="text-xs text-gray-400 dark:text-slate-500">to</span>
               <input type="date" value={customEndDate} onChange={(e) => onCustomEndChange(e.target.value)}
-                className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+                className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
             </>
           )}
         </div>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-500 dark:text-slate-400">
           {loading
             ? 'Loading subscriptions...'
             : `Showing ${Math.min(startIndex + 1, sortedData?.length || 0)}–${Math.min(endIndex, sortedData?.length || 0)} of ${sortedData?.length || 0} subscriptions`
@@ -119,7 +119,7 @@ export default function SubscriptionTable({
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700">
             <tr>
               <TableHeaderCell sortable sortKey="client.account" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Account</TableHeaderCell>
               <TableHeaderCell sortable sortKey="client.username" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Username</TableHeaderCell>
@@ -130,14 +130,14 @@ export default function SubscriptionTable({
               <TableHeaderCell sortable sortKey="status" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Status</TableHeaderCell>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
             {loading ? (
               <SkeletonTableRows rowCount={10} columnCount={7} />
             ) : paginatedData.length === 0 ? (
               <tr>
                 <td colSpan={7}>
                   <EmptyState
-                    icon={<Calendar className="w-16 h-16 text-gray-400" />}
+                    icon={<Calendar className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
                     title="No subscriptions found"
                     description={
                       searchTerm
@@ -154,35 +154,35 @@ paginatedData.map((sub: Subscription) => {
                   const statusCfg = STATUS_CONFIG[sub.status] || { variant: 'default', label: sub.status || 'UNKNOWN' };
 
                 return (
-                  <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-slate-100">
                       {sub.client?.account || 'N/A'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm font-medium text-gray-900">{sub.client?.username || 'N/A'}</div>
-                      {sub.client?.phone && <div className="text-xs text-gray-500">{sub.client.phone}</div>}
+                      <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{sub.client?.username || 'N/A'}</div>
+                      {sub.client?.phone && <div className="text-xs text-gray-500 dark:text-slate-400">{sub.client.phone}</div>}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">{sub.package?.profileName || 'N/A'}</div>
-                      {sub.package?.speed && <div className="text-xs text-gray-500">{sub.package.speed} Mbps</div>}
+                      <div className="text-sm text-gray-900 dark:text-slate-100">{sub.package?.profileName || 'N/A'}</div>
+                      {sub.package?.speed && <div className="text-xs text-gray-500 dark:text-slate-400">{sub.package.speed} Mbps</div>}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
                       {formatDate(sub.startDate, 'short')}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
                       {formatDate(sub.endDate, 'short')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       {daysRemaining !== null ? (
                         daysRemaining > 0 ? (
-                          <span className={isExpiringSoon ? 'text-amber-600 font-medium' : 'text-gray-900'}>
+                          <span className={isExpiringSoon ? 'text-amber-600 font-medium' : 'text-gray-900 dark:text-slate-100'}>
                             {daysRemaining} days
                           </span>
                         ) : (
-                          <span className="text-gray-500">Expired</span>
+                          <span className="text-gray-500 dark:text-slate-400">Expired</span>
                         )
                       ) : (
-                        <span className="text-gray-400">—</span>
+                        <span className="text-gray-400 dark:text-slate-500">—</span>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
