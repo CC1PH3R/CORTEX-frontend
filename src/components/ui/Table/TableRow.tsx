@@ -13,7 +13,7 @@ export default function TableRow({
   onClick,
   className = ''
 }: TableRowProps) {
-  const hoverStyles = hoverable ? 'hover:bg-gray-50' : '';
+  const hoverStyles = hoverable ? 'hover:bg-gray-50 dark:hover:bg-slate-700/50' : '';
   const cursorStyles = onClick ? 'cursor-pointer' : '';
 
   return (

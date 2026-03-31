@@ -13,10 +13,15 @@ interface MenuItem {
 }
 
 interface SidebarStyles {
+  sidebar: string;
   active: string;
   activeIcon: string;
   inactive: string;
   inactiveIcon: string;
+  footer: string;
+  footerTitle: string;
+  footerSub: string;
+  versionBadge: string;
 }
 
 interface SidebarProps {
@@ -62,23 +67,33 @@ const Sidebar = ({ theme = 'admin' }: SidebarProps) => {
   // Theme-specific colors
   const themeClasses: Record<SidebarTheme, SidebarStyles> = {
     admin: {
-      active: 'bg-blue-50 text-blue-700 border-r-2 border-blue-700',
-      activeIcon: 'text-blue-700',
-      inactive: 'text-gray-600 hover:bg-gray-50 hover:text-gray-800',
-      inactiveIcon: 'text-gray-500 group-hover:text-gray-700'
+      sidebar: 'bg-slate-900 border-slate-700',
+      active: 'bg-sky-500 text-white shadow-sm shadow-sky-500/40',
+      activeIcon: 'text-white',
+      inactive: 'text-slate-400 hover:bg-slate-800 hover:text-slate-100',
+      inactiveIcon: 'text-slate-500 group-hover:text-slate-300',
+      footer: 'bg-slate-950 border-slate-700',
+      footerTitle: 'text-slate-200',
+      footerSub: 'text-slate-500',
+      versionBadge: 'text-sky-400 bg-sky-500/10 border border-sky-500/20'
     },
     super: {
-      active: 'bg-green-50 text-green-700 border-r-2 border-green-700',
-      activeIcon: 'text-green-700',
-      inactive: 'text-gray-600 hover:bg-gray-50 hover:text-gray-800',
-      inactiveIcon: 'text-gray-500 group-hover:text-gray-700'
+      sidebar: 'bg-slate-900 border-slate-700',
+      active: 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/40',
+      activeIcon: 'text-white',
+      inactive: 'text-slate-400 hover:bg-slate-800 hover:text-slate-100',
+      inactiveIcon: 'text-slate-500 group-hover:text-slate-300',
+      footer: 'bg-slate-950 border-slate-700',
+      footerTitle: 'text-slate-200',
+      footerSub: 'text-slate-500',
+      versionBadge: 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20'
     }
   };
 
   const styles = themeClasses[theme];
 
   return (
-    <div className={`fixed top-16 left-0 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 z-30 transition-all duration-300 flex flex-col ${
+    <div className={`fixed top-16 left-0 h-[calc(100vh-4rem)] border-r z-30 transition-all duration-300 flex flex-col ${styles.sidebar} ${
       sidebarCollapsed ? 'w-16' : 'w-64'
     }`}>
       {/* Nav Menu */}
@@ -112,25 +127,25 @@ const Sidebar = ({ theme = 'admin' }: SidebarProps) => {
       </nav>
 
       {/* Footer - Essentials */}
-      <div className="border-t border-gray-200 p-4 bg-gray-50">
+      <div className={`border-t p-4 ${styles.footer}`}>
         {sidebarCollapsed ? (
           <div className="flex flex-col items-center gap-1">
-            <div className="text-xs font-semibold text-gray-400" title="Cortex v1.0.0">
+            <div className={`text-xs font-semibold ${styles.footerSub}`} title="Cortex v1.0.0">
               v1.0
             </div>
-            <div className="text-xs text-gray-400" title="Since 2025">
+            <div className={`text-xs ${styles.footerSub}`} title="Since 2025">
               '25
             </div>
           </div>
         ) : (
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-gray-900">CortexAutoBill</span>
-              <span className="text-xs font-semibold text-gray-500 bg-gray-200 px-2 py-0.5 rounded">
+              <span className={`text-xs font-medium ${styles.footerTitle}`}>CortexAutoBill</span>
+              <span className={`text-xs font-semibold px-2 py-0.5 rounded ${styles.versionBadge}`}>
                 v1.0.0
               </span>
             </div>
-            <div className="text-xs text-gray-500">
+            <div className={`text-xs ${styles.footerSub}`}>
               © 2025-{new Date().getFullYear()} • Since 2025
             </div>
           </div>

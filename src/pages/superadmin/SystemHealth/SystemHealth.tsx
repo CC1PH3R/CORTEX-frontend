@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { RefreshCw, AlertCircle } from 'lucide-react';
+import { RefreshCw, AlertCircle, Server } from 'lucide-react';
 import systemService from '../../../services/superadmin/system.service';
 import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -9,6 +9,7 @@ import DatabaseStats from './components/DatabaseStats';
 import ServiceStatus from './components/ServiceStatus';
 import JobsStatus from './components/JobsStatus';
 import QueueHealth from './components/QueueHealth';
+import PageHeader from '../../../components/ui/PageHeader';
 
 type HealthData = { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string };
 type JobsData = { status: string; paymentReconciliation?: { lastActivity: string; processedLast5Min: number }; subscriptionExpiry?: { lastActivity: string; processedLastHour: number } };
@@ -118,23 +119,25 @@ const SystemHealth = () => {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Health</h1>
-          <p className="text-gray-600 mt-1">Monitor platform infrastructure and performance</p>
-        </div>
-        <Button
-          variant="primary"
-          onClick={() => fetchSystemData(true)}
-          loading={refreshing}
-          icon={<RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />}
-        >
-          {refreshing ? 'Refreshing...' : 'Refresh'}
-        </Button>
-      </div>
+      <PageHeader
+        title="System Health"
+        subtitle="Monitor platform infrastructure and performance"
+        color="red"
+        icon={<Server size={20} />}
+        actions={
+          <Button
+            variant="primary"
+            onClick={() => fetchSystemData(true)}
+            loading={refreshing}
+            icon={<RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />}
+          >
+            {refreshing ? 'Refreshing...' : 'Refresh'}
+          </Button>
+        }
+      />
 
       {error && (
-        <Card className="bg-red-50 border-red-200">
+        <Card className="bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800">
           <CardBody>
             <div className="flex items-start gap-3">
               <AlertCircle size={20} className="text-red-600 mt-0.5 flex-shrink-0" />

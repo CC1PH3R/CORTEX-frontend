@@ -21,7 +21,7 @@ const GraceStatusBadge = ({ client }: { client: { graceUntil: string | null | un
 
   // No active grace
   return (
-    <span className="text-xs text-gray-400">
+    <span className="text-xs text-gray-400 dark:text-slate-500">
       —
     </span>
   );

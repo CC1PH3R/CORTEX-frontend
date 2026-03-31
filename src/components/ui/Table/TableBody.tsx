@@ -10,7 +10,7 @@ export default function TableBody({
   className = ''
 }: TableBodyProps) {
   return (
-    <tbody className={`bg-white divide-y divide-gray-200 ${className}`}>
+    <tbody className={`bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700 ${className}`}>
       {children}
     </tbody>
   );

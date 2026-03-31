@@ -10,6 +10,7 @@ import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
 import type { AuditLog } from '../../../types/models';
+import PageHeader from '../../../components/ui/PageHeader';
 
 type AuditLogWithRelations = AuditLog & {
   user?: { username: string; email: string; id: number } | null;
@@ -75,23 +76,22 @@ const AuditLogs = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-            <Shield size={28} className="text-green-600" />
-            Audit Logs
-          </h1>
-          <p className="text-gray-600 mt-1">Platform-wide activity tracking and security monitoring</p>
-        </div>
-        <Button
-          variant="primary"
-          icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
-          onClick={handleRefresh}
-          loading={loading}
-        >
-          Refresh
-        </Button>
-      </div>
+      <PageHeader
+        title="Audit Logs"
+        subtitle="Platform-wide activity tracking and security monitoring"
+        color="emerald"
+        icon={<Shield size={20} />}
+        actions={
+          <Button
+            variant="primary"
+            icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+            onClick={handleRefresh}
+            loading={loading}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
       <AuditStatsCards stats={stats} />
@@ -126,9 +126,9 @@ const AuditLogs = () => {
         </>
       )}
 
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
         <CardBody>
-          <p className="text-sm text-blue-800">
+          <p className="text-sm text-blue-800 dark:text-blue-300">
             <span className="font-medium">Note:</span> Audit logs track all platform activity including authentication,
             tenant management, and system operations. Logs are retained for security and compliance purposes.
             Failed login attempts and security events are highlighted for quick identification.

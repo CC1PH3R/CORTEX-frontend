@@ -13,6 +13,7 @@ import {
 } from '../../../components/ui/Table';
 import Button from '../../../components/ui/Button/Button';
 import EmptyState from '../../../components/ui/EmptyState';
+import PageHeader from '../../../components/ui/PageHeader';
 import { Input, Select } from '../../../components/ui/Form';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import type { Tenant, TenantStatus } from '../../../types/models';
@@ -201,22 +202,24 @@ const TenantList = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Tenants</h1>
-          <p className="text-gray-600 mt-1">Manage ISP tenants and their configurations</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
-            <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-            Refresh
-          </Button>
-          <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
-            <Plus size={18} />
-            Add Tenant
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Tenants"
+        subtitle="Manage ISP tenants and their configurations"
+        color="blue"
+        icon={<Building2 size={20} />}
+        actions={
+          <div className="flex items-center gap-3">
+            <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
+              <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
+              Refresh
+            </Button>
+            <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
+              <Plus size={18} />
+              Add Tenant
+            </Button>
+          </div>
+        }
+      />
 
       {/* Filters */}
       <Card>
@@ -224,7 +227,7 @@ const TenantList = () => {
           <div className="flex flex-col md:flex-row gap-4">
             <form onSubmit={handleSearch} className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
                 <Input
                   type="text"
                   value={searchTerm}
@@ -235,7 +238,7 @@ const TenantList = () => {
               </div>
             </form>
             <div className="flex items-center gap-2">
-              <Filter size={18} className="text-gray-400" />
+              <Filter size={18} className="text-gray-400 dark:text-slate-500" />
               <Select
                 value={statusFilter}
                 onChange={(e) => {
@@ -253,7 +256,7 @@ const TenantList = () => {
       <Card>
         {tenants.length === 0 ? (
           <EmptyState
-            icon={<Building2 className="w-16 h-16 text-gray-400" />}
+            icon={<Building2 className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
             title="No tenants found"
             description={
               searchTerm || statusFilter !== 'ALL'
@@ -285,8 +288,8 @@ const TenantList = () => {
                           <Building2 size={20} className="text-green-600" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-800">{tenant.displayName}</p>
-                          <p className="text-xs text-gray-500">{tenant.subdomain}.cortexautobill.com</p>
+                          <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{tenant.displayName}</p>
+                          <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.subdomain}.cortexautobill.com</p>
                         </div>
                       </div>
                     </TableCell>
@@ -300,7 +303,7 @@ const TenantList = () => {
                       <span className="font-medium">KES {tenant.pricePerClient.toLocaleString()}</span>
                     </TableCell>
                     <TableCell align="center">
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-slate-400">
                         {new Date(tenant.createdAt).toLocaleDateString()}
                       </span>
                     </TableCell>
@@ -340,7 +343,7 @@ const TenantList = () => {
               </TableBody>
             </Table>
             {pagination.pages > 1 && (
-              <div className="border-t border-gray-200 px-4 py-3">
+              <div className="border-t border-gray-200 dark:border-slate-700 px-4 py-3">
                 <Pagination
                   currentPage={pagination.page}
                   totalPages={pagination.pages}

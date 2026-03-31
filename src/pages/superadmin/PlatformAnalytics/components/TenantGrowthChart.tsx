@@ -34,7 +34,7 @@ const TenantGrowthChart = ({ data }: { data?: GrowthItem[] }) => {
       <CardHeader
         title="Tenant Growth"
         icon={<TrendingUp size={20} className="text-green-600" />}
-        action={<span className="text-sm text-gray-600">Last 6 months</span>}
+        action={<span className="text-sm text-gray-600 dark:text-slate-400">Last 6 months</span>}
       />
       <CardBody>
         <ResponsiveContainer width="100%" height={256}>
@@ -49,9 +49,9 @@ const TenantGrowthChart = ({ data }: { data?: GrowthItem[] }) => {
             <Bar dataKey="count" fill="#16a34a" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
-        <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between text-sm">
-          <span className="text-gray-600">Total new tenants (6 months)</span>
-          <span className="font-semibold text-gray-900">{totalNew}</span>
+        <div className="mt-4 pt-4 border-t border-gray-200 dark:border-slate-700 flex items-center justify-between text-sm">
+          <span className="text-gray-600 dark:text-slate-400">Total new tenants (6 months)</span>
+          <span className="font-semibold text-gray-900 dark:text-slate-100">{totalNew}</span>
         </div>
       </CardBody>
     </Card>

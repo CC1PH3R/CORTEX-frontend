@@ -29,11 +29,11 @@ export default function Select({
   className = '',
   ...props
 }: SelectProps) {
-  const baseStyles = 'w-full px-4 py-2 border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-gray-100 disabled:cursor-not-allowed';
+  const baseStyles = 'w-full px-4 py-2 border rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:cursor-not-allowed';
   
   const stateStyles = hasError
-    ? 'border-red-300 focus:ring-red-500 focus:border-red-500'
-    : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500';
+    ? 'border-red-300 dark:border-red-700 focus:ring-red-500 focus:border-red-500'
+    : 'border-gray-300 dark:border-slate-600 focus:ring-blue-500 dark:focus:ring-sky-500 focus:border-blue-500 dark:focus:border-sky-500';
 
   return (
     <select

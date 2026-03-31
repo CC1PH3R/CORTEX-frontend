@@ -37,7 +37,7 @@ export default function LoadingSpinner({
         className={`animate-spin ${sizeStyles[size]} ${variantStyles[variant]}`}
       />
       {text && (
-        <p className={`text-sm ${variant === 'white' ? 'text-white' : 'text-gray-600'}`}>
+        <p className={`text-sm ${variant === 'white' ? 'text-white' : 'text-gray-600 dark:text-slate-400'}`}>
           {text}
         </p>
       )}
@@ -46,8 +46,8 @@ export default function LoadingSpinner({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white rounded-lg p-8">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="bg-white dark:bg-slate-800 rounded-lg p-8">
           {spinner}
         </div>
       </div>

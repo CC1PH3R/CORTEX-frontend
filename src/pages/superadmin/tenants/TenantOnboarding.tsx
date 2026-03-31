@@ -234,8 +234,8 @@ const TenantOnboarding = () => {
             <ArrowLeft size={20} />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">Add New Tenant</h1>
-            <p className="text-gray-600 mt-1">
+            <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-200">Add New Tenant</h1>
+            <p className="text-gray-600 dark:text-slate-400 mt-1">
               Complete the setup wizard to onboard a new ISP tenant
             </p>
           </div>
@@ -261,7 +261,7 @@ const TenantOnboarding = () => {
                         ? 'bg-green-600 border-green-600 text-white'
                         : isActive
                         ? 'bg-green-50 border-green-600 text-green-600'
-                        : 'bg-white border-gray-300 text-gray-400'
+                        : 'bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-gray-400 dark:text-slate-500'
                     }`}
                   >
                     {isCompleted ? (
@@ -273,12 +273,12 @@ const TenantOnboarding = () => {
                   <div className="mt-2 text-center">
                     <p
                       className={`text-sm font-medium ${
-                        isActive ? 'text-green-600' : 'text-gray-600'
+                        isActive ? 'text-green-600' : 'text-gray-600 dark:text-slate-400'
                       }`}
                     >
                       {step.title}
                     </p>
-                    <p className="text-xs text-gray-500">{step.description}</p>
+                    <p className="text-xs text-gray-500 dark:text-slate-400">{step.description}</p>
                   </div>
                 </div>
 
@@ -286,7 +286,7 @@ const TenantOnboarding = () => {
                 {index < steps.length - 1 && (
                   <div
                     className={`flex-1 h-0.5 mx-4 transition-colors ${
-                      currentStep > step.number ? 'bg-green-600' : 'bg-gray-300'
+                      currentStep > step.number ? 'bg-green-600' : 'bg-gray-300 dark:bg-slate-600'
                     }`}
                   />
                 )}

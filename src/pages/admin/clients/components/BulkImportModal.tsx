@@ -137,8 +137,8 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
     <Modal isOpen={isOpen} onClose={handleClose} size="lg" closeOnBackdrop={!importing}>
       <ModalHeader>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Bulk Import Clients</h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Bulk Import Clients</h2>
+          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Import clients from MikroTik router
           </p>
         </div>
@@ -203,27 +203,27 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
                 </Button>
               </div>
 
-              <div className="border border-gray-200 rounded-lg overflow-hidden">
+              <div className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 border border-gray-200 dark:border-slate-700 rounded-lg overflow-hidden">
                 <div className="max-h-96 overflow-y-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200 sticky top-0">
+                    <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700 sticky top-0">
                       <tr>
                         <th className="w-12 px-4 py-3"></th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                           Account
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                           Profile
                         </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
                           Status
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
                       {filteredRouterClients.length === 0 ? (
                         <tr>
-                          <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500">
+                          <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500 dark:text-slate-400">
                             No clients found matching your search
                           </td>
                         </tr>
@@ -231,7 +231,7 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
                         filteredRouterClients.map((client) => (
                           <tr 
                             key={client.name} 
-                            className={`hover:bg-gray-50 transition-colors ${
+                            className={`hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
                               client.alreadyExists ? 'opacity-50' : ''
                             }`}
                           >
@@ -241,23 +241,23 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
                                   type="checkbox"
                                   checked={selectedClients.has(client.name)}
                                   onChange={() => handleSelectClient(client.name)}
-                                  className="w-4 h-4 text-purple-600 border-gray-300 rounded focus:ring-2 focus:ring-purple-500"
+                                  className="w-4 h-4 text-purple-600 border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-purple-500"
                                 />
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <div className="text-sm font-medium text-gray-900">
+                              <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
                                 {client.name}
                               </div>
                             </td>
                             <td className="px-4 py-3">
-                              <div className="text-sm text-gray-600">
+                              <div className="text-sm text-gray-600 dark:text-slate-400">
                                 {client.profile || 'N/A'}
                               </div>
                             </td>
                             <td className="px-4 py-3">
                               {client.alreadyExists ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-600">
+                                <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
                                   Already Imported
                                 </span>
                               ) : client.disabled ? (
@@ -284,10 +284,10 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
 
           {!loadingRouterClients && routerClients.length === 0 && hasFetched && (
             <div className="flex flex-col items-center justify-center py-12 space-y-3">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
-                <Upload className="w-8 h-8 text-gray-400" />
+              <div className="w-16 h-16 bg-gray-100 dark:bg-slate-700 rounded-full flex items-center justify-center">
+                <Upload className="w-8 h-8 text-gray-400 dark:text-slate-500" />
               </div>
-              <p className="text-sm text-gray-600">No clients found on router</p>
+              <p className="text-sm text-gray-600 dark:text-slate-400">No clients found on router</p>
             </div>
           )}
         </div>
@@ -295,7 +295,7 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
 
       {!loadingRouterClients && routerClients.length > 0 && (
         <ModalFooter className="justify-between">
-          <div className="text-sm text-gray-600">
+          <div className="text-sm text-gray-600 dark:text-slate-400">
             {selectedClients.size} client{selectedClients.size !== 1 ? 's' : ''} selected
           </div>
           <div className="flex gap-3">

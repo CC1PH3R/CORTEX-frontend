@@ -247,10 +247,10 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             <ArrowLeft size={20} />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-800">
+            <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-200">
               Tenant Settings
             </h1>
-            <p className="text-gray-600 mt-1">
+            <p className="text-gray-600 dark:text-slate-400 mt-1">
               {tenant?.displayName} - Integration Credentials
             </p>
           </div>

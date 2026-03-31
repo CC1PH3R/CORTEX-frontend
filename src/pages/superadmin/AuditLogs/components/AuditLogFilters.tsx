@@ -55,10 +55,10 @@ const AuditLogFilters = ({ filters, onFilterChange, loading }: { filters: { tena
   return (
     <Card>
       {/* Filter Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200">
+      <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-slate-700">
         <div className="flex items-center gap-2">
-          <Filter size={18} className="text-gray-600" />
-          <h3 className="font-semibold text-gray-900">Filters</h3>
+          <Filter size={18} className="text-gray-600 dark:text-slate-400" />
+          <h3 className="font-semibold text-gray-900 dark:text-slate-100">Filters</h3>
           {hasActiveFilters && (
             <Badge variant="success">Active</Badge>
           )}
@@ -75,7 +75,7 @@ const AuditLogFilters = ({ filters, onFilterChange, loading }: { filters: { tena
             {/* Search */}
             <FormField label="Search">
               <div className="relative">
-                <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                <Search size={16} className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" />
                 <Input
                   type="text"
                   value={localFilters.search}

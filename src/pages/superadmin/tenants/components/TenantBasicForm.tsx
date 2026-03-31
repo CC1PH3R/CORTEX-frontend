@@ -101,10 +101,10 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">
           Basic Information
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           Enter the basic details for the new tenant
         </p>
       </div>
@@ -118,7 +118,7 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
       >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Building2 size={18} className="text-gray-400" />
+            <Building2 size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type="text"
@@ -158,7 +158,7 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
       >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Globe size={18} className="text-gray-400" />
+            <Globe size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type="text"
@@ -192,7 +192,7 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
       >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <DollarSign size={18} className="text-gray-400" />
+            <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
           </div>
           <Input
             type="number"

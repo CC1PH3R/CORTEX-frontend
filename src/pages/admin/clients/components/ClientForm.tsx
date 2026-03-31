@@ -293,7 +293,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl">
       <ModalHeader>
-        <h2 className="text-lg font-semibold text-gray-900">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100">
           {isEditMode ? 'Edit Client' : 'Add New Client'}
         </h2>
       </ModalHeader>
@@ -317,7 +317,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
             helperText={isEditMode ? 'Account ID cannot be changed after creation' : 'MikroTik PPPoE Account ID (e.g, NET001, PPP-001)'}
           >
             <div className="relative">
-              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
                 id="name"
                 type="text"
@@ -328,10 +328,10 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 disabled={isEditMode}
                 className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
                   isEditMode
-                    ? 'bg-gray-100 text-gray-600 cursor-not-allowed'
+                    ? 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400 cursor-not-allowed'
                     : fieldErrors.account
-                      ? 'border-red-300 bg-red-50' 
-                      : 'border-gray-300'
+                      ? 'bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 border-red-300' 
+                      : 'bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 border-gray-300 dark:border-slate-600'
                 }`}
               />
             </div>
@@ -345,15 +345,15 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
             helperText="Client name (can include spaces)"
           >
             <div className="relative">
-              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+              <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
                 id="username"
                 type="text"
                 value={formData.username}
                 onChange={handleUsernameChange}
                 placeholder="e.g. John Doe"
-                className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
-                  fieldErrors.username ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
+                  fieldErrors.username ? 'border-red-300 bg-red-50' : 'border-gray-300 dark:border-slate-600'
                 }`}
               />
             </div>
@@ -368,7 +368,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
               helperText="Minimum 6 characters"
             >
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
                 <input
                   id="password"
                   type="text"
@@ -376,8 +376,8 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                   value={formData.password}
                   onChange={handlePasswordChange}
                   placeholder="Enter secure password"
-                  className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
-                    fieldErrors.password ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                  className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
+                    fieldErrors.password ? 'border-red-300 bg-red-50' : 'border-gray-300 dark:border-slate-600'
                   }`}
                 />
               </div>
@@ -391,7 +391,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
             helperText="Format: 254XXXXXXXXX (12 digits total)"
           >
             <div className="relative">
-              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <input
                 id="phone"
                 type="tel"
@@ -399,8 +399,8 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 onChange={handlePhoneChange}
                 placeholder="254712345678"
                 maxLength={12}
-                className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors font-mono ${
-                  fieldErrors.phone ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors font-mono ${
+                  fieldErrors.phone ? 'border-red-300 bg-red-50' : 'border-gray-300 dark:border-slate-600'
                 }`}
               />
             </div>
@@ -418,8 +418,8 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
               value={formData.location}
               onChange={handleLocationChange}
               placeholder="e.g. Nairobi, Karen"
-              className={`w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
-                fieldErrors.location ? 'border-red-300 bg-red-50' : 'border-gray-300'
+              className={`bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full px-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-colors ${
+                fieldErrors.location ? 'border-red-300 bg-red-50' : 'border-gray-300 dark:border-slate-600'
               }`}
             />
           </FormField>
@@ -432,14 +432,14 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
             helperText={formData.packageId ? `Router Profile: ${packages.find(p => p.id === parseInt(formData.packageId))?.profileName}` : undefined}
           >
             <div className="relative">
-              <PackageIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
+              <PackageIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={18} />
               <select
                 id="package"
                 required
                 value={formData.packageId}
                 onChange={handlePackageChange}
-                className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white transition-colors ${
-                  fieldErrors.packageId ? 'border-red-300 bg-red-50' : 'border-gray-300'
+                className={`w-full pl-10 pr-4 py-2.5 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none bg-white dark:bg-slate-800 transition-colors ${
+                  fieldErrors.packageId ? 'border-red-300 bg-red-50' : 'border-gray-300 dark:border-slate-600'
                 }`}
               >
                 <option value="">Select a package</option>
@@ -460,14 +460,14 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 type="text"
                 value="PPPoE"
                 readOnly
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed"
+                className="w-full px-4 py-2.5 border border-gray-300 dark:border-slate-600 rounded-lg bg-gray-50 dark:bg-slate-900/50 text-gray-600 dark:text-slate-400 cursor-not-allowed"
               />
             </FormField>
           )}
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <div className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-slate-700">
           <Button
             variant="outline"
             onClick={onClose}

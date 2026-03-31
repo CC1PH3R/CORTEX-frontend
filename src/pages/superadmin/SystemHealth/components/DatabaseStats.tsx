@@ -6,7 +6,7 @@ const DatabaseStats = ({ data }: { data?: { tables?: Record<string, number>; tot
     return (
       <Card>
         <CardHeader title="Database Statistics" />
-        <CardBody><p className="text-gray-500">No database statistics available</p></CardBody>
+        <CardBody><p className="text-gray-500 dark:text-slate-400">No database statistics available</p></CardBody>
       </Card>
     );
   }
@@ -43,19 +43,19 @@ const DatabaseStats = ({ data }: { data?: { tables?: Record<string, number>; tot
         {/* Tables Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {tablesArray.length === 0 ? (
-            <div className="col-span-full text-center py-8 text-gray-500">No table data available</div>
+            <div className="col-span-full text-center py-8 text-gray-500 dark:text-slate-400">No table data available</div>
           ) : (
             tablesArray.map((table, index) => (
               <Card key={index} className="hover:shadow-md transition-shadow">
                 <CardBody>
                   <div className="flex items-center gap-2 mb-2">
-                    <Database className="w-5 h-5 text-gray-400" />
-                    <h3 className="font-medium text-gray-900">{table.name}</h3>
+                    <Database className="w-5 h-5 text-gray-400 dark:text-slate-500" />
+                    <h3 className="font-medium text-gray-900 dark:text-slate-100">{table.name}</h3>
                   </div>
-                  <div className="text-2xl font-bold text-gray-900">{formatNumber(table.count)}</div>
-                  <div className="text-xs text-gray-500 mt-1">records</div>
+                  <div className="text-2xl font-bold text-gray-900 dark:text-slate-100">{formatNumber(table.count)}</div>
+                  <div className="text-xs text-gray-500 dark:text-slate-400 mt-1">records</div>
                   <div className="mt-3">
-                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                    <div className="w-full bg-gray-200 dark:bg-slate-600 rounded-full h-1.5">
                       <div
                         className="bg-blue-600 h-1.5 rounded-full transition-all"
                         style={{ width: `${((table.count as number) / (tablesArray[0]?.count as number)) * 100}%` }}

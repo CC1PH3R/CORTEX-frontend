@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
+import { CreditCard } from 'lucide-react';
 import billingService from '../../../services/admin/billing.service';
+import PageHeader from '../../../components/ui/PageHeader';
 import AccountInfoCard from './components/AccountInfoCard';
 import CurrentBillingCard from './components/CurrentBillingCard';
 import BillingSummaryCard from './components/BillingSummaryCard';
@@ -41,10 +43,12 @@ const Account = () => {
 
   return (
     <div className="p-6 max-w-9xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Account & Billing</h1>
-        <p className="text-sm text-gray-500 mt-1">Your account details and billing history</p>
-      </div>
+      <PageHeader
+        title="Account & Billing"
+        subtitle="Your account details and billing history"
+        color="purple"
+        icon={<CreditCard size={20} />}
+      />
 
       <AccountInfoCard accountInfo={accountInfo ?? undefined} loading={loading} />
       <CurrentBillingCard billing={currentBilling ?? undefined} loading={loading} />

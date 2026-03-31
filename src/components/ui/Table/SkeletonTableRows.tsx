@@ -35,7 +35,7 @@ export default function SkeletonTableRows({
         <tr key={`skeleton-row-${rowIndex}`} className={`animate-pulse ${className}`}>
           {columns.map((colConfig, colIndex) => (
             <td key={`skeleton-cell-${rowIndex}-${colIndex}`} className="px-6 py-4 whitespace-nowrap">
-              <div className={`${colConfig.height} bg-gray-200 rounded ${colConfig.width}`}></div>
+              <div className={`${colConfig.height} bg-gray-200 dark:bg-slate-700 rounded ${colConfig.width}`}></div>
             </td>
           ))}
         </tr>

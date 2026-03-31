@@ -7,7 +7,7 @@ interface ModalHeaderProps {
 
 export default function ModalHeader({ children, className = '' }: ModalHeaderProps) {
   return (
-    <div className={`flex items-center justify-between p-6 border-b border-gray-200 ${className}`}>
+    <div className={`flex items-center justify-between p-6 border-b border-gray-200 dark:border-slate-700 ${className}`}>
       <div className="flex-1 pr-8">
         {children}
       </div>

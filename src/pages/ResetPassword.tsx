@@ -160,7 +160,7 @@ const ResetPassword = () => {
         </div>
         <div className="text-center relative z-10">
           <Loader2 className="h-12 w-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-neutral-900 font-medium drop-shadow-sm">Verifying reset link...</p>
+          <p className="text-neutral-900 dark:text-white font-medium drop-shadow-sm">Verifying reset link...</p>
         </div>
       </div>
     );
@@ -178,12 +178,12 @@ const ResetPassword = () => {
           />
         </div>
         
-        <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
+        <div className="w-full max-w-md p-8 bg-white/85 dark:bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 dark:border-slate-700/40 relative z-10">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-neutral-900 mb-2 drop-shadow-sm">Invalid Reset Link</h2>
+            <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2 drop-shadow-sm">Invalid Reset Link</h2>
           </div>
           
-          <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 px-4 py-3 rounded-lg mb-6 shadow-lg">
+          <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 dark:text-red-200 px-4 py-3 rounded-lg mb-6 shadow-lg">
             <p className="text-sm font-medium">{error}</p>
           </div>
           
@@ -197,7 +197,7 @@ const ResetPassword = () => {
             
             <Link
               to="/login"
-              className="block text-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
+              className="block text-center text-sm text-neutral-700 dark:text-slate-300 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
             >
               <ArrowLeft className="h-4 w-4 inline mr-1" />
               Back to login
@@ -220,16 +220,16 @@ const ResetPassword = () => {
           />
         </div>
         
-        <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
+        <div className="w-full max-w-md p-8 bg-white/85 dark:bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 dark:border-slate-700/40 relative z-10">
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-neutral-900 mb-2 drop-shadow-sm">Password Reset Successful!</h2>
+            <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2 drop-shadow-sm">Password Reset Successful!</h2>
           </div>
           
-          <div className="bg-green-500/20 backdrop-blur-md border border-green-400/40 text-green-900 px-4 py-3 rounded-lg mb-6 shadow-lg">
+          <div className="bg-green-500/20 backdrop-blur-md border border-green-400/40 text-green-900 dark:text-green-200 px-4 py-3 rounded-lg mb-6 shadow-lg">
             <p className="text-sm font-medium">{successMessage}</p>
           </div>
           
-          <p className="text-center text-sm text-neutral-700 font-medium drop-shadow-sm">
+          <p className="text-center text-sm text-neutral-700 dark:text-slate-300 font-medium drop-shadow-sm">
             Redirecting to login page...
           </p>
         </div>
@@ -248,16 +248,16 @@ const ResetPassword = () => {
         />
       </div>
       
-      <div className="w-full max-w-md p-8 bg-white/20 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 relative z-10">
+      <div className="w-full max-w-md p-8 bg-white/85 dark:bg-slate-900/70 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 dark:border-slate-700/40 relative z-10">
         {/* Header */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold text-neutral-900 mb-2 drop-shadow-sm">Reset Password</h2>
-          <p className="text-neutral-700 drop-shadow-sm">Enter your new password for {email}</p>
+          <h2 className="text-3xl font-bold text-neutral-900 dark:text-white mb-2 drop-shadow-sm">Reset Password</h2>
+          <p className="text-neutral-700 dark:text-slate-300 drop-shadow-sm">Enter your new password for {email}</p>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
+          <div className="bg-red-500/20 backdrop-blur-md border border-red-400/40 text-red-900 dark:text-red-200 px-4 py-3 rounded-lg mb-6 flex items-start shadow-lg">
             <AlertCircle className="h-5 w-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" />
             <div className="text-sm">{error}</div>
           </div>
@@ -267,12 +267,12 @@ const ResetPassword = () => {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* New Password */}
           <div className="space-y-2">
-            <label htmlFor="newPassword" className="block text-sm font-semibold text-neutral-800 drop-shadow-sm">
+            <label htmlFor="newPassword" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
               New Password
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock className={`h-5 w-5 ${passwordError ? 'text-red-600' : 'text-neutral-700'}`} />
+                <Lock className={`h-5 w-5 ${passwordError ? 'text-red-600' : 'text-neutral-700 dark:text-slate-400'}`} />
               </div>
               <input
                 id="newPassword"
@@ -283,15 +283,15 @@ const ResetPassword = () => {
                 required
                 value={newPassword}
                 onChange={handlePasswordChange}
-                className={`block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border ${
+                className={`block w-full pl-10 pr-10 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border ${
                   passwordError ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
                   'border-white/40 focus:ring-blue-500 focus:border-blue-400'
-                } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
+                } rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-blue-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 dark:text-slate-400 hover:text-blue-600 transition-colors"
               >
                 {showNewPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -304,19 +304,19 @@ const ResetPassword = () => {
                 </p>
               </div>
             )}
-            <p className="text-xs text-neutral-700 drop-shadow-sm">
+            <p className="text-xs text-neutral-700 dark:text-slate-400 drop-shadow-sm">
               Must be at least 8 characters with uppercase, lowercase, and numbers
             </p>
           </div>
 
           {/* Confirm Password */}
           <div className="space-y-2">
-            <label htmlFor="confirmPassword" className="block text-sm font-semibold text-neutral-800 drop-shadow-sm">
+            <label htmlFor="confirmPassword" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
               Confirm Password
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Lock className={`h-5 w-5 ${confirmError ? 'text-red-600' : 'text-neutral-700'}`} />
+                <Lock className={`h-5 w-5 ${confirmError ? 'text-red-600' : 'text-neutral-700 dark:text-slate-400'}`} />
               </div>
               <input
                 id="confirmPassword"
@@ -327,15 +327,15 @@ const ResetPassword = () => {
                 required
                 value={confirmPassword}
                 onChange={handleConfirmPasswordChange}
-                className={`block w-full pl-10 pr-10 py-3 bg-white/30 backdrop-blur-md border ${
-                  confirmError ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
+                className={`block w-full pl-10 pr-10 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border ${
+                  confirmError ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' :
                   'border-white/40 focus:ring-blue-500 focus:border-blue-400'
-                } rounded-lg placeholder-neutral-600 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
+                } rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 hover:text-blue-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-700 dark:text-slate-400 hover:text-blue-600 transition-colors"
               >
                 {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
@@ -370,7 +370,7 @@ const ResetPassword = () => {
         <div className="mt-6">
           <Link
             to="/login"
-                className="flex items-center justify-center text-sm text-neutral-700 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
+                className="flex items-center justify-center text-sm text-neutral-700 dark:text-slate-300 hover:text-blue-700 font-medium transition-colors drop-shadow-sm"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
             Back to login

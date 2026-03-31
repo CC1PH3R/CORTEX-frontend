@@ -95,11 +95,11 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
   return (
     <div className="space-y-3">
       {/* Compact filter bar */}
-      <div className="flex flex-wrap items-center gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+      <div className="flex flex-wrap items-center gap-2 p-3 bg-gray-50 dark:bg-slate-900/50 rounded-lg border border-gray-200 dark:border-slate-700">
         <select
           value={packageFilter}
           onChange={(e) => setPackageFilter(e.target.value)}
-          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+          className="text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
         >
           <option value="">All Packages</option>
           {packages.map(pkg => (
@@ -112,7 +112,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+          className="text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
         >
           <option value="">All Status</option>
           <option value="ENABLED">Enabled</option>
@@ -124,7 +124,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
           placeholder="Filter by location..."
           value={locationFilter}
           onChange={(e) => setLocationFilter(e.target.value)}
-          className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-36"
+          className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 text-sm border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-36"
         />
 
         <button
@@ -133,51 +133,51 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
         >
           Clear
         </button>
-        <span className="text-xs text-gray-400 ml-auto">{eligibleCount} with phone</span>
+        <span className="text-xs text-gray-400 dark:text-slate-500 ml-auto">{eligibleCount} with phone</span>
       </div>
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-slate-500" size={16} />
         <input
           type="text"
           placeholder="Search by account, name, or phone..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+          className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full pl-9 pr-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
         />
       </div>
 
       {/* Selection Header */}
-      <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg p-3">
+      <div className="flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
         <div className="flex items-center gap-3">
           <button
             onClick={handleSelectAll}
-            className="flex items-center gap-2 text-sm font-medium text-blue-700 hover:text-blue-800"
+            className="flex items-center gap-2 text-sm font-medium text-blue-700 dark:text-blue-400 hover:text-blue-800"
           >
             {isAllSelected ? <CheckSquare size={18} /> : <Square size={18} />}
             {isAllSelected ? 'Deselect All' : 'Select All'}
           </button>
-          <Users size={16} className="text-blue-600" />
-          <span className="text-sm font-medium text-blue-900">
+          <Users size={16} className="text-blue-600 dark:text-blue-400" />
+          <span className="text-sm font-medium text-blue-900 dark:text-blue-300">
             {selectedIds.length} selected
           </span>
         </div>
       </div>
 
       {/* Client List */}
-      <div className="border border-gray-200 rounded-lg overflow-hidden max-h-96 overflow-y-auto">
+      <div className="border border-gray-200 dark:border-slate-700 rounded-lg overflow-hidden max-h-96 overflow-y-auto">
         {loading ? (
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-slate-400">
             <LoadingSpinner size="sm" text="Loading clients..." />
           </div>
         ) : filteredClients.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
+          <div className="text-center py-12 text-gray-500 dark:text-slate-400">
             <Users size={48} className="mx-auto mb-3 text-gray-300" />
             <p>No clients found</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-200">
+          <div className="divide-y divide-gray-200 dark:divide-slate-700">
             {filteredClients.map(client => {
               const hasPhone = !!client.phone;
               const isSelected = selectedIds.includes(client.id);
@@ -185,9 +185,9 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
               return (
                 <label
                   key={client.id}
-                  className={`flex items-center gap-3 p-3 hover:bg-gray-50 transition-colors ${
+                  className={`flex items-center gap-3 p-3 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
                     !hasPhone ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
-                  } ${isSelected ? 'bg-blue-50' : ''}`}
+                  } ${isSelected ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}
                 >
                   <input
                     type="checkbox"
@@ -198,7 +198,7 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                      <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">
                         {client.account}
                       </p>
                       {client.routerStatus === 'ENABLED' && (
@@ -208,17 +208,17 @@ export default function RecipientSelector({ onSelectionChange, selectedIds = [] 
                       )}
                     </div>
                     <div className="flex items-center gap-3 mt-1">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-slate-400">
                         {client.username || 'No name'}
                       </p>
-                      <span className="text-xs text-gray-400">•</span>
-                      <p className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-400 dark:text-slate-500">•</span>
+                      <p className="text-xs text-gray-500 dark:text-slate-400">
                         {client.phone || 'No phone'}
                       </p>
                       {client.package && (
                         <>
-                          <span className="text-xs text-gray-400">•</span>
-                          <p className="text-xs text-gray-500">
+                          <span className="text-xs text-gray-400 dark:text-slate-500">•</span>
+                          <p className="text-xs text-gray-500 dark:text-slate-400">
                             {client.package.displayName || client.package.profileName}
                           </p>
                         </>

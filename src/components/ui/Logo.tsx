@@ -8,8 +8,8 @@ interface LogoProps {
 const Logo = ({ collapsed = false, theme = 'admin' }: LogoProps) => {
   // Theme-specific text colors
   const themeColors: Record<LogoTheme, string> = {
-    admin: 'text-blue-600',
-    super: 'text-green-600'
+    admin: 'text-white font-semibold',
+    super: 'text-white font-semibold'
   };
 
   const accentColor = themeColors[theme];
@@ -24,7 +24,7 @@ const Logo = ({ collapsed = false, theme = 'admin' }: LogoProps) => {
       {!collapsed && (
         <div className="flex flex-col">
           <span className={`font-semibold text-sm ${accentColor}`}>Cortex AutoBill</span>
-          <span className="text-gray-500 text-xs">Mukima Network Solutions</span>
+          <span className="text-white/70 text-xs">Mukima Network Solutions</span>
         </div>
       )}
     </div>

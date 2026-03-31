@@ -35,10 +35,10 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">
           Integration Credentials
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-gray-600 dark:text-slate-400">
           Configure third-party integrations (all optional - can be set up later)
         </p>
       </div>
@@ -51,8 +51,8 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
             <Server size={24} className="text-blue-600" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-800">MikroTik Router</h3>
-            <p className="text-sm text-gray-600">Connect to tenant's MikroTik router</p>
+            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">MikroTik Router</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Connect to tenant's MikroTik router</p>
           </div>
         </div>
 
@@ -75,8 +75,8 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
             <Smartphone size={24} className="text-green-600" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-800">M-Pesa Payment Gateway</h3>
-            <p className="text-sm text-gray-600">Enable M-Pesa payments for clients</p>
+            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">M-Pesa Payment Gateway</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Enable M-Pesa payments for clients</p>
           </div>
         </div>
 
@@ -153,8 +153,8 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
             <MessageSquare size={24} className="text-purple-600" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-gray-800">Africa's Talking SMS</h3>
-            <p className="text-sm text-gray-600">Enable SMS notifications for clients</p>
+            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">Africa's Talking SMS</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Enable SMS notifications for clients</p>
           </div>
         </div>
 

@@ -11,6 +11,7 @@ import TenantGrowthChart from './components/TenantGrowthChart';
 import MetricsGrid from './components/MetricsGrid';
 import { RefreshCw, TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
 import type { PlatformAnalyticsData } from '../../../types/api';
+import PageHeader from '../../../components/ui/PageHeader';
 
 type SummaryCard = {
   label: string;
@@ -104,20 +105,22 @@ const PlatformAnalytics = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Platform Analytics</h1>
-          <p className="text-gray-600 mt-1">Performance metrics across all tenants</p>
-        </div>
-        <Button
-          variant="outline"
-          icon={<RefreshCw size={16} />}
-          onClick={loadAnalytics}
-          loading={loading}
-        >
-          Refresh Data
-        </Button>
-      </div>
+      <PageHeader
+        title="Platform Analytics"
+        subtitle="Performance metrics across all tenants"
+        color="purple"
+        icon={<TrendingUp size={20} />}
+        actions={
+          <Button
+            variant="outline"
+            icon={<RefreshCw size={16} />}
+            onClick={loadAnalytics}
+            loading={loading}
+          >
+            Refresh Data
+          </Button>
+        }
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -144,25 +147,25 @@ const PlatformAnalytics = () => {
           />
           <CardBody>
             <div className="space-y-4">
-              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Tenant Status</span>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Tenant Status</span>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-green-600">{overview.activeTenants} Active</span>
-                  <span className="text-xs text-gray-400">•</span>
+                  <span className="text-xs text-gray-400 dark:text-slate-500">•</span>
                   <span className="text-sm font-medium text-yellow-600">{overview.suspendedTenants} Suspended</span>
                 </div>
               </div>
-              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Active Rate</span>
-                <span className="text-sm font-medium text-gray-900">{activeRate}%</span>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Active Rate</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{activeRate}%</span>
               </div>
-              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Total Admin Users</span>
-                <span className="text-sm font-medium text-gray-900">{overview.totalUsers}</span>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Total Admin Users</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{overview.totalUsers}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Avg Clients per Tenant</span>
-                <span className="text-sm font-medium text-gray-900">{clientsPerTenant}</span>
+                <span className="text-sm text-gray-600 dark:text-slate-400">Avg Clients per Tenant</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{clientsPerTenant}</span>
               </div>
             </div>
           </CardBody>
@@ -176,21 +179,21 @@ const PlatformAnalytics = () => {
           />
           <CardBody>
             <div className="space-y-4">
-              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Monthly Revenue</span>
-                <span className="text-sm font-bold text-gray-900">KSH {overview.monthlyRevenue.toLocaleString()}</span>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Monthly Revenue</span>
+                <span className="text-sm font-bold text-gray-900 dark:text-slate-100">KSH {overview.monthlyRevenue.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Total Payments Processed</span>
-                <span className="text-sm font-medium text-gray-900">{overview.totalPayments.toLocaleString()}</span>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Total Payments Processed</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{overview.totalPayments.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between items-center pb-3 border-b border-gray-100">
-                <span className="text-sm text-gray-600">Active Clients Generating Revenue</span>
-                <span className="text-sm font-medium text-gray-900">{overview.activeClients.toLocaleString()}</span>
+              <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Active Clients Generating Revenue</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{overview.activeClients.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600">Revenue per Active Client</span>
-                <span className="text-sm font-medium text-gray-900">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Revenue per Active Client</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
                   KSH {overview.activeClients > 0 ? Math.round(overview.monthlyRevenue / overview.activeClients) : 0}
                 </span>
               </div>

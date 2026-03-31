@@ -123,14 +123,14 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
   // Theme-specific colors
   const themeClasses: Record<NotificationTheme, ThemeClasses> = {
     admin: {
-      button: 'text-gray-600 hover:text-blue-600 hover:bg-blue-50',
-      badge: 'bg-red-600',
-      dropdown: 'border-blue-200'
+      button: 'text-white/80 hover:text-white hover:bg-white/15',
+      badge: 'bg-red-500',
+      dropdown: 'border-sky-300'
     },
     super: {
-      button: 'text-gray-600 hover:text-green-600 hover:bg-green-50',
-      badge: 'bg-red-600',
-      dropdown: 'border-green-200'
+      button: 'text-white/80 hover:text-white hover:bg-white/15',
+      badge: 'bg-red-500',
+      dropdown: 'border-emerald-300'
     }
   };
 
@@ -153,20 +153,20 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className={`absolute right-0 mt-2 w-96 bg-white rounded-lg shadow-2xl border-2 ${styles.dropdown} z-50 max-h-[600px] overflow-hidden flex flex-col`}>
+        <div className={`absolute right-0 mt-2 w-96 bg-white dark:bg-slate-800 rounded-lg shadow-2xl border-2 ${styles.dropdown} z-50 max-h-[600px] overflow-hidden flex flex-col`}>
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-slate-700">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Notifications</h3>
               {unreadCount > 0 && (
-                <p className="text-xs text-gray-600">{unreadCount} unread</p>
+                <p className="text-xs text-gray-600 dark:text-slate-400">{unreadCount} unread</p>
               )}
             </div>
             <div className="flex items-center gap-2">
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllRead}
-                  className="text-xs text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1"
+                  className="text-xs text-blue-600 dark:text-sky-400 hover:text-blue-800 dark:hover:text-sky-300 font-medium flex items-center gap-1"
                 >
                   <CheckCheck size={14} />
                   Mark all read
@@ -174,7 +174,7 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300"
               >
                 <X size={20} />
               </button>
@@ -185,15 +185,15 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
           <div className="overflow-y-auto flex-1">
             {loading && notifications.length === 0 ? (
               <div className="flex items-center justify-center py-12">
-                <div className="text-gray-500 text-sm">Loading notifications...</div>
+                <div className="text-gray-500 dark:text-slate-400 text-sm">Loading notifications...</div>
               </div>
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12">
-                <Bell size={48} className="text-gray-300 mb-3" />
-                <p className="text-gray-500 text-sm">No notifications yet</p>
+                <Bell size={48} className="text-gray-300 dark:text-slate-600 mb-3" />
+                <p className="text-gray-500 dark:text-slate-400 text-sm">No notifications yet</p>
               </div>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-gray-100 dark:divide-slate-700">
                 {notifications.map((notification) => (
                   <div
                     key={notification.id}
@@ -201,8 +201,8 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
                     className={`
                       p-4 cursor-pointer transition-colors relative group
                       ${notification.read 
-                        ? 'bg-white hover:bg-gray-50' 
-                        : 'bg-blue-50 hover:bg-blue-100'
+                        ? 'bg-white dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/50' 
+                        : 'bg-blue-50 dark:bg-sky-900/20 hover:bg-blue-100 dark:hover:bg-sky-900/30'
                       }
                     `}
                   >
@@ -219,14 +219,14 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-semibold text-gray-900">
+                        <h4 className="text-sm font-semibold text-gray-900 dark:text-slate-100">
                           {notification.title}
                         </h4>
-                        <p className="text-xs text-gray-600 mt-1 line-clamp-2">
+                        <p className="text-xs text-gray-600 dark:text-slate-400 mt-1 line-clamp-2">
                           {notification.message}
                         </p>
                         <div className="flex items-center justify-between mt-2">
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-gray-500 dark:text-slate-500">
                             {formatTimeAgo(notification.createdAt)}
                           </span>
                           {notification.read && (

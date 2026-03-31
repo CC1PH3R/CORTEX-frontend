@@ -92,8 +92,8 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
     <Modal isOpen={isOpen} onClose={onClose} size="md">
       <ModalHeader>
         <div>
-          <h3 className="text-xl font-semibold text-gray-900">Fix Stuck Payment</h3>
-          <p className="text-sm text-gray-600 mt-1">
+          <h3 className="text-xl font-semibold text-gray-900 dark:text-slate-100">Fix Stuck Payment</h3>
+          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
             Correct the bill reference number to match the correct client
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
                 value={correctedBillRef}
                 onChange={(e) => setCorrectedBillRef(e.target.value.toUpperCase())}
                 placeholder="e.g., ACC0001"
-                className="w-full px-4 py-2 pr-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono"
+                className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full px-4 py-2 pr-10 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase font-mono"
               />
               {searching && (
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -223,7 +223,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
               onChange={(e) => setReason(e.target.value)}
               placeholder="e.g., Client entered wrong account number in M-Pesa."
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full px-4 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
             />
           </FormField>
         </div>

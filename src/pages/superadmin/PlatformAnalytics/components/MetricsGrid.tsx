@@ -83,11 +83,11 @@ const MetricsGrid = ({ overview }: { overview: { totalTenants: number; activeTen
               <div className="space-y-3">
                 {metric.items.map((item, idx) => (
                   <div key={idx} className="flex justify-between items-center">
-                    <span className="text-sm text-gray-600">{item.label}</span>
+                    <span className="text-sm text-gray-600 dark:text-slate-400">{item.label}</span>
                     <span className={`text-sm ${
                       item.highlight
                         ? (highlightClasses as Record<string, string>)[item.highlight]
-                        : 'text-gray-900 font-medium'
+                        : 'text-gray-900 dark:text-slate-100 font-medium'
                     }`}>
                       {item.value}{item.suffix}
                     </span>

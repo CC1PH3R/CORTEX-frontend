@@ -166,7 +166,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
       <ModalHeader className="bg-gradient-to-r from-green-50 to-emerald-50 px-6 py-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-xl font-bold text-gray-800">
+              <h2 className="text-xl font-bold text-gray-800 dark:text-slate-200">
                 {tenant.displayName}
               </h2>
               <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} />
@@ -175,7 +175,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
               href={`https://${tenant.subdomain}.cortexautobill.com`}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-gray-600 hover:text-green-600 flex items-center gap-1 transition-colors"
+              className="text-sm text-gray-600 dark:text-slate-400 hover:text-green-600 flex items-center gap-1 transition-colors"
             >
               {tenant.subdomain}.cortexautobill.com
               <ExternalLink size={12} />
@@ -190,28 +190,28 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
             <div className="space-y-6">
               {/* Basic Info Section */}
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wide">
                   Tenant Information
                 </h3>
                 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="text-xs text-gray-500">Display Name</label>
-                    <p className="text-sm font-medium text-gray-800 mt-1">
+                    <label className="text-xs text-gray-500 dark:text-slate-400">Display Name</label>
+                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mt-1">
                       {tenant.displayName}
                     </p>
                   </div>
 
                   <div>
-                    <label className="text-xs text-gray-500">Subscription Tier</label>
-                    <p className="text-sm font-medium text-gray-800 mt-1 capitalize">
+                    <label className="text-xs text-gray-500 dark:text-slate-400">Subscription Tier</label>
+                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mt-1 capitalize">
                       {tenant.subscriptionTier}
                     </p>
                   </div>
 
                   <div>
-                    <label className="text-xs text-gray-500">Price per Client</label>
-                    <p className="text-sm font-medium text-gray-800 mt-1">
+                    <label className="text-xs text-gray-500 dark:text-slate-400">Price per Client</label>
+                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mt-1">
                       KES {tenant.pricePerClient.toLocaleString()}
                     </p>
                   </div>
@@ -220,7 +220,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
 
               {/* Quick Stats */}
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wide">
                   Quick Statistics
                 </h3>
                 
@@ -272,7 +272,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
           ) : (
             /* Edit Mode */
             <div className="space-y-6">
-              <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+              <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300 uppercase tracking-wide">
                 Edit Tenant Information
               </h3>
 

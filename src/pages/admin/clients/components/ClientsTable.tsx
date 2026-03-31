@@ -53,9 +53,9 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
   );
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
       {/* Toolbar */}
-      <div className="px-4 py-3 border-b border-gray-200 bg-gray-50 space-y-2">
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
             value={searchTerm}
@@ -68,14 +68,14 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }}
-            className="text-sm border border-gray-300 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white"
+            className="text-sm text-gray-900 dark:text-slate-100 border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
           >
             <option value="all">All Statuses</option>
             <option value="enabled">Enabled</option>
             <option value="disabled">Disabled</option>
           </select>
         </div>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-gray-500 dark:text-slate-400">
           {loading
             ? 'Loading clients...'
             : `Showing ${Math.min(startIndex + 1, sortedData?.length || 0)}\u2013${Math.min(endIndex, sortedData?.length || 0)} of ${sortedData?.length || 0} clients`
@@ -85,7 +85,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
 
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
+          <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700">
             <tr>
               <TableHeaderCell sortable sortKey="account" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Account</TableHeaderCell>
               <TableHeaderCell sortable sortKey="username" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Username</TableHeaderCell>
@@ -100,14 +100,14 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
               <TableHeaderCell>Actions</TableHeaderCell>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
             {loading ? (
               <SkeletonTableRows rowCount={10} columnCount={11} />
             ) : paginatedClients.length === 0 ? (
               <tr>
                 <td colSpan={11}>
                   <EmptyState
-                    icon={<Users className="w-16 h-16 text-gray-400" />}
+                    icon={<Users className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
                     title="No clients found"
                     description={
                       searchTerm || statusFilter !== 'all'
@@ -119,55 +119,61 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
               </tr>
             ) : (
               paginatedClients.map((client) => (
-                <tr 
-                  key={client.id} 
+                <tr
+                  key={client.id}
                   onClick={() => onOpenProfile(client)}
-                  className="hover:bg-gray-50 transition-colors cursor-pointer"
+                  className={`transition-colors cursor-pointer ${
+                    client.routerStatus?.toLowerCase() === 'enabled' && client.subscription?.some(s => s.status === 'ACTIVE')
+                      ? 'bg-green-50 dark:bg-green-900/10 hover:bg-green-100/70 dark:hover:bg-green-900/20'
+                      : client.graceUntil && new Date(client.graceUntil) > new Date() && !client.subscription?.some(s => s.status === 'ACTIVE')
+                        ? 'bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100/70 dark:hover:bg-amber-900/20'
+                        : 'hover:bg-gray-50 dark:hover:bg-slate-700'
+                  }`}
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{client.account}</div>
+                    <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{client.account}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{client.username || 'N/A'}</div>
+                    <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{client.username || 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{client.phone || 'N/A'}</div>
+                    <div className="text-sm text-gray-900 dark:text-slate-100">{client.phone || 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{client.location || 'N/A'}</div>
+                    <div className="text-sm text-gray-900 dark:text-slate-100">{client.location || 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">
+                    <div className="text-sm text-gray-900 dark:text-slate-100">
                       {getPackageDisplayName(client.package)}
                     </div>
                     {client.package && client.package.price > 0 && (
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-gray-500 dark:text-slate-400">
                         KSH {client.package.price.toLocaleString()}
                       </div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {client.subscription && client.subscription.length > 0 ? (
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-gray-900 dark:text-slate-100">
                         {formatDate(client.subscription[0].startDate, 'short')}
                       </div>
                     ) : (
-                      <div className="text-sm text-gray-500">N/A</div>
+                      <div className="text-sm text-gray-500 dark:text-slate-400">N/A</div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {client.subscription && client.subscription.length > 0 ? (
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-gray-900 dark:text-slate-100">
                         {formatDate(client.subscription[0].endDate, 'short')}
                       </div>
                     ) : (
-                      <div className="text-sm text-gray-500">N/A</div>
+                      <div className="text-sm text-gray-500 dark:text-slate-400">N/A</div>
                     )}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <span className={`text-sm font-semibold ${
-                        client.creditBalance > 0 ? 'text-green-600' : 'text-gray-500'
+                        client.creditBalance > 0 ? 'text-green-600' : 'text-gray-500 dark:text-slate-400'
                       }`}>
                         KSH {formatBalance(client.creditBalance)}
                       </span>

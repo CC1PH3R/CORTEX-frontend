@@ -42,8 +42,8 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
       {client.subscription && client.subscription.length > 0 ? (
         <>
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">Subscription History</h3>
-            <span className="text-sm text-gray-600">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Subscription History</h3>
+            <span className="text-sm text-gray-600 dark:text-slate-400">
               {client.subscription.length} subscription{client.subscription.length !== 1 ? 's' : ''}
             </span>
           </div>
@@ -62,13 +62,13 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
                     className={`p-4 rounded-lg border-2 transition-all ${
                       isActive 
                         ? 'bg-green-50 border-green-200' 
-                        : 'bg-gray-50 border-gray-200'
+                        : 'bg-gray-50 dark:bg-slate-900/50 border-gray-200 dark:border-slate-700'
                     }`}
                   >
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex items-center gap-2">
-                        <Calendar size={18} className={isActive ? 'text-green-600' : 'text-gray-600'} />
-                        <h4 className="font-semibold text-gray-900">
+                        <Calendar size={18} className={isActive ? 'text-green-600' : 'text-gray-600 dark:text-slate-400'} />
+                        <h4 className="font-semibold text-gray-900 dark:text-slate-100">
                           {getPackageName(sub)}
                         </h4>
                       </div>
@@ -82,28 +82,28 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
 
                     <div className="grid grid-cols-2 gap-3 text-sm">
                       <div>
-                        <span className="text-gray-600">Start Date:</span>
-                        <span className="ml-2 font-medium text-gray-900">
+                        <span className="text-gray-600 dark:text-slate-400">Start Date:</span>
+                        <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
                           {new Date(sub.startDate).toLocaleDateString()}
                         </span>
                       </div>
                       <div>
-                        <span className="text-gray-600">End Date:</span>
-                        <span className="ml-2 font-medium text-gray-900">
+                        <span className="text-gray-600 dark:text-slate-400">End Date:</span>
+                        <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
                           {new Date(sub.endDate).toLocaleDateString()}
                         </span>
                       </div>
                       {sub.package?.price && (
                         <div>
-                          <span className="text-gray-600">Price:</span>
-                          <span className="ml-2 font-medium text-gray-900">
+                          <span className="text-gray-600 dark:text-slate-400">Price:</span>
+                          <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
                             KES {sub.package.price.toFixed(2)}/month
                           </span>
                         </div>
                       )}
                       {isActive && (
                         <div>
-                          <span className="text-gray-600">Days Remaining:</span>
+                          <span className="text-gray-600 dark:text-slate-400">Days Remaining:</span>
                           <span className={`ml-2 font-medium ${
                             daysRemaining <= 3 ? 'text-red-600' : 
                             daysRemaining <= 7 ? 'text-amber-600' : 
@@ -116,8 +116,8 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
                     </div>
 
                     {packageDetails && (
-                      <div className="mt-3 pt-3 border-t border-gray-200">
-                        <div className="flex items-center gap-4 text-xs text-gray-600">
+                      <div className="mt-3 pt-3 border-t border-gray-200 dark:border-slate-700">
+                        <div className="flex items-center gap-4 text-xs text-gray-600 dark:text-slate-400">
                           {packageDetails.speed && (
                             <>
                               <span>Speed: {packageDetails.speed}Mbps</span>
@@ -140,7 +140,7 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
         <EmptyState
           title="No Subscriptions"
           description="This client has no subscription history"
-          icon={<Calendar className="w-16 h-16 text-gray-400" />}
+          icon={<Calendar className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
         />
       )}
     </div>
