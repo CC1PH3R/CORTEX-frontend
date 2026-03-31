@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Plus, Download, Upload } from 'lucide-react';
+import { Plus, Download, Upload, Users } from 'lucide-react';
+import PageHeader from '../../../components/ui/PageHeader';
 import ClientService from '../../../services/admin/client.service';
 import useToast from '../../../hooks/useToast';
 import useModal from '../../../hooks/useModal';
@@ -99,30 +100,24 @@ export default function Clients() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Clients</h1>
-          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
-            Manage and monitor client subscriptions and profiles
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            onClick={importModal.open}
-          >
-            <Upload size={18} />
-            Bulk Import
-          </Button>
-          {/* <Button variant="success" onClick={exportModal.open}>
-            <Download size={18} />
-            Export
-          </Button> */}
-          <Button variant="success" onClick={handleAddClient}>
-            <Plus size={18} />
-            Add Client
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Clients"
+        subtitle="Manage and monitor client subscriptions and profiles"
+        color="sky"
+        icon={<Users size={20} />}
+        actions={
+          <div className="flex gap-2">
+            <Button onClick={importModal.open}>
+              <Upload size={18} />
+              Bulk Import
+            </Button>
+            <Button variant="success" onClick={handleAddClient}>
+              <Plus size={18} />
+              Add Client
+            </Button>
+          </div>
+        }
+      />
 
       {/* Metrics */}
       <ClientMetrics clients={clients} />

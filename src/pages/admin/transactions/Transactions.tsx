@@ -8,7 +8,8 @@ import ManualPaymentModal from './components/ManualPaymentModal';
 import { Button } from '../../../components/ui/Button';
 import useModal from '../../../hooks/useModal';
 import useToast from '../../../hooks/useToast';
-import { RefreshCw, AlertCircle, Plus } from 'lucide-react';
+import { RefreshCw, AlertCircle, Plus, CreditCard } from 'lucide-react';
+import PageHeader from '../../../components/ui/PageHeader';
 import type { PaymentCorrection } from '../../../types/models';
 
 export default function Transactions() {
@@ -153,39 +154,38 @@ export default function Transactions() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Payment Transactions</h1>
-          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
-            Manage and track all payment transactions
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-3">
-          <Button variant="success" onClick={() => manualModal.open()}>
-            <Plus size={18} />
-            Add Payment
-          </Button>
-          <Button
-            onClick={handleReconcile}
-            disabled={reconciling || pendingCount === 0}
-          >
-            <RefreshCw size={18} className={reconciling ? 'animate-spin' : ''} />
-            {reconciling ? 'Reconciling...' : `Reconcile Now (${pendingCount})`}
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Payment Transactions"
+        subtitle="Manage and track all payment transactions"
+        color="emerald"
+        icon={<CreditCard size={20} />}
+        actions={
+          <div className="flex items-center gap-3">
+            <Button variant="success" onClick={() => manualModal.open()}>
+              <Plus size={18} />
+              Add Payment
+            </Button>
+            <Button
+              onClick={handleReconcile}
+              disabled={reconciling || pendingCount === 0}
+            >
+              <RefreshCw size={18} className={reconciling ? 'animate-spin' : ''} />
+              {reconciling ? 'Reconciling...' : `Reconcile Now (${pendingCount})`}
+            </Button>
+          </div>
+        }
+      />
 
       {/* Alert for stuck payments */}
       {stuckCount > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
           <div className="flex items-center gap-3">
-            <AlertCircle className="text-red-600 flex-shrink-0" size={20} />
+            <AlertCircle className="text-red-600 dark:text-red-400 flex-shrink-0" size={20} />
             <div className="flex-1">
-              <h3 className="text-sm font-semibold text-red-900">
+              <h3 className="text-sm font-semibold text-red-900 dark:text-red-300">
                 {stuckCount} Stuck Payment{stuckCount !== 1 ? 's' : ''} Require Attention
               </h3>
-              <p className="text-sm text-red-700 mt-1">
+              <p className="text-sm text-red-700 dark:text-red-400 mt-1">
                 These payments couldn't match any client account. Click "Fix" to correct the bill reference number.
               </p>
             </div>

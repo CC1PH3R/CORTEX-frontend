@@ -8,7 +8,7 @@ const formatKES = (value: number) => {
   return String(value);
 };
 
-const COLORS = ['#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe', '#ede9fe'];
+const COLORS = ['#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#d1fae5'];
 
 const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ value: number; payload: { packageName: string; revenue: number; activeSubscriptions: number } }> }) => {
   if (!active || !payload?.length) return null;
@@ -16,7 +16,7 @@ const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<
   return (
     <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg px-3 py-2 text-sm">
       <p className="font-medium text-gray-900 dark:text-slate-100 mb-1">{d.packageName}</p>
-      <p className="text-purple-700 font-semibold">KES {d.revenue.toLocaleString('en-KE')}</p>
+      <p className="text-emerald-700 font-semibold">KES {d.revenue.toLocaleString('en-KE')}</p>
       <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{d.activeSubscriptions} active subs</p>
     </div>
   );
@@ -67,7 +67,7 @@ const PackageRevenueChart = ({ data }: { data?: { packageName: string; revenue: 
             tickLine={false}
             width={90}
           />
-          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f5f3ff' }} />
+          <Tooltip content={<CustomTooltip />} cursor={{ fill: '#f0fdf4' }} />
           <Bar dataKey="revenue" radius={[0, 4, 4, 0]} maxBarSize={22}>
             {sorted.map((_: unknown, i: number) => (
               <Cell key={i} fill={COLORS[i % COLORS.length]} />

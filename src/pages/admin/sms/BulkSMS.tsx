@@ -8,6 +8,7 @@ import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { Button } from '../../../components/ui/Button';
 import { FormField } from '../../../components/ui/Form';
+import PageHeader from '../../../components/ui/PageHeader';
 import type { SMSTemplate } from '../../../types/models';
 
 type CampaignSummary = {
@@ -169,8 +170,12 @@ export default function BulkSMS() {
             <ArrowLeft size={20} />
             <span>Back to SMS History</span>
           </button>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Send Bulk SMS</h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Select recipients, compose your message, and send</p>
+          <PageHeader
+            title="Send Bulk SMS"
+            subtitle="Select recipients, compose your message, and send"
+            color="blue"
+            icon={<Send size={20} />}
+          />
         </div>
 
         {/* Progress Steps */}

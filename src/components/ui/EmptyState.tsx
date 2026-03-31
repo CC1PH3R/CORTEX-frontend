@@ -12,6 +12,13 @@ interface EmptyStateProps {
   className?: string;
 }
 
+const iconBgClass: Record<EmptyStateVariant, string> = {
+  default: 'bg-gray-100 dark:bg-slate-700/60',
+  search:  'bg-sky-50 dark:bg-sky-900/20',
+  error:   'bg-red-50 dark:bg-red-900/20',
+  empty:   'bg-gray-100 dark:bg-slate-700/60',
+};
+
 export default function EmptyState({
   title = 'No data found',
   description,
@@ -31,7 +38,7 @@ export default function EmptyState({
 
   return (
     <div className={`flex flex-col items-center justify-center py-12 px-4 text-center ${className}`}>
-      <div className="mb-4">
+      <div className={`p-4 rounded-2xl ${iconBgClass[variant]} mb-4 inline-flex`}>
         {displayIcon}
       </div>
       

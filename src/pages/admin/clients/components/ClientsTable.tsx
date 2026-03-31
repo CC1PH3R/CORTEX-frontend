@@ -119,10 +119,16 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
               </tr>
             ) : (
               paginatedClients.map((client) => (
-                <tr 
-                  key={client.id} 
+                <tr
+                  key={client.id}
                   onClick={() => onOpenProfile(client)}
-                  className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                  className={`transition-colors cursor-pointer ${
+                    client.routerStatus?.toLowerCase() === 'enabled' && client.subscription?.some(s => s.status === 'ACTIVE')
+                      ? 'bg-green-50 dark:bg-green-900/10 hover:bg-green-100/70 dark:hover:bg-green-900/20'
+                      : client.graceUntil && new Date(client.graceUntil) > new Date() && !client.subscription?.some(s => s.status === 'ACTIVE')
+                        ? 'bg-amber-50 dark:bg-amber-900/10 hover:bg-amber-100/70 dark:hover:bg-amber-900/20'
+                        : 'hover:bg-gray-50 dark:hover:bg-slate-700'
+                  }`}
                 >
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{client.account}</div>

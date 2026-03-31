@@ -154,7 +154,13 @@ paginatedData.map((sub: Subscription) => {
                   const statusCfg = STATUS_CONFIG[sub.status] || { variant: 'default', label: sub.status || 'UNKNOWN' };
 
                 return (
-                  <tr key={sub.id} className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                  <tr key={sub.id} className={`transition-colors ${
+                      sub.status === 'ACTIVE' && !isExpiringSoon
+                        ? 'bg-green-50/50 dark:bg-green-900/10 hover:bg-green-50 dark:hover:bg-green-900/15'
+                        : isExpiringSoon
+                          ? 'bg-amber-50/70 dark:bg-amber-900/10 hover:bg-amber-50 dark:hover:bg-amber-900/15'
+                          : 'hover:bg-gray-50 dark:hover:bg-slate-700'
+                    }`}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-slate-100">
                       {sub.client?.account || 'N/A'}
                     </td>

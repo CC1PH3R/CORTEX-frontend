@@ -8,6 +8,7 @@ import Button from '../../../components/ui/Button/Button';
 import QueueHealthSummary from './components/QueueHealthSummary';
 import QueueStatsCard from './components/QueueStatsCard';
 import { RefreshCw, ExternalLink, AlertCircle, Activity } from 'lucide-react';
+import PageHeader from '../../../components/ui/PageHeader';
 
 type QueueInfo = { name: string; description: string; stats: { waiting: number; active: number; completed: number; failed: number; total: number }; health: string };
 type QueueHealthData = {
@@ -76,29 +77,31 @@ const JobQueues = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Job Queues</h1>
-          <p className="text-gray-600 dark:text-slate-400 mt-1">Monitor background job processing with BullMQ</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="primary"
-            icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
-            onClick={handleRefresh}
-            loading={loading}
-          >
-            Refresh
-          </Button>
-          <Button
-            variant="outline"
-            icon={<ExternalLink size={16} />}
-            onClick={openDashboardInNewTab}
-          >
-            Open in New Tab
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Job Queues"
+        subtitle="Monitor background job processing with BullMQ"
+        color="amber"
+        icon={<Activity size={20} />}
+        actions={
+          <div className="flex items-center gap-3">
+            <Button
+              variant="primary"
+              icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+              onClick={handleRefresh}
+              loading={loading}
+            >
+              Refresh
+            </Button>
+            <Button
+              variant="outline"
+              icon={<ExternalLink size={16} />}
+              onClick={openDashboardInNewTab}
+            >
+              Open in New Tab
+            </Button>
+          </div>
+        }
+      />
 
       {/* Health Summary */}
       <QueueHealthSummary 

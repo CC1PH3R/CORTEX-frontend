@@ -10,6 +10,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Pagination } from '../../../components/ui/Table';
 import EmptyState from '../../../components/ui/EmptyState';
+import PageHeader from '../../../components/ui/PageHeader';
 import useToast from '../../../hooks/useToast';
 import { formatDate } from '../../../utils/formatters';
 
@@ -18,6 +19,7 @@ type EventConfig = {
   iconClass: string;
   label: string;
   badge: BadgeVariant;
+  borderColor: string;
 };
 
 const EVENT_CONFIG: Record<string, EventConfig> = {
@@ -26,24 +28,28 @@ const EVENT_CONFIG: Record<string, EventConfig> = {
     iconClass: 'text-green-600',
     label: 'Login',
     badge: 'success',
+    borderColor: 'border-l-green-400',
   },
   LOGIN_FAILED: {
     icon: XCircle,
     iconClass: 'text-red-600',
     label: 'Login Failed',
     badge: 'danger',
+    borderColor: 'border-l-red-400',
   },
   LOGOUT: {
     icon: LogOut,
     iconClass: 'text-gray-500 dark:text-slate-400',
     label: 'Logout',
     badge: 'default',
+    borderColor: 'border-l-gray-300 dark:border-l-slate-600',
   },
   TOKEN_REFRESH: {
     icon: RefreshCw,
     iconClass: 'text-blue-600',
     label: 'Session Refreshed',
     badge: 'info',
+    borderColor: 'border-l-blue-400',
   },
 };
 
@@ -106,10 +112,12 @@ export default function ActivityLogs() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Account Activity</h1>
-        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Login history and security events — last 30 days</p>
-      </div>
+      <PageHeader
+        title="Account Activity"
+        subtitle="Login history and security events — last 30 days"
+        color="sky"
+        icon={<Shield size={20} />}
+      />
 
       {/* Stats */}
       {stats && (
@@ -181,10 +189,11 @@ export default function ActivityLogs() {
                 iconClass: 'text-gray-500 dark:text-slate-400',
                 label: log.eventType.replace(/_/g, ' '),
                 badge: 'default',
+                borderColor: 'border-l-gray-300 dark:border-l-slate-600',
               };
               const Icon = cfg.icon;
               return (
-                <div key={log.id} className="flex items-start gap-3 px-5 py-3 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
+                <div key={log.id} className={`flex items-start gap-3 pl-3 pr-5 py-3 border-l-[3px] ${cfg.borderColor} hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors`}>
                   <Icon size={16} className={`shrink-0 mt-0.5 ${cfg.iconClass}`} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">

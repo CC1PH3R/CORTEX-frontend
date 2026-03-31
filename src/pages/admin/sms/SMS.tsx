@@ -6,6 +6,7 @@ import SMSTable from './components/SMSTable';
 import { StatCard } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import useToast from '../../../hooks/useToast';
+import PageHeader from '../../../components/ui/PageHeader';
 
 type SMSRow = { id: number; recipient: string; message: string; status: string; createdAt: string };
 
@@ -42,16 +43,18 @@ export default function SMS() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">SMS History</h1>
-          <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">View all sent SMS messages</p>
-        </div>
-        <Button onClick={() => navigate('/sms/bulk')}>
-          <Send size={16} />
-          Send Bulk SMS
-        </Button>
-      </div>
+      <PageHeader
+        title="SMS History"
+        subtitle="View all sent SMS messages"
+        color="blue"
+        icon={<MessageSquare size={20} />}
+        actions={
+          <Button onClick={() => navigate('/sms/bulk')}>
+            <Send size={16} />
+            Send Bulk SMS
+          </Button>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">

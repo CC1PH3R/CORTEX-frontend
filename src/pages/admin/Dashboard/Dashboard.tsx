@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Users, UserPlus, RefreshCw, AlertCircle, Wifi } from 'lucide-react';
+import { Users, UserPlus, RefreshCw, AlertCircle, Wifi, LayoutDashboard } from 'lucide-react';
 import DashboardService from '../../../services/admin/dashboard.service';
 import { StatCard } from '../../../components/ui/Card';
 import useToast from '../../../hooks/useToast';
+import PageHeader from '../../../components/ui/PageHeader';
 import RevenueChart from './components/RevenueChart';
 import PackageRevenueChart from './components/PackageRevenueChart';
 import FinancialTable from './components/FinancialTable';
@@ -46,10 +47,12 @@ const Dashboard = () => {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Dashboard Overview</h1>
-        <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">Monitor your ISP business performance and system health</p>
-      </div>
+      <PageHeader
+        title="Dashboard Overview"
+        subtitle="Monitor your ISP business performance and system health"
+        color="sky"
+        icon={<LayoutDashboard size={20} />}
+      />
 
       {/* 5 Stat Cards */}
       {loading ? (

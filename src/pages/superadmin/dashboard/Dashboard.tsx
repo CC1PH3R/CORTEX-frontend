@@ -7,11 +7,12 @@ import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
 import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button/Button';
+import PageHeader from '../../../components/ui/PageHeader';
 
 import MetricCard from './components/MetricCard';
 import SystemHealthCard from './components/SystemHealthCard';
 import TenantActivityTable from './components/TenantActivityTable';
-import QuickActions from './components/QuickActions';
+import RevenueTrendChart from './components/RevenueTrendChart';
 import type { PlatformMetrics, SuperAdminSystemHealth, BillingOverviewData } from '../../../types/api';
 
 const DB_ROWS: { label: string; key: keyof PlatformMetrics }[] = [
@@ -29,6 +30,7 @@ const Dashboard = () => {
   const [platformMetrics, setPlatformMetrics] = useState<PlatformMetrics | null>(null);
   const [systemHealth, setSystemHealth] = useState<SuperAdminSystemHealth | null>(null);
   const [billingOverview, setBillingOverview] = useState<BillingOverviewData | null>(null);
+  const [revenueTrend, setRevenueTrend] = useState<Array<{ month: string; label: string; revenue: number }>>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,10 +42,11 @@ const Dashboard = () => {
     setError(null);
 
     try {
-      const [metricsResult, healthResult, billingResult] = await Promise.allSettled([
+      const [metricsResult, healthResult, billingResult, trendResult] = await Promise.allSettled([
         analyticsService.getPlatformAnalytics(),
         systemService.getSystemHealth(),
-        billingService.getBillingOverview()
+        billingService.getBillingOverview(),
+        billingService.getRevenueTrend()
       ]);
 
       if (metricsResult.status === 'fulfilled' && metricsResult.value.success) {
@@ -54,6 +57,9 @@ const Dashboard = () => {
       }
       if (billingResult.status === 'fulfilled' && billingResult.value.success) {
         setBillingOverview(billingResult.value.data);
+      }
+      if (trendResult.status === 'fulfilled' && trendResult.value.success) {
+        setRevenueTrend(trendResult.value.data);
       }
 
       if (
@@ -103,19 +109,18 @@ const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-200">Platform Overview</h1>
-          <p className="text-gray-600 dark:text-slate-400 mt-1">Monitor your ISP management platform</p>
-        </div>
-        <Button variant="success" onClick={handleRefresh}>
-          <Activity size={18} />
-          Refresh
-        </Button>
-      </div>
-
-      {/* Quick Actions */}
-      <QuickActions />
+      <PageHeader
+        title="Platform Overview"
+        subtitle="Monitor your ISP management platform"
+        color="purple"
+        icon={<Activity size={20} />}
+        actions={
+          <Button variant="success" onClick={handleRefresh}>
+            <Activity size={18} />
+            Refresh
+          </Button>
+        }
+      />
 
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -152,6 +157,9 @@ const Dashboard = () => {
           onClick={() => navigate('/superadmin/billing')}
         />
       </div>
+
+      {/* 12-Month Revenue Trend */}
+      <RevenueTrendChart data={revenueTrend} loading={loading} />
 
       {/* System Health & Database Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -10,6 +10,7 @@ import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
 import type { AuditLog } from '../../../types/models';
+import PageHeader from '../../../components/ui/PageHeader';
 
 type AuditLogWithRelations = AuditLog & {
   user?: { username: string; email: string; id: number } | null;
@@ -75,23 +76,22 @@ const AuditLogs = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
-            <Shield size={28} className="text-green-600" />
-            Audit Logs
-          </h1>
-          <p className="text-gray-600 dark:text-slate-400 mt-1">Platform-wide activity tracking and security monitoring</p>
-        </div>
-        <Button
-          variant="primary"
-          icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
-          onClick={handleRefresh}
-          loading={loading}
-        >
-          Refresh
-        </Button>
-      </div>
+      <PageHeader
+        title="Audit Logs"
+        subtitle="Platform-wide activity tracking and security monitoring"
+        color="emerald"
+        icon={<Shield size={20} />}
+        actions={
+          <Button
+            variant="primary"
+            icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+            onClick={handleRefresh}
+            loading={loading}
+          >
+            Refresh
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
       <AuditStatsCards stats={stats} />

@@ -13,6 +13,7 @@ import {
 } from '../../../components/ui/Table';
 import Button from '../../../components/ui/Button/Button';
 import EmptyState from '../../../components/ui/EmptyState';
+import PageHeader from '../../../components/ui/PageHeader';
 import { Input, Select } from '../../../components/ui/Form';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import type { Tenant, TenantStatus } from '../../../types/models';
@@ -201,22 +202,24 @@ const TenantList = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-200">Tenants</h1>
-          <p className="text-gray-600 dark:text-slate-400 mt-1">Manage ISP tenants and their configurations</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
-            <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
-            Refresh
-          </Button>
-          <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
-            <Plus size={18} />
-            Add Tenant
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Tenants"
+        subtitle="Manage ISP tenants and their configurations"
+        color="blue"
+        icon={<Building2 size={20} />}
+        actions={
+          <div className="flex items-center gap-3">
+            <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
+              <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
+              Refresh
+            </Button>
+            <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
+              <Plus size={18} />
+              Add Tenant
+            </Button>
+          </div>
+        }
+      />
 
       {/* Filters */}
       <Card>

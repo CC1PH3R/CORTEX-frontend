@@ -8,6 +8,7 @@ import SyncPreviewModal from './components/SyncPreviewModal';
 import { Button } from '../../../components/ui/Button';
 import { Badge } from '../../../components/ui/Badge';
 import { TableHeaderCell, Pagination } from '../../../components/ui/Table';
+import PageHeader from '../../../components/ui/PageHeader';
 import SkeletonTableRows from '../../../components/ui/Table/SkeletonTableRows';
 import SearchInput from '../../../components/ui/SearchInput';
 import EmptyState from '../../../components/ui/EmptyState';
@@ -152,27 +153,24 @@ export default function Packages() {
   return (
     <div className="space-y-6 p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Packages</h1>
-          <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
-            Manage internet packages and router profiles
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            onClick={handleSyncClick}
-            disabled={testingProfiles}
-          >
-            <RefreshCw size={18} className={testingProfiles ? 'animate-spin' : ''} />
-            Sync from Router
-          </Button>
-          <Button variant="success" onClick={handleCreateClick}>
-            <Plus size={18} />
-            Create Package
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Packages"
+        subtitle="Manage internet packages and router profiles"
+        color="blue"
+        icon={<Package size={20} />}
+        actions={
+          <div className="flex gap-2">
+            <Button onClick={handleSyncClick} disabled={testingProfiles}>
+              <RefreshCw size={18} className={testingProfiles ? 'animate-spin' : ''} />
+              Sync from Router
+            </Button>
+            <Button variant="success" onClick={handleCreateClick}>
+              <Plus size={18} />
+              Create Package
+            </Button>
+          </div>
+        }
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

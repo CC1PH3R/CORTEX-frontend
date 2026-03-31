@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Wallet, Users, TrendingUp, Minus, Zap } from 'lucide-react';
+import PageHeader from '../../../components/ui/PageHeader';
 import CreditLedgerService from '../../../services/admin/creditLedger.service';
 import CreditLedgerTable from './components/CreditLedgerTable';
 import BalanceAdjustmentModal from './components/BalanceAdjustmentModal';
@@ -133,12 +134,12 @@ export default function CreditLedger() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Credit Ledger</h1>
-        <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">
-          View and manage client credit balances and transaction history
-        </p>
-      </div>
+      <PageHeader
+        title="Credit Ledger"
+        subtitle="View and manage client credit balances and transaction history"
+        color="emerald"
+        icon={<Wallet size={20} />}
+      />
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">

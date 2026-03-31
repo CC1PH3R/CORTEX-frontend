@@ -48,15 +48,18 @@ const StatusCard = ({ title, items, className = "", color = "blue", icon }: { ti
         {items.map((item, index: number) => (
           <div key={index} className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50 last:border-0 last:pb-0">
             <span className="text-gray-700 dark:text-slate-300 font-medium text-sm">{item.label}</span>
-            <span className={`font-bold text-sm ${
-              item.label === 'Status' 
-                ? item.value === 'Connected' 
-                  ? 'text-green-600 bg-green-100 px-3 py-1 rounded-full' 
-                  : 'text-red-600 bg-red-100 px-3 py-1 rounded-full'
-                : 'text-gray-800 dark:text-slate-200'
-            }`}>
-              {item.value}
-            </span>
+            {item.label === 'Status' ? (
+              <span className={`flex items-center gap-1.5 font-bold text-sm ${
+                item.value === 'Connected' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
+              }`}>
+                <span className={`h-2 w-2 rounded-full shrink-0 ${
+                  item.value === 'Connected' ? 'bg-green-500 animate-pulse' : 'bg-red-500'
+                }`} />
+                {item.value}
+              </span>
+            ) : (
+              <span className="font-bold text-sm text-gray-800 dark:text-slate-200">{item.value}</span>
+            )}
           </div>
         ))}
       </div>

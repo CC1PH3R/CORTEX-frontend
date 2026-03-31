@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, Calendar } from 'lucide-react';
+import PageHeader from '../../../components/ui/PageHeader';
 import SubscriptionService from '../../../services/admin/subscription.service';
 import SubscriptionTable from './components/SubscriptionTable';
 import { Button } from '../../../components/ui/Button';
@@ -113,18 +114,18 @@ export default function Subscriptions() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-slate-100">Subscriptions</h1>
-          <p className="text-gray-600 dark:text-slate-400 mt-1">
-            View all active and expired subscriptions. Subscriptions are created automatically when payments are received and processed.
-          </p>
-        </div>
-        <Button onClick={handleRefresh} disabled={refreshing}>
-          <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
-          Refresh
-        </Button>
-      </div>
+      <PageHeader
+        title="Subscriptions"
+        subtitle="View all active and expired subscriptions. Created automatically when payments are processed."
+        color="emerald"
+        icon={<Calendar size={20} />}
+        actions={
+          <Button onClick={handleRefresh} disabled={refreshing}>
+            <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
+            Refresh
+          </Button>
+        }
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -137,7 +138,7 @@ export default function Subscriptions() {
         <StatCard label="Pending" value={subscriptions.filter(s => s.status === 'PENDING_ACTIVATION').length} subLabel="Awaiting activation" color="amber"
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
         />
-        <StatCard label="Expired" value={subscriptions.filter(s => s.status === 'EXPIRED').length} subLabel="In selected period" color="gray"
+        <StatCard label="Expired" value={subscriptions.filter(s => s.status === 'EXPIRED').length} subLabel="In selected period" color="red"
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
         />
       </div>
