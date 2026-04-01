@@ -47,6 +47,11 @@ export default function useSorting<T extends object>(data: T[], initialSortKey =
     }
   };
 
+  const setSort = (key: string, direction: SortDirection) => {
+    setSortKey(key);
+    setSortDirection(direction);
+  };
+
   const resetSort = () => {
     setSortKey(initialSortKey);
     setSortDirection(initialDirection);
@@ -57,6 +62,7 @@ export default function useSorting<T extends object>(data: T[], initialSortKey =
     sortKey,
     sortDirection,
     handleSort,
+    setSort,
     resetSort
   };
 }

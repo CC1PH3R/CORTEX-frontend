@@ -42,7 +42,15 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
     return (searchedClients || []).filter(c => c.routerStatus?.toLowerCase() === statusFilter);
   }, [searchedClients, statusFilter]);
 
-  const { sortedData, sortKey, sortDirection, handleSort } = useSorting(statusFilteredClients, 'account');
+  const { sortedData, sortKey, sortDirection, handleSort, setSort } = useSorting(statusFilteredClients, 'createdAt', 'desc');
+
+  // Controlled sort value for the toolbar dropdown
+  const sortValue = `${sortKey}:${sortDirection}`;
+  const handleSortChange = (value: string) => {
+    const [key, dir] = value.split(':') as [string, 'asc' | 'desc'];
+    setSort(key, dir);
+    goToPage(1);
+  };
 
   const { currentPage, totalPages, startIndex, endIndex, goToPage, itemsPerPage } =
     usePagination(sortedData?.length || 0, 50);
@@ -74,6 +82,16 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
             <option value="enabled">Enabled</option>
             <option value="disabled">Disabled</option>
           </select>
+          <select
+            value={sortValue}
+            onChange={(e) => handleSortChange(e.target.value)}
+            className="text-sm text-gray-900 dark:text-slate-100 border border-gray-300 dark:border-slate-600 rounded-lg px-2 py-1.5 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white dark:bg-slate-800"
+          >
+            <option value="createdAt:desc">Newest First</option>
+            <option value="createdAt:asc">Oldest First</option>
+            <option value="account:asc">Account (A→Z)</option>
+            <option value="account:desc">Account (Z→A)</option>
+          </select>
         </div>
         <p className="text-xs text-gray-500 dark:text-slate-400">
           {loading
@@ -87,7 +105,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
         <table className="w-full">
           <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700">
             <tr>
-              <TableHeaderCell sortable sortKey="account" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Account</TableHeaderCell>
+              <TableHeaderCell>Account</TableHeaderCell>
               <TableHeaderCell sortable sortKey="username" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Username</TableHeaderCell>
               <TableHeaderCell sortable sortKey="phone" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Phone</TableHeaderCell>
               <TableHeaderCell sortable sortKey="location" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Location</TableHeaderCell>
