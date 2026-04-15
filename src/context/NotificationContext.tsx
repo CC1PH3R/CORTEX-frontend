@@ -39,7 +39,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       // Check if there are NEW notifications (count increased)
       if (showToast && newCount > previousUnreadCountRef.current) {
         const newNotifications = newCount - previousUnreadCountRef.current;
-        toast(`${newNotifications} new stuck payment${newNotifications > 1 ? 's' : ''} require attention!`, {
+        toast(`${newNotifications} new notification${newNotifications > 1 ? 's' : ''} require attention!`, {
           duration: 6000,
           icon: '🔔'
         });
