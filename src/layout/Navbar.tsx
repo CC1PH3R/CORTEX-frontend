@@ -108,8 +108,8 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          {/* Notification Bell */}
-          <NotificationBell theme={theme} />
+          {/* Notification Bell (admin only) */}
+          {!isSuperAdmin() && <NotificationBell theme={theme} />}
           
           {/* User Profile Menu */}
           <div className="relative" ref={userMenuRef}>

@@ -3,6 +3,7 @@ import { useLayout } from '../context/LayoutContext';
 import { useAuth } from '../context/AuthContext';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import UrgentNotificationCenter from '../components/UrgentNotificationCenter';
 
 // Dashboard Layout with Theme Integration based on user role
 const DashboardLayout = () => {
@@ -23,6 +24,7 @@ const DashboardLayout = () => {
         }`}
       >
         <div className="p-6">
+          <UrgentNotificationCenter />
           <Outlet />
         </div>
       </main>

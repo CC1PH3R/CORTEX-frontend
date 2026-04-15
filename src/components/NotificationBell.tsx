@@ -94,6 +94,8 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
 
   const getNotificationIcon = (type: string): string => {
     switch (type) {
+      case 'SMS_CREDIT_EXHAUSTED':
+        return '🚨';
       case 'STUCK_PAYMENT':
         return '💳';
       case 'PAYMENT_CORRECTED':
