@@ -6,6 +6,7 @@ import AccountInfoCard from './components/AccountInfoCard';
 import CurrentBillingCard from './components/CurrentBillingCard';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import BillingHistoryTable from './components/BillingHistoryTable';
+import PlanCard from './components/PlanCard';
 import useToast from '../../../hooks/useToast';
 import { extractApiError } from '../../../services/utils';
 import type { AccountInfo, CurrentBillingData, BillingSummaryData, BillingHistoryItem } from '../../../types/api';
@@ -50,9 +51,18 @@ const Account = () => {
         icon={<CreditCard size={20} />}
       />
 
-      <AccountInfoCard accountInfo={accountInfo ?? undefined} loading={loading} />
-      <CurrentBillingCard billing={currentBilling ?? undefined} loading={loading} />
-      <BillingSummaryCard summary={billingSummary ?? undefined} loading={loading} />
+      {/* Row 1: Account info + Plan */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AccountInfoCard accountInfo={accountInfo ?? undefined} loading={loading} />
+        <PlanCard subscriptionTier={accountInfo?.tenant?.subscriptionTier} loading={loading} />
+      </div>
+
+      {/* Row 2: Current billing + Summary */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <CurrentBillingCard billing={currentBilling ?? undefined} loading={loading} />
+        <BillingSummaryCard summary={billingSummary ?? undefined} loading={loading} />
+      </div>
+
       <BillingHistoryTable history={billingHistory} loading={loading} />
     </div>
   );

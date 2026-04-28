@@ -92,6 +92,27 @@ class TenantService {
     }
   }
 
+  // Update tenant subscription tier and price per client
+  async updateTenantTier(tenantId: number, subscriptionTier: string, pricePerClient?: number) {
+    try {
+      const response = await api.patch(`/superadmin/tenants/${tenantId}/tier`, {
+        subscriptionTier,
+        ...(pricePerClient !== undefined && { pricePerClient })
+      });
+      return {
+        success: true as const,
+        data: response.data.data,
+        message: response.data.message
+      };
+    } catch (error) {
+      console.error('Update tenant tier failed:', error);
+      return {
+        success: false as const,
+        error: extractApiError(error, 'Failed to update tenant tier')
+      };
+    }
+  }
+
   // Update tenant status (active, suspended, etc.)
   async updateTenantStatus(tenantId: number, status: TenantStatus) {
     try {

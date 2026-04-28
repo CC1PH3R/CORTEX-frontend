@@ -234,6 +234,14 @@ export interface AccountInfo {
   email: string;
   role: string;
   createdAt: string;
+  tenant?: {
+    id: number;
+    name: string;
+    displayName: string;
+    status: string;
+    subscriptionTier: string;
+    pricePerClient: number;
+  };
 }
 
 export interface CurrentBillingData {
