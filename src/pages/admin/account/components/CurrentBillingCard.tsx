@@ -1,15 +1,15 @@
-import { DollarSign, Users, Calendar, CheckCircle, Clock } from 'lucide-react';
+import { DollarSign, Users, Calendar } from 'lucide-react';
 import { StatCard } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
 import { formatDate } from '../../../../utils/formatters';
 
 const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; period: { month: string; start: string; end: string }; activeClients: number; pricePerClient: number; totalAmount: number; finalizedAt?: string }; loading?: boolean }) => {
   if (loading) {
     return (
       <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6 animate-pulse">
-        <div className="h-5 bg-gray-200 dark:bg-slate-600 rounded w-48 mb-6" />
+        <div className="h-5 bg-gray-200 dark:bg-slate-600 rounded w-48 mb-4" />
+        <div className="h-10 bg-gray-100 dark:bg-slate-700 rounded-lg mb-4" />
         <div className="grid grid-cols-3 gap-4">
-          {[1, 2, 3].map(i => <div key={i} className="h-24 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
+          {[1, 2, 3].map(i => <div key={i} className="h-20 bg-gray-100 dark:bg-slate-700 rounded-lg" />)}
         </div>
       </div>
     );
@@ -17,23 +17,19 @@ const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; 
 
   if (!billing) return null;
 
-  const isFinalized = billing.status === 'FINALIZED';
-
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200">Current Billing Period</h2>
-        <Badge variant={isFinalized ? 'success' : 'info'}>
-          {isFinalized ? <><CheckCircle size={12} className="inline mr-1" />Finalized</> : <><Clock size={12} className="inline mr-1" />Active</>}
-        </Badge>
-      </div>
+      <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-4">Current Billing Period</h2>
 
-      {/* Period */}
-      <div className="mb-4 flex items-center gap-2 text-sm text-gray-500 dark:text-slate-400">
-        <Calendar size={14} />
-        <span>{billing.period.month}</span>
-        <span className="text-gray-300">·</span>
-        <span>{formatDate(billing.period.start)} – {formatDate(billing.period.end)}</span>
+      {/* Period row — green-accented to signal active/current context */}
+      <div className="flex items-center gap-3 mb-5 p-3 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-100 dark:border-green-800/50">
+        <div className="w-8 h-8 rounded-lg bg-green-100 dark:bg-green-800/60 flex items-center justify-center shrink-0">
+          <Calendar size={15} className="text-green-600 dark:text-green-400" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-green-800 dark:text-green-300">{billing.period.month}</p>
+          <p className="text-xs text-green-600 dark:text-green-500">{formatDate(billing.period.start)} – {formatDate(billing.period.end)}</p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -56,16 +52,6 @@ const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; 
           icon={<DollarSign className="w-4 h-4" />}
         />
       </div>
-
-      {/* Finalized Info */}
-      {isFinalized && billing.finalizedAt && (
-        <div className="mt-4 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-          <p className="text-xs text-green-700 dark:text-green-400">
-            <span className="font-medium">Finalized on:</span>{' '}
-            {formatDate(billing.finalizedAt)}
-          </p>
-        </div>
-      )}
     </div>
   );
 };

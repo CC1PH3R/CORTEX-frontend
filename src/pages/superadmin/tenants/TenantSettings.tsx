@@ -8,6 +8,7 @@ import useToast from '../../../hooks/useToast';
 import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button/Button';
 import { FormField, Input, Select } from '../../../components/ui/Form';
+import TierPanel from './components/TierPanel';
 import type { MikrotikCredentials } from '../../../types/models';
 
 const MPESA_ENV_OPTIONS = [
@@ -24,7 +25,7 @@ const TenantSettings = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<Record<string, boolean>>({});
-  const [tenant, setTenant] = useState<{ displayName?: string; name?: string } | null>(null);
+  const [tenant, setTenant] = useState<{ displayName?: string; name?: string; subscriptionTier?: string; pricePerClient?: number } | null>(null);
 
   const [showSecrets, setShowSecrets] = useState({
     mpesaConsumerKey: false,
@@ -261,6 +262,14 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
           Refresh
         </Button>
       </div>
+
+      {/* Tier Management */}
+      <TierPanel
+        tenantId={parseInt(tenantId)}
+        currentTier={tenant?.subscriptionTier ?? 'basic'}
+        currentPrice={tenant?.pricePerClient ?? 15}
+        onSaved={(tier, price) => setTenant(prev => prev ? { ...prev, subscriptionTier: tier, pricePerClient: price } : prev)}
+      />
 
       {/* MikroTik Router Settings */}
       <Card>

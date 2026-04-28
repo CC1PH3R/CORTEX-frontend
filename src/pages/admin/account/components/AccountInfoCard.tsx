@@ -7,6 +7,28 @@ const ROLE_COLORS = {
   DEFAULT:     'bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300',
 };
 
+// Semantic color per field — each icon carries a distinct meaning signal
+const INFO_ITEMS = [
+  {
+    icon: Mail,
+    label: 'Email',
+    iconBg: 'bg-blue-50 dark:bg-blue-900/30',
+    iconColor: 'text-blue-500 dark:text-blue-400',
+  },
+  {
+    icon: Shield,
+    label: 'Role',
+    iconBg: 'bg-purple-50 dark:bg-purple-900/30',
+    iconColor: 'text-purple-500 dark:text-purple-400',
+  },
+  {
+    icon: Calendar,
+    label: 'Account Created',
+    iconBg: 'bg-green-50 dark:bg-green-900/30',
+    iconColor: 'text-green-500 dark:text-green-400',
+  },
+];
+
 const AccountInfoCard = ({ accountInfo, loading }: { accountInfo?: { username: string; email: string; role: string; createdAt: string }; loading?: boolean }) => {
   if (loading) {
     return (
@@ -18,11 +40,14 @@ const AccountInfoCard = ({ accountInfo, loading }: { accountInfo?: { username: s
             <div className="h-3 bg-gray-100 dark:bg-slate-700 rounded w-20" />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} className="space-y-1.5">
-              <div className="h-2.5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
-              <div className="h-3.5 bg-gray-200 dark:bg-slate-600 rounded w-28" />
+        <div className="space-y-3">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="flex items-center gap-3">
+              <div className="w-8 h-8 bg-gray-100 dark:bg-slate-700 rounded-lg" />
+              <div className="space-y-1.5 flex-1">
+                <div className="h-2.5 bg-gray-100 dark:bg-slate-700 rounded w-16" />
+                <div className="h-3.5 bg-gray-200 dark:bg-slate-600 rounded w-40" />
+              </div>
             </div>
           ))}
         </div>
@@ -36,14 +61,14 @@ const AccountInfoCard = ({ accountInfo, loading }: { accountInfo?: { username: s
   const roleKey = accountInfo.role?.toUpperCase();
   const roleColor = (ROLE_COLORS as Record<string, string>)[roleKey] ?? ROLE_COLORS.DEFAULT;
 
-  const infoItems = [
-    { icon: Mail,     label: 'Email',           value: accountInfo.email },
-    { icon: Shield,   label: 'Role',            value: roleKey },
-    { icon: Calendar, label: 'Account Created', value: formatDate(accountInfo.createdAt) },
-  ];
+  const values: Record<string, string> = {
+    'Email': accountInfo.email,
+    'Role': roleKey,
+    'Account Created': formatDate(accountInfo.createdAt),
+  };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6 h-full">
       {/* Avatar + name */}
       <div className="flex items-center gap-4 mb-6">
         <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
@@ -57,16 +82,16 @@ const AccountInfoCard = ({ accountInfo, loading }: { accountInfo?: { username: s
         </div>
       </div>
 
-      {/* Info grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {infoItems.map((item) => (
-          <div key={item.label} className="flex items-start gap-2.5">
-            <div className="p-1.5 bg-gray-100 dark:bg-slate-700 rounded-md mt-0.5">
-              <item.icon size={14} className="text-gray-500 dark:text-slate-400" />
+      {/* Info list — vertical, each item with a semantic-colored icon */}
+      <div className="space-y-3">
+        {INFO_ITEMS.map(({ icon: Icon, label, iconBg, iconColor }) => (
+          <div key={label} className="flex items-center gap-3">
+            <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${iconBg}`}>
+              <Icon size={15} className={iconColor} />
             </div>
             <div>
-              <p className="text-xs text-gray-400 dark:text-slate-500">{item.label}</p>
-              <p className="text-sm font-medium text-gray-900 dark:text-slate-100 mt-0.5">{item.value}</p>
+              <p className="text-xs text-gray-400 dark:text-slate-500 leading-none mb-0.5">{label}</p>
+              <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{values[label]}</p>
             </div>
           </div>
         ))}
