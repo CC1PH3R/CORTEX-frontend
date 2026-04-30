@@ -13,7 +13,7 @@ type HistoryItem = {
   pricePerClient: number;
   totalAmount: number;
   finalizedAt: string;
-  paymentStatus?: string;
+  paymentStatus?: 'PAID' | 'UNPAID';
 };
 
 const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: boolean }) => (
