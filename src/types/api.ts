@@ -270,7 +270,7 @@ export interface BillingHistoryItem {
   pricePerClient: number;
   totalAmount: number;
   finalizedAt: string;
-  paymentStatus?: string;
+  paymentStatus?: 'PAID' | 'UNPAID';
   paidAt?: string;
 }
 

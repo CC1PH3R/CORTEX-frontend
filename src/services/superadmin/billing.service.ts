@@ -55,7 +55,7 @@ class BillingService {
   // Mark a finalized billing cycle as paid
   async markCycleAsPaid(cycleId: number) {
     try {
-      const response = await api.patch(`/superadmin/billing/cycles/${cycleId}/payment-status`);
+      const response = await api.patch(`/superadmin/billing/cycles/${cycleId}/mark-paid`);
       return {
         success: true as const,
         data: response.data.data

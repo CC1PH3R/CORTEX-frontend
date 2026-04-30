@@ -18,7 +18,7 @@ type TenantBillingHistoryRow = {
   pricePerClient: number;
   totalAmount: number;
   status: string;
-  paymentStatus: string;
+  paymentStatus?: 'PAID' | 'UNPAID';
   paidAt?: string;
 };
 
@@ -142,7 +142,7 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                                 </Badge>
                               </TableCell>
                               <TableCell align="center">
-                                {cycle.status === 'FINALIZED' ? (
+                                {cycle.status === 'FINALIZED' && cycle.paymentStatus ? (
                                   <Badge variant={cycle.paymentStatus === 'PAID' ? 'success' : 'warning'}>
                                     {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
                                   </Badge>
