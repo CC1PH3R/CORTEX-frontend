@@ -13,6 +13,7 @@ type HistoryItem = {
   pricePerClient: number;
   totalAmount: number;
   finalizedAt: string;
+  paymentStatus?: string;
 };
 
 const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: boolean }) => (
@@ -34,6 +35,15 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
       <span className="text-xs text-gray-500 dark:text-slate-400">
         KES {cycle.pricePerClient}/client
       </span>
+      {cycle.paymentStatus && (
+        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+          cycle.paymentStatus === 'PAID'
+            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+            : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+        }`}>
+          {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
+        </span>
+      )}
       <span className="text-xs text-gray-400 dark:text-slate-500 w-14 text-right">
         {new Date(cycle.finalizedAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })}
       </span>

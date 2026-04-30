@@ -51,6 +51,23 @@ class BillingService {
       };
     }
   }
+
+  // Mark a finalized billing cycle as paid
+  async markCycleAsPaid(cycleId: number) {
+    try {
+      const response = await api.patch(`/superadmin/billing/cycles/${cycleId}/payment-status`);
+      return {
+        success: true as const,
+        data: response.data.data
+      };
+    } catch (error) {
+      console.error('Mark cycle as paid failed:', error);
+      return {
+        success: false as const,
+        error: extractApiError(error, 'Failed to mark cycle as paid')
+      };
+    }
+  }
 }
 
 export default new BillingService();
