@@ -8,7 +8,7 @@ import Button from '../../../components/ui/Button/Button';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import TenantRevenueTable from './components/TenantRevenueTable';
 import TenantBillingModal from './components/TenantBillingModal';
-import { RefreshCw, DollarSign, TrendingUp, Users, AlertCircle } from 'lucide-react';
+import { RefreshCw, DollarSign, TrendingUp, Users, AlertCircle, AlertTriangle } from 'lucide-react';
 import type { BillingOverviewData, TenantBillingItem } from '../../../types/api';
 import PageHeader from '../../../components/ui/PageHeader';
 
@@ -73,6 +73,8 @@ const PlatformBilling = () => {
 
   const { summary, tenants } = billingData;
 
+  const totalUnpaidCycles = tenants.reduce((sum: number, t: { unpaidCycles?: number }) => sum + (t.unpaidCycles ?? 0), 0);
+
   // Calculate summary metrics
   const summaryCards: SummaryCard[] = [
     {
@@ -103,6 +105,13 @@ const PlatformBilling = () => {
       color: 'amber',
       subLabel: 'Average monthly billing',
     },
+    {
+      label: 'Unpaid Cycles',
+      value: totalUnpaidCycles,
+      icon: <AlertTriangle size={24} />,
+      color: totalUnpaidCycles > 0 ? 'amber' : 'gray',
+      subLabel: totalUnpaidCycles > 0 ? 'Awaiting manual collection' : 'All cycles paid',
+    },
   ];
 
   return (
@@ -126,7 +135,7 @@ const PlatformBilling = () => {
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
         {summaryCards.map((card, index) => (
           <BillingSummaryCard key={index} {...card} />
         ))}

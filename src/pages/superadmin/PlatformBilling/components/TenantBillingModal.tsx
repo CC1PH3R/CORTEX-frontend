@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Calendar, TrendingUp, Users } from 'lucide-react';
+import { Calendar, TrendingUp, Users, CheckCircle } from 'lucide-react';
 import { billingService } from '../../../../services/superadmin';
 import useToast from '../../../../hooks/useToast';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
@@ -8,6 +8,7 @@ import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
 import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
 import { Badge } from '../../../../components/ui/Badge';
 import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import Button from '../../../../components/ui/Button/Button';
 
 type TenantBillingHistoryRow = {
   id: number;
@@ -17,6 +18,8 @@ type TenantBillingHistoryRow = {
   pricePerClient: number;
   totalAmount: number;
   status: string;
+  paymentStatus?: 'PAID' | 'UNPAID';
+  paidAt?: string;
 };
 
 type TenantBillingDetails = {
@@ -29,6 +32,7 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
   const toast = useToast();
   const [detailedBilling, setDetailedBilling] = useState<TenantBillingDetails | null>(null);
   const [loading, setLoading] = useState(true);
+  const [markingId, setMarkingId] = useState<number | null>(null);
 
   useEffect(() => {
     loadTenantBilling();
@@ -45,6 +49,18 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
       toast.error(result.error || 'Failed to load tenant billing details');
     }
     setLoading(false);
+  };
+
+  const handleMarkPaid = async (cycleId: number) => {
+    setMarkingId(cycleId);
+    const result = await billingService.markCycleAsPaid(cycleId);
+    if (result.success) {
+      toast.success('Billing cycle marked as paid');
+      await loadTenantBilling();
+    } else {
+      toast.error(result.error || 'Failed to mark cycle as paid');
+    }
+    setMarkingId(null);
   };
 
   const formatDate = (dateString: string) => {
@@ -107,6 +123,8 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                             <TableHeaderCell align="right">Price/Client</TableHeaderCell>
                             <TableHeaderCell align="right">Total Amount</TableHeaderCell>
                             <TableHeaderCell align="center">Status</TableHeaderCell>
+                            <TableHeaderCell align="center">Payment</TableHeaderCell>
+                            <TableHeaderCell align="center">Action</TableHeaderCell>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -122,6 +140,30 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                                 <Badge variant={cycle.status === 'FINALIZED' ? 'success' : 'warning'}>
                                   {cycle.status === 'FINALIZED' ? 'Finalized' : 'Active'}
                                 </Badge>
+                              </TableCell>
+                              <TableCell align="center">
+                                {cycle.status === 'FINALIZED' && cycle.paymentStatus ? (
+                                  <Badge variant={cycle.paymentStatus === 'PAID' ? 'success' : 'warning'}>
+                                    {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
+                                  </Badge>
+                                ) : (
+                                  <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
+                                )}
+                              </TableCell>
+                              <TableCell align="center">
+                                {cycle.status === 'FINALIZED' && cycle.paymentStatus === 'UNPAID' ? (
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    icon={<CheckCircle size={14} />}
+                                    loading={markingId === cycle.id}
+                                    onClick={() => handleMarkPaid(cycle.id)}
+                                  >
+                                    Mark Paid
+                                  </Button>
+                                ) : (
+                                  <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
+                                )}
                               </TableCell>
                             </TableRow>
                           ))}
