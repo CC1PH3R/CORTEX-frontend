@@ -22,7 +22,7 @@ const UnpaidBillingBanner = () => {
 
   if (!summary) return null;
 
-  const { unpaidCount, unpaidTotal } = summary;
+  const { unpaidCount } = summary;
 
   return (
     <div className="mb-4 rounded-lg border border-amber-400 bg-amber-50 dark:border-amber-500/60 dark:bg-amber-900/20 px-4 py-3 shadow-sm">
@@ -31,13 +31,11 @@ const UnpaidBillingBanner = () => {
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
             {unpaidCount === 1
-              ? 'You have 1 unpaid invoice'
-              : `You have ${unpaidCount} unpaid invoices`}{' '}
-            totalling{' '}
-            <span className="font-bold">KES {unpaidTotal.toLocaleString()}</span>
+              ? 'You have 1 unpaid invoice.'
+              : `You have ${unpaidCount} unpaid invoices.`}
           </p>
           <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
-            Please contact your platform provider to settle outstanding invoices.
+            Please settle now to avoid service disconnection.
           </p>
         </div>
         <button
