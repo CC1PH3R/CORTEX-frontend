@@ -154,28 +154,28 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
 
           {!loadingRouterClients && routerClients.length > 0 && (
             <>
-              <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+              <div className="p-4 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-700 rounded-lg">
                 <div className="flex items-start gap-3">
-                  <Upload className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
+                  <Upload className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-purple-900">
+                    <p className="text-sm font-medium text-purple-900 dark:text-purple-300">
                       Found {routerClients.length} client{routerClients.length !== 1 ? 's' : ''} on router
                     </p>
-                    <p className="text-xs text-purple-700 mt-1">
+                    <p className="text-xs text-purple-700 dark:text-purple-400 mt-1">
                       {availableToImport} available to import • {routerClients.length - availableToImport} already in database
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+              <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
                 <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-amber-900">
+                    <p className="text-sm font-medium text-amber-900 dark:text-amber-300">
                       All imported clients will be disabled
                     </p>
-                    <p className="text-xs text-amber-700 mt-1">
+                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
                       Imported clients are disabled by default to ensure subscription integrity. 
                       They will be automatically enabled when a payment is received and subscription is created.
                     </p>

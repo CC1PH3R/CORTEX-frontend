@@ -117,14 +117,14 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
   return (
     <div className="space-y-6">
       {/* Educational Banner - Always Visible */}
-      <div className="p-4 bg-amber-50 border-l-4 border-amber-400 rounded-lg">
+      <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-400 dark:border-amber-500 rounded-lg">
         <div className="flex items-start gap-3">
           <div className="flex-1">
-            <h3 className="text-sm font-semibold text-amber-900 mb-1">⚠️ Grace Period Guidelines</h3>
-            <p className="text-sm text-amber-800 leading-relaxed">
+            <h3 className="text-sm font-semibold text-amber-900 dark:text-amber-300 mb-1">⚠️ Grace Period Guidelines</h3>
+            <p className="text-sm text-amber-800 dark:text-amber-200 leading-relaxed">
               Grace periods provide <strong>temporary access without generating revenue</strong>. Use this feature sparingly and only for legitimate cases such as payment delays or critical service issues. Each grant requires a clear justification.
             </p>
-            <p className="text-xs text-amber-700 mt-2 italic">
+            <p className="text-xs text-amber-700 dark:text-amber-400 mt-2 italic">
               💡 Consider: Will this help retain a paying customer, or enable non-payment?
             </p>
           </div>
@@ -132,21 +132,21 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
       </div>
       {/* Active Grace Status */}
       {hasActiveGrace && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+        <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <CheckCircle className="text-amber-600" size={20} />
-                <h3 className="font-semibold text-amber-900">Active Grace Period</h3>
+                <CheckCircle className="text-amber-600 dark:text-amber-400" size={20} />
+                <h3 className="font-semibold text-amber-900 dark:text-amber-300">Active Grace Period</h3>
               </div>
-              <p className="text-sm text-amber-800 mb-1">
+              <p className="text-sm text-amber-800 dark:text-amber-200 mb-1">
                 <strong>{client.graceDaysGranted} day(s)</strong>
               </p>
-              <p className="text-xs text-amber-700">
+              <p className="text-xs text-amber-700 dark:text-amber-400">
                 Expires: {client.graceUntil ? new Date(client.graceUntil).toLocaleString() : '—'}
               </p>
               {client.graceReason && (
-                <p className="text-xs text-amber-600 mt-2 italic">
+                <p className="text-xs text-amber-600 dark:text-amber-500 mt-2 italic">
                   Reason: {client.graceReason}
                 </p>
               )}
@@ -239,9 +239,9 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
                       {log.daysGranted} day(s)
                     </span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
-                      log.status === 'ACTIVE' ? 'bg-amber-100 text-amber-700' :
+                      log.status === 'ACTIVE' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' :
                       log.status === 'EXPIRED' ? 'bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400' :
-                      'bg-red-100 text-red-700'
+                      'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400'
                     }`}>
                       {log.status}
                     </span>
@@ -277,9 +277,9 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
             <p className="text-sm text-gray-600 dark:text-slate-400 mb-3">
               You are about to grant <strong className="text-amber-600">{days} day(s)</strong> of grace period to this client.
             </p>
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg mb-3">
-              <p className="text-xs font-medium text-amber-900 mb-2">Important Reminders:</p>
-              <ul className="text-xs text-amber-800 space-y-1 list-disc list-inside">
+            <div className="p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg mb-3">
+              <p className="text-xs font-medium text-amber-900 dark:text-amber-300 mb-2">Important Reminders:</p>
+              <ul className="text-xs text-amber-800 dark:text-amber-200 space-y-1 list-disc list-inside">
                 <li>Grace periods do NOT generate revenue</li>
                 <li>Use only for legitimate payment delays or service issues</li>
                 <li>Consider if this will help retain a paying customer</li>

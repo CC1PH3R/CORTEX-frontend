@@ -12,7 +12,7 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
   return (
     <div className="space-y-4">
       {/* Current Balance Card */}
-      <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+      <div className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
         <div className="flex items-center gap-3 mb-2">
           <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
             <DollarSign className="text-white" size={20} />
@@ -26,13 +26,13 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
         </div>
         
         {client.creditBalance > 0 && (
-          <p className="text-sm text-green-700 mt-2">
+          <p className="text-sm text-green-700 dark:text-green-400 mt-2">
             Available for subscription renewal
           </p>
         )}
         
         {client.package && client.creditBalance < client.package.price && (
-          <p className="text-sm text-amber-600 mt-2">
+          <p className="text-sm text-amber-600 dark:text-amber-400 mt-2">
             Need KES {(client.package.price - client.creditBalance).toFixed(2)} more for renewal
           </p>
         )}
