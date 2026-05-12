@@ -5,33 +5,47 @@ import Modal from './ui/Modal/Modal';
 import { useNotifications } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
 
-const ACK_STORAGE_KEY = 'urgent_notification_ack_ids';
+const SNOOZE_STORAGE_KEY = 'urgent_notification_snooze';
+const SNOOZE_DURATION_MS = 5 * 60 * 1000; // 10 minutes
 
-const getStoredAcknowledgements = (): number[] => {
+const getSnoozedIds = (): number[] => {
   try {
-    const raw = sessionStorage.getItem(ACK_STORAGE_KEY);
+    const raw = sessionStorage.getItem(SNOOZE_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((id) => Number.isInteger(id)) : [];
+    const parsed: Record<string, number> = JSON.parse(raw);
+    const now = Date.now();
+    return Object.entries(parsed)
+      .filter(([, expiry]) => expiry > now)
+      .map(([id]) => Number(id))
+      .filter(Number.isInteger);
   } catch {
     return [];
   }
 };
 
-const storeAcknowledgements = (ids: number[]) => {
-  sessionStorage.setItem(ACK_STORAGE_KEY, JSON.stringify(ids));
+const snoozeId = (id: number) => {
+  try {
+    const raw = sessionStorage.getItem(SNOOZE_STORAGE_KEY);
+    const parsed: Record<string, number> = raw ? JSON.parse(raw) : {};
+    const now = Date.now();
+    const pruned = Object.fromEntries(Object.entries(parsed).filter(([, expiry]) => expiry > now));
+    pruned[String(id)] = now + SNOOZE_DURATION_MS;
+    sessionStorage.setItem(SNOOZE_STORAGE_KEY, JSON.stringify(pruned));
+  } catch {
+    // ignore
+  }
 };
 
 const UrgentNotificationCenter = () => {
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const { urgentNotifications, markAsRead, refresh } = useNotifications();
-  const [acknowledgedIds, setAcknowledgedIds] = useState<number[]>(() => getStoredAcknowledgements());
+  const [snoozedIds, setSnoozedIds] = useState<number[]>(() => getSnoozedIds());
   const [showModal, setShowModal] = useState(false);
 
   const visibleUrgentNotifications = useMemo(
-    () => urgentNotifications.filter((notification) => !acknowledgedIds.includes(notification.id)),
-    [urgentNotifications, acknowledgedIds]
+    () => urgentNotifications.filter((notification) => !snoozedIds.includes(notification.id)),
+    [urgentNotifications, snoozedIds]
   );
 
   const topUrgentNotification = visibleUrgentNotifications[0];
@@ -41,16 +55,36 @@ const UrgentNotificationCenter = () => {
     setShowModal(Boolean(topUrgentNotification));
   }, [isAdmin, topUrgentNotification]);
 
+  // Restore expiry timers for snoozes that survived a page refresh
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(SNOOZE_STORAGE_KEY);
+      if (!raw) return;
+      const parsed: Record<string, number> = JSON.parse(raw);
+      const now = Date.now();
+      Object.entries(parsed).forEach(([idStr, expiry]) => {
+        const remaining = expiry - now;
+        if (remaining > 0) {
+          const id = Number(idStr);
+          setTimeout(() => setSnoozedIds((prev) => prev.filter((s) => s !== id)), remaining);
+        }
+      });
+    } catch {
+      // ignore
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!isAdmin() || visibleUrgentNotifications.length === 0) {
     return null;
   }
 
-  const acknowledgeCurrent = () => {
+  const snoozeCurrent = () => {
     if (!topUrgentNotification) return;
-    const updated = Array.from(new Set([...acknowledgedIds, topUrgentNotification.id]));
-    setAcknowledgedIds(updated);
-    storeAcknowledgements(updated);
+    const id = topUrgentNotification.id;
+    snoozeId(id);
+    setSnoozedIds((prev) => Array.from(new Set([...prev, id])));
     setShowModal(false);
+    setTimeout(() => setSnoozedIds((prev) => prev.filter((s) => s !== id)), SNOOZE_DURATION_MS);
   };
 
   const handleReviewNow = async () => {
@@ -62,7 +96,7 @@ const UrgentNotificationCenter = () => {
       console.error('Failed to mark urgent notification as read:', error);
     }
 
-    acknowledgeCurrent();
+    snoozeCurrent();
     await refresh();
     navigate(topUrgentNotification.link || '/transactions');
   };
@@ -108,7 +142,7 @@ const UrgentNotificationCenter = () => {
           <div className="mt-6 flex justify-end gap-2">
             <button
               type="button"
-              onClick={acknowledgeCurrent}
+              onClick={snoozeCurrent}
               className="rounded-md border border-gray-300 dark:border-slate-600 px-3 py-2 text-sm font-medium text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
             >
               Acknowledge
