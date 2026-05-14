@@ -80,8 +80,8 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
       </div>
 
       {/* Info Note */}
-      <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-        <p className="text-xs text-blue-800">
+      <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+        <p className="text-xs text-blue-800 dark:text-blue-300">
           💡 Credit balance is automatically applied when sufficient funds are available. 
           View the full ledger for detailed transaction history.
         </p>

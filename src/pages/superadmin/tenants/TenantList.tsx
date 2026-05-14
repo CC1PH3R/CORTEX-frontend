@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Search, Filter, Plus, RefreshCw } from 'lucide-react';
+import { Building2, Search, Filter, Plus, RefreshCw, Edit2, Settings } from 'lucide-react';
 
 import { tenantService } from '../../../services/superadmin';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -308,33 +308,22 @@ const TenantList = () => {
                       </span>
                     </TableCell>
                     <TableCell align="center">
-                      <div className="flex items-center justify-center gap-2">
-                        {tenant.status === 'ACTIVE' ? (
-                          <Button
-                            variant="warning"
-                            size="xs"
-                            loading={actionLoading[`status-${tenant.id}`]}
-                            onClick={() => handleStatusChange(tenant.id, tenant.displayName, 'SUSPENDED')}
-                          >
-                            Suspend
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="success"
-                            size="xs"
-                            loading={actionLoading[`status-${tenant.id}`]}
-                            onClick={() => handleStatusChange(tenant.id, tenant.displayName, 'ACTIVE')}
-                          >
-                            Activate
-                          </Button>
-                        )}
+                      <div className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
                         <Button
-                          variant="danger"
+                          variant="primary"
                           size="xs"
-                          loading={actionLoading[`delete-${tenant.id}`]}
-                          onClick={() => handleDelete(tenant.id, tenant.displayName)}
+                          onClick={() => handleTenantClick(tenant)}
                         >
-                          Delete
+                          <Edit2 size={14} />
+                          Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="xs"
+                          onClick={() => navigate(`/superadmin/tenants/${tenant.id}/settings`)}
+                        >
+                          <Settings size={14} />
+                          Settings
                         </Button>
                       </div>
                     </TableCell>
@@ -362,6 +351,8 @@ const TenantList = () => {
           tenant={selectedTenant}
           onClose={handleCloseModal}
           onUpdate={handleModalUpdate}
+          onSuspend={(id, name, status) => handleStatusChange(id, name, status)}
+          onDelete={(id, name) => handleDelete(id, name)}
         />
       )}
 
