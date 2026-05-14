@@ -57,6 +57,7 @@ const TenantList = () => {
 
   // Modal state
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
+  const [openInEditMode, setOpenInEditMode] = useState(false);
 
   useEffect(() => {
     loadTenants();
@@ -111,11 +112,18 @@ const TenantList = () => {
   };
 
   const handleTenantClick = (tenant: Tenant) => {
+    setOpenInEditMode(false);
+    setSelectedTenant(tenant);
+  };
+
+  const handleEditTenant = (tenant: Tenant) => {
+    setOpenInEditMode(true);
     setSelectedTenant(tenant);
   };
 
   const handleCloseModal = () => {
     setSelectedTenant(null);
+    setOpenInEditMode(false);
   };
 
   const handleModalUpdate = async () => {
@@ -312,7 +320,7 @@ const TenantList = () => {
                         <Button
                           variant="primary"
                           size="xs"
-                          onClick={() => handleTenantClick(tenant)}
+                          onClick={() => handleEditTenant(tenant)}
                         >
                           <Edit2 size={14} />
                           Edit
@@ -353,6 +361,7 @@ const TenantList = () => {
           onUpdate={handleModalUpdate}
           onSuspend={(id, name, status) => handleStatusChange(id, name, status)}
           onDelete={(id, name) => handleDelete(id, name)}
+          initialEditing={openInEditMode}
         />
       )}
 

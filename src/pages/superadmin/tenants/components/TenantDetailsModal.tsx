@@ -23,12 +23,12 @@ const TENANT_STATUS_MAP = {
   SUSPENDED: { variant: 'warning', label: 'Suspended' },
 };
 
-const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete }: { tenant: Tenant; onClose: () => void; onUpdate?: () => Promise<void>; onSuspend?: (id: number, name: string, status: 'ACTIVE' | 'SUSPENDED') => void; onDelete?: (id: number, name: string) => void }) => {
+const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, initialEditing = false }: { tenant: Tenant; onClose: () => void; onUpdate?: () => Promise<void>; onSuspend?: (id: number, name: string, status: 'ACTIVE' | 'SUSPENDED') => void; onDelete?: (id: number, name: string) => void; initialEditing?: boolean }) => {
   const navigate = useNavigate();
   const toast = useToast();
   
   // State
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initialEditing);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
     displayName: '',
