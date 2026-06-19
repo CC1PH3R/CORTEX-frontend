@@ -196,12 +196,14 @@ export interface GraceLog {
   clientId: number;
   daysGranted: number;
   grantedBy: number;
+  grantedByUser?: { id: number; username: string } | null;
   reason: string;
   grantedAt: string;
   expiresAt: string;
   status: GraceLogStatus;
   revokedAt: string | null;
   revokedBy: number | null;
+  revokedByUser?: { id: number; username: string } | null;
   // Relations
   client?: Client;
 }

@@ -265,6 +265,9 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
                   </div>
                   <p className="text-xs text-gray-600 dark:text-slate-400">
                     Granted: {new Date(log.grantedAt).toLocaleDateString()}
+                    {log.grantedByUser && (
+                      <> by <span className="font-medium">{log.grantedByUser.username}</span></>
+                    )}
                   </p>
                   <p className="text-xs text-gray-600 dark:text-slate-400">
                     Expires: {new Date(log.expiresAt || log.grantedAt).toLocaleDateString()}
