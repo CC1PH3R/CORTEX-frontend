@@ -48,13 +48,9 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
     }
   }, [tenant]);
 
-  // Smart close — cancel edit first if in editing mode
+  // Close modal — Cancel button handles "discard edits" within the modal
   const handleClose = () => {
-    if (isEditing) {
-      handleCancelEdit();
-    } else {
-      onClose();
-    }
+    onClose();
   };
 
   // Validate field

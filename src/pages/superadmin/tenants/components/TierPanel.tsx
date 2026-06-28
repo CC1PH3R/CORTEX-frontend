@@ -45,14 +45,12 @@ const TierPanel = ({ tenantId, currentTier, currentPrice, onSaved }: TierPanelPr
 
   return (
     <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Crown size={18} className="text-amber-500" />
-          <span className="font-semibold text-gray-800 dark:text-slate-200">Subscription Tier</span>
-        </div>
-      </CardHeader>
+      <CardHeader
+        title="Subscription Tier"
+        icon={<Crown size={18} className="text-amber-500" />}
+      />
       <CardBody>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-4">
           <FormField label="Plan">
             <Select
               value={tier}

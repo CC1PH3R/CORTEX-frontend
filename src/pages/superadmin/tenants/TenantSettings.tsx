@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw, Server, Smartphone, MessageSquare } from 'lucide-react';
 
 import { tenantService } from '../../../services/superadmin';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
@@ -240,7 +240,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -263,19 +263,21 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
         </Button>
       </div>
 
-      {/* Tier Management */}
-      <TierPanel
-        tenantId={parseInt(tenantId)}
-        currentTier={tenant?.subscriptionTier ?? 'basic'}
-        currentPrice={tenant?.pricePerClient ?? 15}
-        onSaved={(tier, price) => setTenant(prev => prev ? { ...prev, subscriptionTier: tier, pricePerClient: price } : prev)}
-      />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-3 flex flex-col gap-6">
+          <TierPanel
+            tenantId={parseInt(tenantId)}
+            currentTier={tenant?.subscriptionTier ?? 'basic'}
+            currentPrice={tenant?.pricePerClient ?? 15}
+            onSaved={(tier, price) => setTenant(prev => prev ? { ...prev, subscriptionTier: tier, pricePerClient: price } : prev)}
+          />
 
-      {/* MikroTik Router Settings */}
-      <Card>
-        <CardHeader
-          title="MikroTik Router"
-          subtitle="Configure router connection"
+          {/* MikroTik Router Settings */}
+          <Card>
+            <CardHeader
+              title="MikroTik Router"
+              subtitle="Configure router connection"
+              icon={<Server size={18} className="text-blue-600 dark:text-blue-400" />}
           actions={
             testResults.mikrotik && (
               <div className="flex items-center gap-2">
@@ -302,7 +304,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
               />
             </FormField>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button
                 variant="success"
                 onClick={() => handleSave('mikrotik')}
@@ -324,13 +326,15 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             </div>
           </div>
         </CardBody>
-      </Card>
+          </Card>
+        </div>
 
-      {/* M-Pesa Settings */}
-      <Card>
-        <CardHeader
-          title="M-Pesa Payment Gateway"
-          subtitle="Configure M-Pesa integration"
+        {/* M-Pesa Settings */}
+        <Card className="lg:col-span-5 h-full">
+          <CardHeader
+            title="M-Pesa Payment Gateway"
+            subtitle="Configure M-Pesa integration"
+            icon={<Smartphone size={18} className="text-green-600 dark:text-green-400" />}
           actions={
             testResults.mpesa && (
               <div className="flex items-center gap-2">
@@ -413,7 +417,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
               />
             </FormField>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button
                 variant="success"
                 onClick={() => handleSave('mpesa')}
@@ -444,13 +448,14 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             </div>
           </div>
         </CardBody>
-      </Card>
+        </Card>
 
-      {/* Africa's Talking Settings */}
-      <Card>
-        <CardHeader
-          title="Africa's Talking SMS"
-          subtitle="Configure SMS notifications"
+        {/* Sender ID / Africa's Talking Settings */}
+        <Card className="lg:col-span-4 h-full">
+          <CardHeader
+            title="Sender ID Configs"
+            subtitle="Configure SMS via Africa's Talking"
+            icon={<MessageSquare size={18} className="text-purple-600 dark:text-purple-400" />}
           actions={
             testResults.africastalking && (
               <div className="flex items-center gap-2">
@@ -510,7 +515,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
               />
             </FormField>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button
                 variant="success"
                 onClick={() => handleSave('africastalking')}
@@ -532,15 +537,16 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             </div>
           </div>
         </CardBody>
-      </Card>
+        </Card>
+      </div>
 
       {/* Security Notice */}
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg p-4">
         <div className="flex gap-3">
-          <AlertCircle className="text-amber-600 flex-shrink-0" size={20} />
+          <AlertCircle className="text-amber-600 dark:text-amber-400 flex-shrink-0" size={20} />
           <div>
-            <p className="text-sm font-medium text-amber-800">Security Notice</p>
-            <p className="text-sm text-amber-700 mt-1">
+            <p className="text-sm font-medium text-amber-900 dark:text-amber-300">Security Notice</p>
+            <p className="text-sm text-amber-800 dark:text-amber-200 mt-1">
               All credentials are encrypted at rest. Always test connections after updating credentials
               to ensure they work correctly.
             </p>
