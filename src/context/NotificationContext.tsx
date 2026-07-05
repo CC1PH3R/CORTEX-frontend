@@ -25,7 +25,8 @@ const URGENT_NOTIFICATION_TYPES = new Set([
   'SMS_CREDIT_EXHAUSTED',
   'STUCK_PAYMENT',
   'RECONCILIATION_FAILED',
-  'ACTIVATION_INCONSISTENCY'
+  'ACTIVATION_INCONSISTENCY',
+  'ACTIVATION_BLOCKED',
 ]);
 
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {

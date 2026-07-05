@@ -102,6 +102,9 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
         return '✅';
       case 'RECONCILIATION_FAILED':
         return '⚠️';
+      case 'ACTIVATION_BLOCKED':
+      case 'ACTIVATION_INCONSISTENCY':
+        return '🛜';
       case 'SYSTEM_ALERT':
         return '🔔';
       default:
