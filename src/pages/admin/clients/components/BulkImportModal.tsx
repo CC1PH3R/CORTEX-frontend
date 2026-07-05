@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
 import SyncService from '../../../../services/admin/sync.service';
 import useToast from '../../../../hooks/useToast';
@@ -53,6 +53,14 @@ export default function BulkImportModal({
   initialSearchTerm?: string;
 }) {
   const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+
+  const existingClientsRef = useRef(existingClients);
+  existingClientsRef.current = existingClients;
+
+  const preselectKey = useMemo(() => preselectAccounts.join('\0'), [preselectAccounts]);
+
   const [routerClients, setRouterClients] = useState<RouterClient[]>([]);
   const [selectedClients, setSelectedClients] = useState<Set<string>>(new Set());
   const [loadingRouterClients, setLoadingRouterClients] = useState(false);
@@ -60,6 +68,7 @@ export default function BulkImportModal({
   const [importSearchTerm, setImportSearchTerm] = useState('');
   const [hasFetched, setHasFetched] = useState(false);
 
+  // Fetch router clients once per open + preselection context (not on every render)
   useEffect(() => {
     if (!isOpen) {
       setRouterClients([]);
@@ -71,8 +80,9 @@ export default function BulkImportModal({
     }
 
     let cancelled = false;
-    const accountsToPreselect = [...preselectAccounts];
+    const accountsToPreselect = preselectKey ? preselectKey.split('\0') : [];
     const searchTerm = initialSearchTerm;
+    const knownClients = existingClientsRef.current;
 
     const load = async () => {
       setLoadingRouterClients(true);
@@ -88,7 +98,7 @@ export default function BulkImportModal({
         if (response.success && response.clients) {
           const clientsWithStatus = (response.clients as RouterClient[]).map((client) => ({
             ...client,
-            alreadyExists: isExistingAccount(client.name, existingClients),
+            alreadyExists: isExistingAccount(client.name, knownClients),
           }));
 
           const { selected, search } = buildPreselection(
@@ -100,14 +110,14 @@ export default function BulkImportModal({
           setRouterClients(clientsWithStatus);
           setSelectedClients(selected);
           if (search) setImportSearchTerm(search);
-          toast.success(`Found ${clientsWithStatus.length} clients on router`);
+          toastRef.current.success(`Found ${clientsWithStatus.length} clients on router`);
         } else {
-          toast.error('Failed to fetch clients from router');
+          toastRef.current.error('Failed to fetch clients from router');
         }
       } catch (error: unknown) {
         if (cancelled) return;
         console.error('Error fetching router clients:', error);
-        toast.error('Failed to connect to router');
+        toastRef.current.error('Failed to connect to router');
       } finally {
         if (!cancelled) {
           setLoadingRouterClients(false);
@@ -120,7 +130,29 @@ export default function BulkImportModal({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, preselectAccounts, initialSearchTerm, existingClients, toast]);
+  }, [isOpen, preselectKey, initialSearchTerm]);
+
+  // Reconcile alreadyExists when parent refreshes client list — no network refetch
+  useEffect(() => {
+    if (!isOpen || !hasFetched) return;
+
+    setRouterClients((prev) => {
+      if (prev.length === 0) return prev;
+      const updated = prev.map((client) => ({
+        ...client,
+        alreadyExists: isExistingAccount(client.name, existingClients),
+      }));
+      if (updated.every((c, i) => c.alreadyExists === prev[i].alreadyExists)) return prev;
+      return updated;
+    });
+
+    setSelectedClients((prev) => {
+      const next = new Set(
+        [...prev].filter((name) => !isExistingAccount(name, existingClients))
+      );
+      return next.size === prev.size ? prev : next;
+    });
+  }, [existingClients, isOpen, hasFetched]);
 
   const handleClose = () => {
     onClose();
