@@ -60,6 +60,10 @@ function scoreLabel(score: number) {
   return 'Critical Issues';
 }
 
+function accountsMatch(a: string, b: string) {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
 
 function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAll, resolving }: { title: string; count: number; icon: React.ReactNode; colorTheme: string; type: string; items: IntegrityIssue[]; onResolveAll: (type: string, accounts: string[]) => void; resolving: boolean }) {
   const [expanded, setExpanded] = useState(false);
@@ -363,7 +367,7 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
     try {
       const result = await ClientService.searchByAccount(item.account);
       const match = (result.data as { id: number; account: string }[] | undefined)?.find(
-        (c) => c.account === item.account
+        (c) => accountsMatch(c.account, item.account)
       );
       return match?.id ?? null;
     } catch {
@@ -384,6 +388,13 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
     }
   }, [resolveClientId, toast]);
 
+  const refreshExistingClients = useCallback(async () => {
+    const clients = await ClientService.getAll();
+    const mapped = (clients as { account: string }[]).map((c) => ({ account: c.account }));
+    setExistingClients(mapped);
+    return mapped;
+  }, []);
+
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteTarget?.clientId) return;
     setDeleting(true);
@@ -392,6 +403,11 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
       await ClientService.delete(deleteTarget.clientId);
       toast.success('Client deleted successfully');
       setDeleteTarget(null);
+      try {
+        await refreshExistingClients();
+      } catch {
+        // non-fatal — import modal may show stale alreadyExists until next fetch
+      }
       await runCheck({ silent: true });
     } catch (err) {
       toast.error(extractApiError(err, 'Failed to delete client'));
@@ -399,23 +415,20 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
       setDeleting(false);
       setDeletingAccount(null);
     }
-  }, [deleteTarget, runCheck, toast]);
+  }, [deleteTarget, refreshExistingClients, runCheck, toast]);
 
   const ensureExistingClients = useCallback(async () => {
     if (existingClients.length > 0) return existingClients;
     setLoadingClientsForImport(true);
     try {
-      const clients = await ClientService.getAll();
-      const mapped = (clients as { account: string }[]).map((c) => ({ account: c.account }));
-      setExistingClients(mapped);
-      return mapped;
+      return await refreshExistingClients();
     } catch (err) {
       toast.error('Failed to load clients for import');
       throw err;
     } finally {
       setLoadingClientsForImport(false);
     }
-  }, [existingClients, toast]);
+  }, [existingClients, refreshExistingClients, toast]);
 
   const openImportModal = useCallback(async (accounts: string[]) => {
     try {
@@ -436,13 +449,12 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
 
   const handleImportSuccess = useCallback(async () => {
     try {
-      const clients = await ClientService.getAll();
-      setExistingClients((clients as { account: string }[]).map((c) => ({ account: c.account })));
+      await refreshExistingClients();
     } catch {
       // non-fatal — modal already closed
     }
     await runCheck({ silent: true });
-  }, [runCheck]);
+  }, [refreshExistingClients, runCheck]);
 
   const resolveAll = useCallback(async (type: string, accounts: string[]) => {
     if (accounts.length === 0) return;
@@ -489,7 +501,7 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
           </div>
         </div>
         <button
-          onClick={runCheck}
+          onClick={() => runCheck()}
           disabled={checking || resolving}
           className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-xl hover:from-indigo-700 hover:to-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 font-semibold"
         >
