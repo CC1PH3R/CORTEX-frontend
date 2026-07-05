@@ -40,7 +40,7 @@ export default function SubscriptionTable({
   onCustomStartChange: (v: string) => void;
   customEndDate: string;
   onCustomEndChange: (v: string) => void;
-  onRefresh?: () => void | Promise<void>;
+  onRefresh?: () => Promise<boolean | void>;
 }) {
   const toast = useToast();
   const [retryingId, setRetryingId] = useState<number | null>(null);
@@ -72,12 +72,17 @@ export default function SubscriptionTable({
     try {
       setRetryingId(subscriptionId);
       const response = await ReconciliationService.retrySubscriptionActivation(subscriptionId);
+      const refreshOk = (await onRefresh?.()) !== false;
+
       if (response.data?.success) {
-        toast.success('Subscription activated successfully');
+        if (refreshOk) {
+          toast.success('Subscription activated successfully');
+        } else {
+          toast.error('Activation succeeded but the list could not be refreshed — reload the page');
+        }
       } else {
         toast.error(response.data?.data?.error || response.data?.error || 'Activation retry failed');
       }
-      await onRefresh?.();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } } };
       toast.error(err.response?.data?.error || 'Failed to retry activation');

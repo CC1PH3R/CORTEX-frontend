@@ -65,7 +65,7 @@ export default function Subscriptions() {
     };
   };
 
-  const fetchSubscriptions = async () => {
+  const fetchSubscriptions = async (): Promise<boolean> => {
     try {
       setLoading(true);
       const dateParams = getDateRangeParams();
@@ -85,9 +85,11 @@ export default function Subscriptions() {
       }
       
       setSubscriptions(processedSubs);
+      return true;
     } catch (error: unknown) {
       console.error('Error fetching subscriptions:', error);
       toast.error('Failed to load subscriptions');
+      return false;
     } finally {
       setLoading(false);
     }
@@ -101,11 +103,10 @@ export default function Subscriptions() {
   const handleRefresh = async () => {
     try {
       setRefreshing(true);
-      await fetchSubscriptions();
-      toast.success('Subscriptions refreshed');
-    } catch (error: unknown) {
-      console.error('Error refreshing subscriptions:', error);  
-      toast.error('Failed to refresh subscriptions');
+      const ok = await fetchSubscriptions();
+      if (ok) {
+        toast.success('Subscriptions refreshed');
+      }
     } finally {
       setRefreshing(false);
     }
