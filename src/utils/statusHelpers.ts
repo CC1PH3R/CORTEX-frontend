@@ -7,7 +7,7 @@ export const getStatusVariant = (status: string | null | undefined): string => {
     return 'success';
   }
   
-  if (['INACTIVE', 'FAILED', 'EXPIRED', 'CANCELLED', 'REJECTED', 'STUCK', 'ERROR'].includes(statusUpper)) {
+  if (['INACTIVE', 'FAILED', 'EXPIRED', 'CANCELLED', 'REJECTED', 'STUCK', 'ERROR', 'ACTIVATION_BLOCKED'].includes(statusUpper)) {
     return 'danger';
   }
   
@@ -58,6 +58,7 @@ export const getSubscriptionStatusProps = (status: string): { variant: string; l
   const statusMap: Record<string, { variant: string; label: string }> = {
     ACTIVE: { variant: 'success', label: 'Active' },
     PENDING_ACTIVATION: { variant: 'warning', label: 'Pending Activation' },
+    ACTIVATION_BLOCKED: { variant: 'danger', label: 'Activation Blocked' },
     EXPIRED: { variant: 'danger', label: 'Expired' }
   };
   

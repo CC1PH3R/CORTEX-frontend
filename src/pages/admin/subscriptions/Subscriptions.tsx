@@ -128,7 +128,7 @@ export default function Subscriptions() {
       />
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
         <StatCard label="Total" value={subscriptions.length} subLabel={periodLabel} color="blue"
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>}
         />
@@ -137,6 +137,9 @@ export default function Subscriptions() {
         />
         <StatCard label="Pending" value={subscriptions.filter(s => s.status === 'PENDING_ACTIVATION').length} subLabel="Awaiting activation" color="amber"
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+        />
+        <StatCard label="Blocked" value={subscriptions.filter(s => s.status === 'ACTIVATION_BLOCKED').length} subLabel="Router fix required" color="red"
+          icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>}
         />
         <StatCard label="Expired" value={subscriptions.filter(s => s.status === 'EXPIRED').length} subLabel="In selected period" color="red"
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
@@ -155,6 +158,7 @@ export default function Subscriptions() {
         onCustomStartChange={setCustomStartDate}
         customEndDate={customEndDate}
         onCustomEndChange={setCustomEndDate}
+        onRefresh={fetchSubscriptions}
       />
     </div>
   );

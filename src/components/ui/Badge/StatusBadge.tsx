@@ -24,6 +24,7 @@ export default function StatusBadge({ status, customMapping = {}, size = 'md' }:
     
     'PENDING': { variant: 'warning', icon: <Clock size={14} />, label: 'Pending' },
     'PENDING_ACTIVATION': { variant: 'warning', icon: <Clock size={14} />, label: 'Pending Activation' },
+    'ACTIVATION_BLOCKED': { variant: 'danger', icon: <Clock size={14} />, label: 'Activation Blocked' },
     'PROCESSING': { variant: 'warning', icon: <Clock size={14} />, label: 'Processing' },
     'IN_PROGRESS': { variant: 'warning', icon: <Clock size={14} />, label: 'In Progress' },
     

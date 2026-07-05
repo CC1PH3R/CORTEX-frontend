@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
-import { Calendar } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Calendar, RotateCcw } from 'lucide-react';
 import { Badge } from '../../../../components/ui/Badge';
+import { Button } from '../../../../components/ui/Button';
 import { TableHeaderCell, Pagination, SkeletonTableRows } from '../../../../components/ui/Table';
 import SearchInput from '../../../../components/ui/SearchInput';
 import EmptyState from '../../../../components/ui/EmptyState';
@@ -8,6 +9,8 @@ import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
 import useSearch from '../../../../hooks/useSearch';
 import { formatDate, getDaysRemaining } from '../../../../utils/formatters';
+import ReconciliationService from '../../../../services/admin/reconciliation.service';
+import useToast from '../../../../hooks/useToast';
 
 import type { Subscription } from '../../../../types/models';
 import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
@@ -15,6 +18,7 @@ import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 const STATUS_CONFIG: Record<string, { variant: BadgeVariant; label: string }> = {
   ACTIVE:             { variant: 'success', label: 'Active' },
   PENDING_ACTIVATION: { variant: 'warning', label: 'Pending Activation' },
+  ACTIVATION_BLOCKED: { variant: 'danger', label: 'Activation Blocked' },
   EXPIRED:            { variant: 'default', label: 'Expired' },
 };
 
@@ -24,6 +28,7 @@ export default function SubscriptionTable({
   dateRange, onDateRangeChange,
   customStartDate, onCustomStartChange,
   customEndDate, onCustomEndChange,
+  onRefresh,
 }: {
   subscriptions: Subscription[];
   loading: boolean;
@@ -35,7 +40,10 @@ export default function SubscriptionTable({
   onCustomStartChange: (v: string) => void;
   customEndDate: string;
   onCustomEndChange: (v: string) => void;
+  onRefresh?: () => void | Promise<void>;
 }) {
+  const toast = useToast();
+  const [retryingId, setRetryingId] = useState<number | null>(null);
   const safeData = useMemo(
     () => (Array.isArray(subscriptions) ? subscriptions : []),
     [subscriptions]
@@ -60,6 +68,24 @@ export default function SubscriptionTable({
     [sortedData, startIndex, endIndex]
   );
 
+  const handleRetryActivation = async (subscriptionId: number) => {
+    try {
+      setRetryingId(subscriptionId);
+      const response = await ReconciliationService.retrySubscriptionActivation(subscriptionId);
+      if (response.data?.success) {
+        toast.success('Subscription activated successfully');
+      } else {
+        toast.error(response.data?.data?.error || response.data?.error || 'Activation retry failed');
+      }
+      await onRefresh?.();
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { error?: string } } };
+      toast.error(err.response?.data?.error || 'Failed to retry activation');
+    } finally {
+      setRetryingId(null);
+    }
+  };
+
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden">
       {/* Header toolbar */}
@@ -83,6 +109,7 @@ export default function SubscriptionTable({
               <option value="ACTIVE">Active</option>
               <option value="EXPIRED">Expired</option>
               <option value="PENDING_ACTIVATION">Pending Activation</option>
+              <option value="ACTIVATION_BLOCKED">Activation Blocked</option>
             </select>
           )}
           {onDateRangeChange && (
@@ -128,14 +155,15 @@ export default function SubscriptionTable({
               <TableHeaderCell sortable sortKey="endDate" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>End Date</TableHeaderCell>
               <TableHeaderCell sortable sortKey="daysRemaining" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Days Remaining</TableHeaderCell>
               <TableHeaderCell sortable sortKey="status" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Status</TableHeaderCell>
+              <TableHeaderCell>Actions</TableHeaderCell>
             </tr>
           </thead>
           <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
             {loading ? (
-              <SkeletonTableRows rowCount={10} columnCount={7} />
+              <SkeletonTableRows rowCount={10} columnCount={8} />
             ) : paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={7}>
+                <td colSpan={8}>
                   <EmptyState
                     icon={<Calendar className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
                     title="No subscriptions found"
@@ -193,6 +221,24 @@ paginatedData.map((sub: Subscription) => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <Badge variant={statusCfg.variant}>{statusCfg.label}</Badge>
+                      {sub.status === 'ACTIVATION_BLOCKED' && sub.activationError && (
+                        <p className="text-xs text-red-600 dark:text-red-400 mt-1 max-w-xs truncate" title={sub.activationError}>
+                          {sub.activationError}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {sub.status === 'ACTIVATION_BLOCKED' && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={retryingId === sub.id}
+                          onClick={() => handleRetryActivation(sub.id)}
+                        >
+                          <RotateCcw size={14} className={retryingId === sub.id ? 'animate-spin' : ''} />
+                          Retry
+                        </Button>
+                      )}
                     </td>
                   </tr>
                 );
