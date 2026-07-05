@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
 import SyncService from '../../../../services/admin/sync.service';
 import useToast from '../../../../hooks/useToast';
@@ -15,16 +15,47 @@ type RouterClient = {
   disabled?: boolean;
 };
 
-export default function BulkImportModal({ isOpen, onClose, existingClients, onImportSuccess }: { isOpen: boolean; onClose: () => void; existingClients: { account: string }[]; onImportSuccess: () => Promise<void> }) {
+export default function BulkImportModal({
+  isOpen,
+  onClose,
+  existingClients,
+  onImportSuccess,
+  preselectAccounts = [],
+  initialSearchTerm = '',
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  existingClients: { account: string }[];
+  onImportSuccess: () => Promise<void>;
+  preselectAccounts?: string[];
+  initialSearchTerm?: string;
+}) {
   const toast = useToast();
   const [routerClients, setRouterClients] = useState<RouterClient[]>([]);
-  const [selectedClients, setSelectedClients] = useState(new Set());
+  const [selectedClients, setSelectedClients] = useState<Set<string>>(new Set());
   const [loadingRouterClients, setLoadingRouterClients] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importSearchTerm, setImportSearchTerm] = useState('');
   const [hasFetched, setHasFetched] = useState(false);
 
-  const fetchRouterClients = async () => {
+  const applyPreselection = useCallback((clients: RouterClient[], accounts: string[], searchTerm: string) => {
+    if (accounts.length === 0 && !searchTerm) return;
+
+    const importable = new Set(
+      clients.filter((c) => !c.alreadyExists).map((c) => c.name)
+    );
+    const toSelect = accounts.filter((name) => importable.has(name));
+    if (toSelect.length > 0) {
+      setSelectedClients(new Set(toSelect));
+    }
+    if (searchTerm) {
+      setImportSearchTerm(searchTerm);
+    } else if (accounts.length === 1) {
+      setImportSearchTerm(accounts[0]);
+    }
+  }, []);
+
+  const fetchRouterClients = useCallback(async () => {
     setLoadingRouterClients(true);
     setRouterClients([]);
     setSelectedClients(new Set());
@@ -32,15 +63,16 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
 
     try {
       const response = await SyncService.testClients();
-      
+
       if (response.success && response.clients) {
         const existingAccounts = new Set(existingClients.map((c) => c.account));
         const clientsWithStatus = (response.clients as RouterClient[]).map((client) => ({
           ...client,
-          alreadyExists: existingAccounts.has(client.name)
+          alreadyExists: existingAccounts.has(client.name),
         }));
-        
+
         setRouterClients(clientsWithStatus);
+        applyPreselection(clientsWithStatus, preselectAccounts, initialSearchTerm);
         toast.success(`Found ${clientsWithStatus.length} clients on router`);
       } else {
         toast.error('Failed to fetch clients from router');
@@ -52,14 +84,13 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
       setLoadingRouterClients(false);
       setHasFetched(true);
     }
-  };
+  }, [applyPreselection, existingClients, initialSearchTerm, preselectAccounts, toast]);
 
-  // Fetch router clients when modal opens
-  const handleOpen = () => {
-    if (!hasFetched) {
+  useEffect(() => {
+    if (isOpen && !hasFetched && !loadingRouterClients) {
       fetchRouterClients();
     }
-  };
+  }, [isOpen, hasFetched, loadingRouterClients, fetchRouterClients]);
 
   // Reset state when modal closes
   const handleClose = () => {
@@ -127,11 +158,6 @@ export default function BulkImportModal({ isOpen, onClose, existingClients, onIm
   );
 
   const availableToImport = routerClients.filter(c => !c.alreadyExists).length;
-
-  // Trigger fetch when modal becomes visible
-  if (isOpen && !hasFetched && !loadingRouterClients) {
-    handleOpen();
-  }
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="lg" closeOnBackdrop={!importing}>

@@ -6,9 +6,15 @@ import {
   Trash2, Users, Zap, TrendingUp,
 } from 'lucide-react';
 import MikroTikService from '../../../../services/admin/mikrotik.service';
+import ClientService from '../../../../services/admin/client.service';
 import useToast from '../../../../hooks/useToast';
+import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
+import BulkImportModal from '../../clients/components/BulkImportModal';
+import { Button } from '../../../../components/ui/Button';
+import { extractApiError } from '../../../../services/utils';
 
 type IntegrityIssue = {
+  clientId?: number;
   account: string;
   dbStatus?: string;
   routerState?: string;
@@ -134,8 +140,18 @@ function IssueRow({ item }: { item: { account: string; dbStatus?: string; router
 // These are DB clients whose PPP secret was never created on the router, or
 // was deleted directly on the router outside of Cortex. Recommend deletion.
 
-function NotOnRouterCard({ count, items }: { count: number; items: IntegrityIssue[] }) {
-  const [expanded, setExpanded] = useState(false);
+function NotOnRouterCard({
+  count,
+  items,
+  onDelete,
+  deletingAccount,
+}: {
+  count: number;
+  items: IntegrityIssue[];
+  onDelete: (item: IntegrityIssue) => void;
+  deletingAccount: string | null;
+}) {
+  const [expanded, setExpanded] = useState(count > 0);
 
   return (
     <div>
@@ -172,8 +188,7 @@ function NotOnRouterCard({ count, items }: { count: number; items: IntegrityIssu
             They cannot connect to the internet and will never be auto-disabled correctly.
           </p>
           <p className="text-amber-700 dark:text-amber-400 leading-relaxed">
-            <strong>Recommended:</strong> delete these client records from the billing system via the Clients page,
-            or re-create them on the router if they were accidentally removed.
+            <strong>Recommended:</strong> delete these stale records below, or re-create them on the router if they were accidentally removed.
           </p>
         </div>
       )}
@@ -182,18 +197,25 @@ function NotOnRouterCard({ count, items }: { count: number; items: IntegrityIssu
         <div className="space-y-2 border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
           {items.map((item) => (
             <div key={item.account} className="flex items-center justify-between bg-white dark:bg-slate-800/70 rounded-lg px-3 py-2 text-xs">
-              <div>
-                <p className="font-mono font-semibold text-gray-900 dark:text-slate-100">{item.account}</p>
-                <div className="flex items-center gap-3 mt-0.5 text-gray-500 dark:text-slate-400">
+              <div className="min-w-0 flex-1">
+                <p className="font-mono font-semibold text-gray-900 dark:text-slate-100 truncate">{item.account}</p>
+                <div className="flex items-center gap-3 mt-0.5 text-gray-500 dark:text-slate-400 flex-wrap">
                   <span>DB: <span className="font-medium">{item.dbStatus}</span></span>
                   {item.package && <span>Profile: <span className="font-medium">{item.package}</span></span>}
                   {item.subscription && <span>Sub: <span className="font-medium">{item.subscription.status}</span></span>}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 text-gray-400 dark:text-slate-500 text-xs ml-3 flex-shrink-0">
-                <Trash2 size={11} />
-                <span>Delete in Clients</span>
-              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onDelete(item)}
+                disabled={deletingAccount === item.account}
+                loading={deletingAccount === item.account}
+                className="ml-3 flex-shrink-0 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800/40 dark:hover:bg-red-900/20"
+              >
+                {!deletingAccount && <Trash2 size={12} />}
+                Delete
+              </Button>
             </div>
           ))}
         </div>
@@ -206,8 +228,20 @@ function NotOnRouterCard({ count, items }: { count: number; items: IntegrityIssu
 // These are PPP secrets on the router with no corresponding billing DB record.
 // They haven't been migrated/onboarded to Cortex yet — manual router management.
 
-function PhantomAccountsCard({ count, items }: { count: number; items: PhantomIssue[] }) {
-  const [expanded, setExpanded] = useState(false);
+function PhantomAccountsCard({
+  count,
+  items,
+  onOnboard,
+  onImportAll,
+  openingImport,
+}: {
+  count: number;
+  items: PhantomIssue[];
+  onOnboard: (account: string) => void;
+  onImportAll: (accounts: string[]) => void;
+  openingImport: boolean;
+}) {
+  const [expanded, setExpanded] = useState(count > 0);
 
   return (
     <div>
@@ -223,14 +257,25 @@ function PhantomAccountsCard({ count, items }: { count: number; items: PhantomIs
             </p>
           </div>
         </div>
-        {count > 0 && (
-          <button
-            onClick={() => setExpanded(v => !v)}
-            className="p-1.5 text-gray-500 dark:text-slate-400 hover:text-gray-700 hover:bg-white/60 rounded-lg transition-colors"
-          >
-            {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {count > 0 && (
+            <button
+              onClick={() => onImportAll(items.map((i) => i.account))}
+              disabled={openingImport}
+              className="text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors disabled:opacity-50 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white shadow-sm"
+            >
+              {openingImport ? 'Opening…' : 'Import All'}
+            </button>
+          )}
+          {count > 0 && (
+            <button
+              onClick={() => setExpanded(v => !v)}
+              className="p-1.5 text-gray-500 dark:text-slate-400 hover:text-gray-700 hover:bg-white/60 rounded-lg transition-colors"
+            >
+              {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+          )}
+        </div>
       </div>
 
       {count > 0 && (
@@ -254,14 +299,20 @@ function PhantomAccountsCard({ count, items }: { count: number; items: PhantomIs
         <div className="space-y-2 border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
           {items.map((item) => (
             <div key={item.account} className="flex items-center justify-between bg-white dark:bg-slate-800/70 rounded-lg px-3 py-2 text-xs">
-              <div>
-                <p className="font-mono font-semibold text-gray-900 dark:text-slate-100">{item.account}</p>
+              <div className="min-w-0 flex-1">
+                <p className="font-mono font-semibold text-gray-900 dark:text-slate-100 truncate">{item.account}</p>
                 <span className="text-gray-500 dark:text-slate-400">Router: <span className="font-medium">{item.routerState}</span></span>
               </div>
-              <div className="flex items-center gap-1.5 text-purple-600 text-xs ml-3 flex-shrink-0 font-semibold">
-                <Zap size={11} />
-                <span>Onboard to Cortex</span>
-              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onOnboard(item.account)}
+                disabled={openingImport}
+                className="ml-3 flex-shrink-0 text-purple-600 border-purple-200 hover:bg-purple-50 dark:border-purple-800/40 dark:hover:bg-purple-900/20"
+              >
+                <Zap size={12} />
+                Onboard
+              </Button>
             </div>
           ))}
         </div>
@@ -276,17 +327,27 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
   const [checking, setChecking] = useState(false);
   const [resolving, setResolving] = useState(false);
 
+  const [deleteTarget, setDeleteTarget] = useState<IntegrityIssue | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState<string | null>(null);
+
+  const [importOpen, setImportOpen] = useState(false);
+  const [preselectAccounts, setPreselectAccounts] = useState<string[]>([]);
+  const [importSearchTerm, setImportSearchTerm] = useState('');
+  const [existingClients, setExistingClients] = useState<{ account: string }[]>([]);
+  const [loadingClientsForImport, setLoadingClientsForImport] = useState(false);
+
   useEffect(() => {
     if (initialData) setReport(initialData);
   }, [initialData]);
 
-  const runCheck = useCallback(async () => {
+  const runCheck = useCallback(async (options?: { silent?: boolean }) => {
     setChecking(true);
     try {
       const res = await MikroTikService.checkIntegrity();
       if (res.success) {
         setReport((res.data as IntegrityReport) || null);
-        toast.success('Integrity check complete');
+        if (!options?.silent) toast.success('Integrity check complete');
       } else {
         toast.error(res.message || 'Check failed');
       }
@@ -296,6 +357,92 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
       setChecking(false);
     }
   }, [toast]);
+
+  const resolveClientId = useCallback(async (item: IntegrityIssue): Promise<number | null> => {
+    if (item.clientId) return item.clientId;
+    try {
+      const result = await ClientService.searchByAccount(item.account);
+      const match = (result.data as { id: number; account: string }[] | undefined)?.find(
+        (c) => c.account === item.account
+      );
+      return match?.id ?? null;
+    } catch {
+      return null;
+    }
+  }, []);
+
+  const handleDeleteRequest = useCallback(async (item: IntegrityIssue) => {
+    if (!item.clientId) {
+      const clientId = await resolveClientId(item);
+      if (!clientId) {
+        toast.error(`Could not find client record for ${item.account}`);
+        return;
+      }
+      setDeleteTarget({ ...item, clientId });
+    } else {
+      setDeleteTarget(item);
+    }
+  }, [resolveClientId, toast]);
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deleteTarget?.clientId) return;
+    setDeleting(true);
+    setDeletingAccount(deleteTarget.account);
+    try {
+      await ClientService.delete(deleteTarget.clientId);
+      toast.success('Client deleted successfully');
+      setDeleteTarget(null);
+      await runCheck({ silent: true });
+    } catch (err) {
+      toast.error(extractApiError(err, 'Failed to delete client'));
+    } finally {
+      setDeleting(false);
+      setDeletingAccount(null);
+    }
+  }, [deleteTarget, runCheck, toast]);
+
+  const ensureExistingClients = useCallback(async () => {
+    if (existingClients.length > 0) return existingClients;
+    setLoadingClientsForImport(true);
+    try {
+      const clients = await ClientService.getAll();
+      const mapped = (clients as { account: string }[]).map((c) => ({ account: c.account }));
+      setExistingClients(mapped);
+      return mapped;
+    } catch (err) {
+      toast.error('Failed to load clients for import');
+      throw err;
+    } finally {
+      setLoadingClientsForImport(false);
+    }
+  }, [existingClients, toast]);
+
+  const openImportModal = useCallback(async (accounts: string[]) => {
+    try {
+      await ensureExistingClients();
+      setPreselectAccounts(accounts);
+      setImportSearchTerm(accounts.length === 1 ? accounts[0] : '');
+      setImportOpen(true);
+    } catch {
+      // toast already shown
+    }
+  }, [ensureExistingClients]);
+
+  const handleImportClose = useCallback(() => {
+    setImportOpen(false);
+    setPreselectAccounts([]);
+    setImportSearchTerm('');
+  }, []);
+
+  const handleImportSuccess = useCallback(async () => {
+    try {
+      const clients = await ClientService.getAll();
+      setExistingClients((clients as { account: string }[]).map((c) => ({ account: c.account })));
+    } catch {
+      // non-fatal — modal already closed
+    }
+    await runCheck({ silent: true });
+  }, [runCheck]);
 
   const resolveAll = useCallback(async (type: string, accounts: string[]) => {
     if (accounts.length === 0) return;
@@ -495,12 +642,23 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
 
             {/* Orphaned Billing Records — advisory card */}
               <div className="rounded-xl border border-gray-100 dark:border-slate-700/50 border-l-4 border-l-gray-500 bg-gradient-to-br from-gray-50 dark:from-slate-800 to-white dark:to-slate-800 shadow-lg hover:shadow-xl transition-all duration-300">
-              <NotOnRouterCard count={report.summary.notOnRouter} items={report.notOnRouter} />
+              <NotOnRouterCard
+                count={report.summary.notOnRouter}
+                items={report.notOnRouter}
+                onDelete={handleDeleteRequest}
+                deletingAccount={deletingAccount}
+              />
             </div>
 
             {/* Phantom Accounts — advisory card */}
               <div className="rounded-xl border border-gray-100 dark:border-slate-700/50 border-l-4 border-l-purple-500 bg-gradient-to-br from-purple-50 dark:from-slate-800 to-white dark:to-slate-800 shadow-lg hover:shadow-xl transition-all duration-300">
-              <PhantomAccountsCard count={report.summary.phantomAccounts} items={report.phantomAccounts} />
+              <PhantomAccountsCard
+                count={report.summary.phantomAccounts}
+                items={report.phantomAccounts}
+                onOnboard={(account) => openImportModal([account])}
+                onImportAll={openImportModal}
+                openingImport={loadingClientsForImport}
+              />
             </div>
           </div>
         )}
@@ -514,6 +672,30 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={!!deleteTarget}
+        title="Permanently Delete Client?"
+        message={
+          deleteTarget
+            ? `This will permanently delete ${deleteTarget.account} from the billing system.\n\nThis client has no PPP secret on the router. Subscriptions and credit balance will be removed.\n\nPayment transaction records are preserved for financial audit. This action cannot be undone.`
+            : undefined
+        }
+        confirmLabel="Delete Permanently"
+        variant="danger"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
+
+      <BulkImportModal
+        isOpen={importOpen}
+        onClose={handleImportClose}
+        existingClients={existingClients}
+        onImportSuccess={handleImportSuccess}
+        preselectAccounts={preselectAccounts}
+        initialSearchTerm={importSearchTerm}
+      />
     </div>
   );
 };
