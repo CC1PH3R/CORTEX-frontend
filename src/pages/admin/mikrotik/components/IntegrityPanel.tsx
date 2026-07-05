@@ -12,6 +12,7 @@ import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
 import BulkImportModal from '../../clients/components/BulkImportModal';
 import { Button } from '../../../../components/ui/Button';
 import { extractApiError } from '../../../../services/utils';
+import { accountsMatch } from '../../../../utils/formatters';
 
 type IntegrityIssue = {
   clientId?: number;
@@ -58,10 +59,6 @@ function scoreLabel(score: number) {
   if (score >= 95) return 'Excellent';
   if (score >= 85) return 'Needs Attention';
   return 'Critical Issues';
-}
-
-function accountsMatch(a: string, b: string) {
-  return a.toLowerCase() === b.toLowerCase();
 }
 
 
@@ -148,12 +145,14 @@ function NotOnRouterCard({
   count,
   items,
   onDelete,
-  deletingAccount,
+  deleteBusy,
+  activeDeleteAccount,
 }: {
   count: number;
   items: IntegrityIssue[];
   onDelete: (item: IntegrityIssue) => void;
-  deletingAccount: string | null;
+  deleteBusy: boolean;
+  activeDeleteAccount: string | null;
 }) {
   const [expanded, setExpanded] = useState(count > 0);
 
@@ -213,11 +212,11 @@ function NotOnRouterCard({
                 variant="outline"
                 size="sm"
                 onClick={() => onDelete(item)}
-                disabled={deletingAccount === item.account}
-                loading={deletingAccount === item.account}
+                disabled={deleteBusy}
+                loading={deleteBusy && activeDeleteAccount === item.account}
                 className="ml-3 flex-shrink-0 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800/40 dark:hover:bg-red-900/20"
               >
-                {!deletingAccount && <Trash2 size={12} />}
+                {!(deleteBusy && activeDeleteAccount === item.account) && <Trash2 size={12} />}
                 Delete
               </Button>
             </div>
@@ -334,6 +333,7 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
   const [deleteTarget, setDeleteTarget] = useState<IntegrityIssue | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState<string | null>(null);
+  const [resolvingDeleteAccount, setResolvingDeleteAccount] = useState<string | null>(null);
 
   const [importOpen, setImportOpen] = useState(false);
   const [preselectAccounts, setPreselectAccounts] = useState<string[]>([]);
@@ -376,17 +376,29 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
   }, []);
 
   const handleDeleteRequest = useCallback(async (item: IntegrityIssue) => {
+    if (deleteTarget || deleting || resolvingDeleteAccount) return;
+
     if (!item.clientId) {
-      const clientId = await resolveClientId(item);
-      if (!clientId) {
-        toast.error(`Could not find client record for ${item.account}`);
-        return;
+      setResolvingDeleteAccount(item.account);
+      try {
+        const clientId = await resolveClientId(item);
+        if (!clientId) {
+          toast.error(`Could not find client record for ${item.account}`);
+          return;
+        }
+        setDeleteTarget({ ...item, clientId });
+      } finally {
+        setResolvingDeleteAccount(null);
       }
-      setDeleteTarget({ ...item, clientId });
     } else {
       setDeleteTarget(item);
     }
-  }, [resolveClientId, toast]);
+  }, [deleteTarget, deleting, resolveClientId, resolvingDeleteAccount, toast]);
+
+  const deleteBusy = !!deleteTarget || deleting || !!resolvingDeleteAccount;
+  const activeDeleteAccount = deleting
+    ? deletingAccount
+    : resolvingDeleteAccount ?? deleteTarget?.account ?? null;
 
   const refreshExistingClients = useCallback(async () => {
     const clients = await ClientService.getAll();
@@ -658,7 +670,8 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
                 count={report.summary.notOnRouter}
                 items={report.notOnRouter}
                 onDelete={handleDeleteRequest}
-                deletingAccount={deletingAccount}
+                deleteBusy={deleteBusy}
+                activeDeleteAccount={activeDeleteAccount}
               />
             </div>
 
