@@ -43,7 +43,7 @@ export default function SubscriptionTable({
   onRefresh?: () => Promise<boolean | void>;
 }) {
   const toast = useToast();
-  const [retryingId, setRetryingId] = useState<number | null>(null);
+  const [retryingIds, setRetryingIds] = useState<Set<number>>(() => new Set());
   const safeData = useMemo(
     () => (Array.isArray(subscriptions) ? subscriptions : []),
     [subscriptions]
@@ -69,8 +69,8 @@ export default function SubscriptionTable({
   );
 
   const handleRetryActivation = async (subscriptionId: number) => {
+    setRetryingIds((prev) => new Set(prev).add(subscriptionId));
     try {
-      setRetryingId(subscriptionId);
       const response = await ReconciliationService.retrySubscriptionActivation(subscriptionId);
       const refreshOk = (await onRefresh?.()) !== false;
 
@@ -87,7 +87,11 @@ export default function SubscriptionTable({
       const err = error as { response?: { data?: { error?: string } } };
       toast.error(err.response?.data?.error || 'Failed to retry activation');
     } finally {
-      setRetryingId(null);
+      setRetryingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(subscriptionId);
+        return next;
+      });
     }
   };
 
@@ -237,10 +241,10 @@ paginatedData.map((sub: Subscription) => {
                         <Button
                           size="sm"
                           variant="secondary"
-                          disabled={retryingId === sub.id}
+                          disabled={retryingIds.has(sub.id)}
                           onClick={() => handleRetryActivation(sub.id)}
                         >
-                          <RotateCcw size={14} className={retryingId === sub.id ? 'animate-spin' : ''} />
+                          <RotateCcw size={14} className={retryingIds.has(sub.id) ? 'animate-spin' : ''} />
                           Retry
                         </Button>
                       )}
