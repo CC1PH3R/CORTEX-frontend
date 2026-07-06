@@ -33,11 +33,26 @@ const formatTimestamp = (timestamp: string) => {
   }
 };
 
+const formatTimeOnly = (timestamp: string) => {
+  if (!timestamp) return 'N/A';
+
+  try {
+    const date = new Date(timestamp);
+    if (isNaN(date.getTime())) return 'N/A';
+    return date.toLocaleTimeString();
+  } catch {
+    return 'N/A';
+  }
+};
+
 const getTimeSince = (timestamp: string) => {
   if (!timestamp) return null;
 
   try {
-    const diffMs = Date.now() - new Date(timestamp).getTime();
+    const then = new Date(timestamp);
+    if (isNaN(then.getTime())) return null;
+
+    const diffMs = Date.now() - then.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
@@ -58,14 +73,16 @@ const getStatusConfig = (status: string) => {
         variant: 'success' as const,
         label: 'Operational',
         icon: <CheckCircle size={14} />,
-        healthy: true,
+        iconBg: 'bg-green-50 dark:bg-green-900/30',
+        iconColor: 'text-green-600 dark:text-green-400',
       };
     case 'warning':
       return {
         variant: 'warning' as const,
         label: 'Warning',
         icon: <AlertTriangle size={14} />,
-        healthy: false,
+        iconBg: 'bg-amber-50 dark:bg-amber-900/30',
+        iconColor: 'text-amber-600 dark:text-amber-400',
       };
     case 'error':
     case 'down':
@@ -73,16 +90,24 @@ const getStatusConfig = (status: string) => {
         variant: 'danger' as const,
         label: 'Error',
         icon: <AlertCircle size={14} />,
-        healthy: false,
+        iconBg: 'bg-red-50 dark:bg-red-900/30',
+        iconColor: 'text-red-600 dark:text-red-400',
       };
     default:
       return {
         variant: 'default' as const,
         label: 'Unknown',
         icon: <AlertCircle size={14} />,
-        healthy: false,
+        iconBg: 'bg-gray-50 dark:bg-slate-900/50',
+        iconColor: 'text-gray-500 dark:text-slate-400',
       };
   }
+};
+
+const RelativeTime = ({ timestamp }: { timestamp: string }) => {
+  const since = getTimeSince(timestamp);
+  if (!since) return null;
+  return <div className="text-gray-500 dark:text-slate-400">{since}</div>;
 };
 
 const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) => {
@@ -119,8 +144,8 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${statusConfig.healthy ? 'bg-green-50 dark:bg-green-900/30' : 'bg-amber-50 dark:bg-amber-900/30'}`}>
-              <Server className={`h-5 w-5 ${statusConfig.healthy ? 'text-green-600 dark:text-green-400' : 'text-amber-600 dark:text-amber-400'}`} />
+            <div className={`p-2 rounded-lg ${statusConfig.iconBg}`}>
+              <Server className={`h-5 w-5 ${statusConfig.iconColor}`} />
             </div>
             <div>
               <h3 className="font-semibold text-gray-800 dark:text-slate-200">System Health</h3>
@@ -204,9 +229,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
                     <div className="font-medium text-gray-900 dark:text-slate-100">
                       {formatTimestamp(healthData.lastActivity.payment)}
                     </div>
-                    <div className="text-gray-500 dark:text-slate-400">
-                      {getTimeSince(healthData.lastActivity.payment)}
-                    </div>
+                    <RelativeTime timestamp={healthData.lastActivity.payment} />
                   </div>
                 </div>
               )}
@@ -221,9 +244,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
                     <div className="font-medium text-gray-900 dark:text-slate-100">
                       {formatTimestamp(healthData.lastActivity.subscription)}
                     </div>
-                    <div className="text-gray-500 dark:text-slate-400">
-                      {getTimeSince(healthData.lastActivity.subscription)}
-                    </div>
+                    <RelativeTime timestamp={healthData.lastActivity.subscription} />
                   </div>
                 </div>
               )}
@@ -238,9 +259,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
                     <div className="font-medium text-gray-900 dark:text-slate-100">
                       {formatTimestamp(healthData.lastActivity.clientSync)}
                     </div>
-                    <div className="text-gray-500 dark:text-slate-400">
-                      {getTimeSince(healthData.lastActivity.clientSync)}
-                    </div>
+                    <RelativeTime timestamp={healthData.lastActivity.clientSync} />
                   </div>
                 </div>
               )}
@@ -258,7 +277,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
         )}
 
         <p className="text-xs text-gray-400 dark:text-slate-500 mt-4 text-center">
-          Last updated: {new Date(healthData.timestamp).toLocaleTimeString()}
+          Last updated: {formatTimeOnly(healthData.timestamp)}
         </p>
       </CardBody>
     </Card>

@@ -21,12 +21,14 @@ const Dashboard = () => {
   const toast = useToast();
 
   useEffect(() => {
-    fetchDashboardData();
+    fetchDashboardData(false).catch(() => {});
   }, []);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (isRefresh = false) => {
     try {
-      setLoading(true);
+      if (!isRefresh) {
+        setLoading(true);
+      }
       const [metricsData, financialsData, healthData, packageData] = await Promise.all([
         DashboardService.getMetrics(),
         DashboardService.getFinancials(),
@@ -39,14 +41,19 @@ const Dashboard = () => {
       setPackageRevenue(packageData);
     } catch (err: unknown) {
       console.error('Failed to fetch dashboard data:', err);
-      toast.error('Failed to load dashboard data');
+      if (!isRefresh) {
+        toast.error('Failed to load dashboard data');
+      }
+      throw err;
     } finally {
-      setLoading(false);
+      if (!isRefresh) {
+        setLoading(false);
+      }
     }
   };
 
   const handleRefresh = () => {
-    toast.promise(fetchDashboardData(), {
+    toast.promise(fetchDashboardData(true), {
       loading: 'Refreshing dashboard...',
       success: 'Dashboard refreshed',
       error: 'Failed to refresh',
