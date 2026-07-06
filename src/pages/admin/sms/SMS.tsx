@@ -41,7 +41,7 @@ export default function SMS() {
   }, {});
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title="SMS History"
@@ -57,7 +57,7 @@ export default function SMS() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <StatCard
           label="Total Sent"
           value={messages.length}

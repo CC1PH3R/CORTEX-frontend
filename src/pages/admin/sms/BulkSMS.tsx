@@ -127,7 +127,7 @@ export default function BulkSMS() {
 
   if (campaignCreated) {
     return (
-      <div className="space-y-6 p-6 flex items-center justify-center">
+      <div className="flex items-center justify-center">
         <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8 text-center">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={32} className="text-green-600 dark:text-green-400" />
@@ -159,10 +159,9 @@ export default function BulkSMS() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900/50 p-6">
-      <div className="max-w-9xl mx-auto">
+    <div className="space-y-6">
         {/* Header */}
-        <div className="mb-6">
+        <div>
           <button
             onClick={() => navigate('/sms')}
             className="flex items-center gap-2 text-gray-600 dark:text-slate-400 hover:text-gray-900 mb-4"
@@ -179,7 +178,7 @@ export default function BulkSMS() {
         </div>
 
         {/* Progress Steps */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6 mb-6">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
           <div className="flex items-center justify-between">
             {STEPS.map((step, index) => (
               <div key={step.id} className="flex items-center flex-1">
@@ -216,7 +215,7 @@ export default function BulkSMS() {
         </div>
 
         {/* Step Content */}
-        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6 mb-6">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-gray-200 dark:border-slate-700 p-6">
           {currentStep === 1 && (
             <div>
               <h2 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-4">Select Recipients</h2>
@@ -347,7 +346,6 @@ export default function BulkSMS() {
             </Button>
           )}
         </div>
-      </div>
     </div>
   );
 }

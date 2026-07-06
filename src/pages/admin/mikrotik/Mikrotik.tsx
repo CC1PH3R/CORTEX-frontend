@@ -124,10 +124,9 @@ const MikroTikPage = () => {
   }, [checkConnection]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-slate-900 dark:to-slate-900">
-      <div className="container mx-auto px-4 py-8">
+    <div className="space-y-6">
         {/* Header Section */}
-        <div className="mb-8">
+        <div>
           <PageHeader
             title="MikroTik Router Control Panel"
             subtitle={isConnected ? 'Router Online — Active connection established' : 'Router Offline — Check connection'}
@@ -225,10 +224,7 @@ const MikroTikPage = () => {
         </div>
 
         {/* Router Integrity Panel */}
-        <div className="mt-8">
-          <IntegrityPanel initialData={lastIntegrity} />
-        </div>
-      </div>
+        <IntegrityPanel initialData={lastIntegrity} />
     </div>
   );
 };
