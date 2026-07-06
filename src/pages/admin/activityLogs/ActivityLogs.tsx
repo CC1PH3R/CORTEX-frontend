@@ -110,7 +110,7 @@ export default function ActivityLogs() {
   ];
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title="Account Activity"
@@ -121,7 +121,7 @@ export default function ActivityLogs() {
 
       {/* Stats */}
       {stats && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <StatCard
             label="Total Logins"
             value={stats.totalLogins}
@@ -147,7 +147,7 @@ export default function ActivityLogs() {
       )}
 
       {/* Filter tabs */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3 flex-wrap">
         {FILTERS.map(f => (
           <Button
             key={f.key}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Users, UserPlus, RefreshCw, AlertCircle, Wifi, LayoutDashboard } from 'lucide-react';
+import { Users, UserPlus, RefreshCw, AlertCircle, Wifi, LayoutDashboard, Receipt } from 'lucide-react';
 import DashboardService from '../../../services/admin/dashboard.service';
-import { StatCard } from '../../../components/ui/Card';
+import { StatCard, Card, CardHeader, CardBody } from '../../../components/ui/Card';
+import Button from '../../../components/ui/Button/Button';
 import useToast from '../../../hooks/useToast';
 import PageHeader from '../../../components/ui/PageHeader';
 import RevenueChart from './components/RevenueChart';
@@ -20,12 +21,14 @@ const Dashboard = () => {
   const toast = useToast();
 
   useEffect(() => {
-    fetchDashboardData();
+    fetchDashboardData(false).catch(() => {});
   }, []);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = async (isRefresh = false) => {
     try {
-      setLoading(true);
+      if (!isRefresh) {
+        setLoading(true);
+      }
       const [metricsData, financialsData, healthData, packageData] = await Promise.all([
         DashboardService.getMetrics(),
         DashboardService.getFinancials(),
@@ -38,31 +41,48 @@ const Dashboard = () => {
       setPackageRevenue(packageData);
     } catch (err: unknown) {
       console.error('Failed to fetch dashboard data:', err);
-      toast.error('Failed to load dashboard data');
+      if (!isRefresh) {
+        toast.error('Failed to load dashboard data');
+      }
+      throw err;
     } finally {
-      setLoading(false);
+      if (!isRefresh) {
+        setLoading(false);
+      }
     }
   };
 
+  const handleRefresh = () => {
+    toast.promise(fetchDashboardData(true), {
+      loading: 'Refreshing dashboard...',
+      success: 'Dashboard refreshed',
+      error: 'Failed to refresh',
+    });
+  };
+
   return (
-    <div className="p-6 space-y-6">
-      {/* Header */}
+    <div className="space-y-6">
       <PageHeader
         title="Dashboard Overview"
         subtitle="Monitor your ISP business performance and system health"
         color="sky"
         icon={<LayoutDashboard size={20} />}
+        actions={
+          <Button variant="primary" onClick={handleRefresh}>
+            <RefreshCw size={18} />
+            Refresh
+          </Button>
+        }
       />
 
-      {/* 5 Stat Cards */}
       {loading ? (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="h-28 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-6">
           <StatCard
             label="Active Clients"
             value={metrics?.clients?.active ?? '—'}
@@ -111,14 +131,13 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Charts row */}
       {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           <div className="lg:col-span-3 h-72 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
           <div className="lg:col-span-2 h-72 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           <div className="lg:col-span-3">
             <RevenueChart data={financials?.dailyData ?? []} />
           </div>
@@ -128,27 +147,38 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Financial Activity + System Health */}
       {loading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 h-96 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
           <div className="h-96 bg-gray-100 dark:bg-slate-700 rounded-lg animate-pulse" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1 uppercase tracking-wider">Financial Activity</h2>
-            <p className="text-xs text-gray-400 dark:text-slate-500 mb-5">Last 30 days</p>
-            {financials?.summary && <StatsSummary summary={financials.summary} />}
-            {(financials?.dailyData?.length ?? 0) > 0 ? (
-              <FinancialTable data={financials?.dailyData ?? []} />
-            ) : (
-              <div className="text-center py-8 text-sm text-gray-400 dark:text-slate-500">No financial data available</div>
-            )}
-          </div>
-          <div>
-            <SystemHealthCard healthData={systemHealth ?? undefined} />
-          </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="shadow-none lg:col-span-2">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-sky-50 dark:bg-sky-900/30 rounded-lg">
+                  <Receipt className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-800 dark:text-slate-200">Financial Activity</h3>
+                  <p className="text-sm text-gray-500 dark:text-slate-400">Last 30 days</p>
+                </div>
+              </div>
+            </CardHeader>
+            <CardBody>
+              {financials?.summary && <StatsSummary summary={financials.summary} />}
+              {(financials?.dailyData?.length ?? 0) > 0 ? (
+                <FinancialTable data={financials?.dailyData ?? []} />
+              ) : (
+                <div className="text-center py-8 text-sm text-gray-400 dark:text-slate-500">
+                  No financial data available
+                </div>
+              )}
+            </CardBody>
+          </Card>
+
+          <SystemHealthCard healthData={systemHealth ?? undefined} />
         </div>
       )}
     </div>

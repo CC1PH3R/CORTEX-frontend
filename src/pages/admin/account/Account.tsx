@@ -39,7 +39,7 @@ const Account = () => {
   };
 
   return (
-    <div className="p-6 max-w-9xl mx-auto space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Account & Billing"
         subtitle="Your account details and billing history"

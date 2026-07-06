@@ -132,7 +132,7 @@ export default function CreditLedger() {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title="Credit Ledger"
@@ -142,7 +142,7 @@ export default function CreditLedger() {
       />
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
         <StatCard
           label="Total Credit Balance"
           value={`KES ${calculateTotalBalance().toLocaleString()}`}

@@ -151,7 +151,7 @@ export default function Packages() {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       {/* Header */}
       <PageHeader
         title="Packages"
@@ -173,7 +173,7 @@ export default function Packages() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
         <StatCard
           label="Total Packages"
           value={packages.length}
