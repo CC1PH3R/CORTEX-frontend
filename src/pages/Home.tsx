@@ -305,7 +305,7 @@ const Home = () => {
           <p className="text-sm">
             &copy; {new Date().getFullYear()} Cortex AutoBill System. All rights reserved.
           </p>
-          <p className="text-sm">Mukima Network Solutions</p>
+          <p className="text-sm">Indie Tinkerer Solutions</p>
         </div>
       </div>
     </div>

@@ -5,11 +5,10 @@ import { Building2, Users, DollarSign, TrendingUp, AlertCircle, Activity, Databa
 import { analyticsService, systemService, billingService } from '../../../services/superadmin';
 import useToast from '../../../hooks/useToast';
 import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
+import { Card, CardHeader, CardBody, StatCard } from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button/Button';
 import PageHeader from '../../../components/ui/PageHeader';
 
-import MetricCard from './components/MetricCard';
 import SystemHealthCard from './components/SystemHealthCard';
 import TenantActivityTable from './components/TenantActivityTable';
 import RevenueTrendChart from './components/RevenueTrendChart';
@@ -124,38 +123,38 @@ const Dashboard = () => {
 
       {/* Key Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <MetricCard
-          title="Total Tenants"
-          value={platformMetrics?.totalTenants || 0}
-          subtitle={`${platformMetrics?.activeTenants || 0} active`}
-          icon={Building2}
-          trend={platformMetrics?.tenantGrowth}
-          color="green"
-          onClick={() => navigate('/superadmin/tenants')}
-        />
-        <MetricCard
-          title="Total Users"
+        <div className="cursor-pointer" onClick={() => navigate('/superadmin/tenants')}>
+          <StatCard
+            label="Total Tenants"
+            value={platformMetrics?.totalTenants || 0}
+            subLabel={`${platformMetrics?.activeTenants || 0} active`}
+            icon={<Building2 size={24} />}
+            color="green"
+          />
+        </div>
+        <StatCard
+          label="Total Users"
           value={platformMetrics?.totalUsers || 0}
-          subtitle="Admin accounts"
-          icon={Users}
+          subLabel="Admin accounts"
+          icon={<Users size={24} />}
           color="blue"
         />
-        <MetricCard
-          title="Total Clients"
+        <StatCard
+          label="Total Clients"
           value={platformMetrics?.totalClients || 0}
-          subtitle={`${platformMetrics?.activeClients || 0} active`}
-          icon={Users}
+          subLabel={`${platformMetrics?.activeClients || 0} active`}
+          icon={<Users size={24} />}
           color="purple"
         />
-        <MetricCard
-          title="Monthly Revenue"
-          value={`KES ${(billingOverview?.summary?.totalRevenue || 0).toLocaleString()}`}
-          subtitle="This month"
-          icon={DollarSign}
-          trend={billingOverview?.summary?.growth}
-          color="green"
-          onClick={() => navigate('/superadmin/billing')}
-        />
+        <div className="cursor-pointer" onClick={() => navigate('/superadmin/billing')}>
+          <StatCard
+            label="Monthly Revenue"
+            value={`KES ${(billingOverview?.summary?.totalRevenue || 0).toLocaleString()}`}
+            subLabel="This month"
+            icon={<DollarSign size={24} />}
+            color="amber"
+          />
+        </div>
       </div>
 
       {/* 12-Month Revenue Trend */}

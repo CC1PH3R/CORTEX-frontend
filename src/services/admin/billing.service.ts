@@ -21,6 +21,11 @@ const BillingService = {
   async getBillingSummary() {
     const response = await api.get('/account/billing/summary');
     return response.data;
+  },
+
+  async getUnpaidSummary() {
+    const response = await api.get('/account/billing/unpaid');
+    return response.data;
   }
 };
 

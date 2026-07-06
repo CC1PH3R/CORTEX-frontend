@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { TierProvider } from './context/TierContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { Toaster } from 'react-hot-toast';
 import { LayoutProvider } from './context/LayoutContext';
@@ -46,6 +47,7 @@ function App(): React.JSX.Element {
       
       <ThemeProvider>
         <AuthProvider>
+          <TierProvider>
           <NotificationProvider>
             <LayoutProvider>
             <BrowserRouter>
@@ -131,6 +133,7 @@ function App(): React.JSX.Element {
           </BrowserRouter>
         </LayoutProvider>
       </NotificationProvider>
+      </TierProvider>
       </AuthProvider>
       </ThemeProvider>
     </>

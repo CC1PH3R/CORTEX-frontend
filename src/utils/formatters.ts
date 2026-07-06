@@ -186,3 +186,6 @@ export const formatBalance = (balance: number | string | null | undefined): stri
   if (isNaN(parsed)) return '0.00';
   return parsed.toFixed(2);
 };
+
+export const accountsMatch = (a: string, b: string): boolean =>
+  a.toLowerCase() === b.toLowerCase();

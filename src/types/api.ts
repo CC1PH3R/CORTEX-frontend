@@ -234,6 +234,14 @@ export interface AccountInfo {
   email: string;
   role: string;
   createdAt: string;
+  tenant?: {
+    id: number;
+    name: string;
+    displayName: string;
+    status: string;
+    subscriptionTier: string;
+    pricePerClient: number;
+  };
 }
 
 export interface CurrentBillingData {
@@ -249,6 +257,7 @@ export interface BillingSummaryData {
   totalBilled: number;
   monthsTracked: number;
   avgClientsPerMonth: number;
+  unpaidTotal?: number;
   trend?: { clientChange: number; amountChange: number };
 }
 
@@ -261,6 +270,8 @@ export interface BillingHistoryItem {
   pricePerClient: number;
   totalAmount: number;
   finalizedAt: string;
+  paymentStatus?: 'PAID' | 'UNPAID';
+  paidAt?: string;
 }
 
 // SuperAdmin Platform Metrics
@@ -303,6 +314,13 @@ export interface TenantBillingItem {
   pricePerClient: number;
   monthlyAmount: number;
   previousMonthAmount?: number;
+  unpaidCycles?: number;
+}
+
+export interface UnpaidBillingSummary {
+  unpaidCount: number;
+  unpaidTotal: number;
+  oldestUnpaidDate?: string;
 }
 
 export interface BillingOverviewData {

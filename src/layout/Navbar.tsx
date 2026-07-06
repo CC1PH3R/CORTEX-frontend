@@ -15,7 +15,9 @@ interface ThemeStyles {
   button: string;
   menuButton: string;
   userIcon: string;
+  menuUserIcon: string;
   menuLink: string;
+  dropdownBorder: string;
   text: string;
   subText: string;
 }
@@ -55,7 +57,9 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
       button: 'text-red-300 hover:text-red-200 hover:bg-white/10',
       menuButton: 'text-white/80 hover:text-white hover:bg-white/15',
       userIcon: 'bg-white/20 text-white hover:bg-white/30',
-      menuLink: 'hover:bg-sky-50',
+      menuUserIcon: 'bg-sky-100 text-sky-700 dark:bg-slate-700 dark:text-slate-300',
+      menuLink: 'hover:bg-sky-50 dark:hover:bg-slate-700/60',
+      dropdownBorder: 'border-sky-300',
       text: 'text-white',
       subText: 'text-sky-100'
     },
@@ -65,7 +69,9 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
       button: 'text-red-300 hover:text-red-200 hover:bg-white/10',
       menuButton: 'text-white/80 hover:text-white hover:bg-white/15',
       userIcon: 'bg-white/20 text-white hover:bg-white/30',
-      menuLink: 'hover:bg-emerald-50',
+      menuUserIcon: 'bg-emerald-100 text-emerald-700 dark:bg-slate-700 dark:text-slate-300',
+      menuLink: 'hover:bg-emerald-50 dark:hover:bg-slate-700/60',
+      dropdownBorder: 'border-emerald-300',
       text: 'text-white',
       subText: 'text-emerald-100'
     }
@@ -108,8 +114,8 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          {/* Notification Bell */}
-          <NotificationBell theme={theme} />
+          {/* Notification Bell (admin only) */}
+          {!isSuperAdmin() && <NotificationBell theme={theme} />}
           
           {/* User Profile Menu */}
           <div className="relative" ref={userMenuRef}>
@@ -123,11 +129,11 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
 
             {/* Dropdown Menu */}
             {showUserMenu && (
-              <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 py-2 z-50">
+              <div className={`absolute right-0 mt-2 w-72 bg-white dark:bg-slate-800 rounded-lg shadow-2xl border-2 ${styles.dropdownBorder} py-2 z-50`}>
                 {/* User Info Header */}
                 <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700">
                   <div className="flex items-center gap-3">
-                    <div className={`p-3 rounded-full ${styles.userIcon}`}>
+                    <div className={`p-3 rounded-full ${styles.menuUserIcon}`}>
                       <User size={24} />
                     </div>
                     <div className="flex-1 min-w-0">

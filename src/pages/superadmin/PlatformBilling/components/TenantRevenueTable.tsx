@@ -1,7 +1,7 @@
 import { Eye } from 'lucide-react';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
-import { StatusBadge } from '../../../../components/ui/Badge';
+import { StatusBadge, Badge } from '../../../../components/ui/Badge';
 import Button from '../../../../components/ui/Button/Button';
 import EmptyState from '../../../../components/ui/EmptyState';
 
@@ -23,6 +23,7 @@ type RevenueTenant = {
   activeClients: number;
   pricePerClient: number;
   monthlyAmount: number;
+  unpaidCycles?: number;
 };
 
 const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant[]; onViewDetails: (tenant: RevenueTenant) => void }) => {
@@ -48,6 +49,7 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                   <TableHeaderCell align="right">Active Clients</TableHeaderCell>
                   <TableHeaderCell align="right">Price/Client</TableHeaderCell>
                   <TableHeaderCell align="right">Monthly Revenue</TableHeaderCell>
+                  <TableHeaderCell align="center">Unpaid</TableHeaderCell>
                   <TableHeaderCell align="center">Actions</TableHeaderCell>
                 </TableRow>
               </TableHeader>
@@ -71,6 +73,13 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                       <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.activeClients} × {tenant.pricePerClient}</p>
                     </TableCell>
                     <TableCell align="center">
+                      {(tenant.unpaidCycles ?? 0) > 0 ? (
+                        <Badge variant="warning">{tenant.unpaidCycles} unpaid</Badge>
+                      ) : (
+                        <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell align="center">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -90,6 +99,7 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                   <TableCell align="right" className="text-lg font-bold text-green-600">
                     KSH {totalRevenue.toLocaleString()}
                   </TableCell>
+                  <TableCell />
                   <TableCell />
                 </TableRow>
               </TableBody>

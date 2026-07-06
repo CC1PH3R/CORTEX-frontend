@@ -74,9 +74,9 @@ export default function ConfirmDialog({
             <Icon className={`w-7 h-7 ${config.iconColor}`} />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{title}</h3>
             {message && (
-              <p className="mt-2 text-sm text-gray-500 whitespace-pre-line">{message}</p>
+              <p className="mt-2 text-sm text-gray-500 dark:text-slate-400 whitespace-pre-line">{message}</p>
             )}
           </div>
         </div>

@@ -10,7 +10,7 @@ export type TenantStatus = 'ACTIVE' | 'SUSPENDED' | 'CANCELLED';
 export type UserRole = 'SUPER_ADMIN' | 'ADMIN';
 export type RouterStatus = 'ENABLED' | 'DISABLED';
 export type ServiceType = 'pppoe' | 'hotspot' | 'static';
-export type SubscriptionStatus = 'PENDING_ACTIVATION' | 'ACTIVE' | 'EXPIRED';
+export type SubscriptionStatus = 'PENDING_ACTIVATION' | 'ACTIVATION_BLOCKED' | 'ACTIVE' | 'EXPIRED';
 export type PaymentStatus = 'PENDING' | 'STUCK' | 'COMPLETED' | 'APPLIED_TO_CREDIT' | 'FAILED';
 export type SMSStatus = 'PENDING' | 'SENT' | 'FAILED';
 export type GraceLogStatus = 'ACTIVE' | 'EXPIRED' | 'REVOKED';
@@ -196,12 +196,14 @@ export interface GraceLog {
   clientId: number;
   daysGranted: number;
   grantedBy: number;
+  grantedByUser?: { id: number; username: string } | null;
   reason: string;
   grantedAt: string;
   expiresAt: string;
   status: GraceLogStatus;
   revokedAt: string | null;
   revokedBy: number | null;
+  revokedByUser?: { id: number; username: string } | null;
   // Relations
   client?: Client;
 }

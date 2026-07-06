@@ -6,6 +6,8 @@ import type { Notification } from '../types';
 
 interface NotificationContextValue {
   notifications: Notification[];
+  urgentNotifications: Notification[];
+  hasUrgentUnread: boolean;
   unreadCount: number;
   loading: boolean;
   fetchNotifications: (limit?: number, unreadOnly?: boolean) => Promise<Notification[] | undefined>;
@@ -19,10 +21,18 @@ interface NotificationContextValue {
 const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
 
 const POLL_INTERVAL = 30000;
+const URGENT_NOTIFICATION_TYPES = new Set([
+  'SMS_CREDIT_EXHAUSTED',
+  'STUCK_PAYMENT',
+  'RECONCILIATION_FAILED',
+  'ACTIVATION_INCONSISTENCY',
+  'ACTIVATION_BLOCKED',
+]);
 
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [urgentNotifications, setUrgentNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -39,7 +49,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       // Check if there are NEW notifications (count increased)
       if (showToast && newCount > previousUnreadCountRef.current) {
         const newNotifications = newCount - previousUnreadCountRef.current;
-        toast(`${newNotifications} new stuck payment${newNotifications > 1 ? 's' : ''} require attention!`, {
+        toast(`${newNotifications} new notification${newNotifications > 1 ? 's' : ''} require attention!`, {
           duration: 6000,
           icon: '🔔'
         });
@@ -67,6 +77,19 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       return [];
     } finally {
       setLoading(false);
+    }
+  }, [user]);
+
+  // Fetch only unread urgent notifications for banner/modal UX
+  const fetchUrgentUnreadNotifications = useCallback(async () => {
+    if (!user || user.role !== 'ADMIN') return;
+
+    try {
+      const response = await NotificationService.getAll(30, true);
+      const unreadUrgent = (response.data || []).filter((n) => URGENT_NOTIFICATION_TYPES.has(n.type));
+      setUrgentNotifications(unreadUrgent);
+    } catch (error) {
+      console.error('Failed to fetch urgent notifications:', error);
     }
   }, [user]);
 
@@ -142,6 +165,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         pollIntervalRef.current = null;
       }
       setNotifications([]);
+      setUrgentNotifications([]);
       setUnreadCount(0);
       previousUnreadCountRef.current = 0;
       return;
@@ -158,12 +182,14 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     const initializePolling = async () => {
       // Initial fetch; await to avoid races with polling
       await fetchUnreadCount(false);
+      await fetchUrgentUnreadNotifications();
       if (isCancelled) {
         return;
       }
       // Set up polling (check for new notifications every 30s)
       pollIntervalRef.current = setInterval(() => {
         fetchUnreadCount(true); // Show toast on new notifications
+        fetchUrgentUnreadNotifications();
       }, POLL_INTERVAL);
     };
 
@@ -177,10 +203,12 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         pollIntervalRef.current = null;
       }
     };
-  }, [user, fetchUnreadCount]);
+  }, [user, fetchUnreadCount, fetchUrgentUnreadNotifications]);
 
   const value = {
     notifications,
+    urgentNotifications,
+    hasUrgentUnread: urgentNotifications.length > 0,
     unreadCount,
     loading,
     fetchNotifications,

@@ -24,7 +24,7 @@ const Logo = ({ collapsed = false, theme = 'admin' }: LogoProps) => {
       {!collapsed && (
         <div className="flex flex-col">
           <span className={`font-semibold text-sm ${accentColor}`}>Cortex AutoBill</span>
-          <span className="text-white/70 text-xs">Mukima Network Solutions</span>
+          <span className="text-white/70 text-xs">Indie Tinkerer Solutions</span>
         </div>
       )}
     </div>

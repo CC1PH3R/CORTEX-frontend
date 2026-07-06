@@ -61,7 +61,7 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
                     key={sub.id || index} 
                     className={`p-4 rounded-lg border-2 transition-all ${
                       isActive 
-                        ? 'bg-green-50 border-green-200' 
+                        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' 
                         : 'bg-gray-50 dark:bg-slate-900/50 border-gray-200 dark:border-slate-700'
                     }`}
                   >

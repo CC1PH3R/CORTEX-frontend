@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Edit2, Save, XCircle, Settings, ExternalLink, AlertCircle, Building2, Users, Package, Calendar } from 'lucide-react';
+import { Save, XCircle, Settings, ExternalLink, AlertCircle, Building2, Users, Package, Calendar, Trash2, PauseCircle, PlayCircle } from 'lucide-react';
 
 import { tenantService } from '../../../../services/superadmin';
 import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
@@ -23,12 +23,12 @@ const TENANT_STATUS_MAP = {
   SUSPENDED: { variant: 'warning', label: 'Suspended' },
 };
 
-const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onClose: () => void; onUpdate?: () => Promise<void> }) => {
+const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, initialEditing = false }: { tenant: Tenant; onClose: () => void; onUpdate?: () => Promise<void>; onSuspend?: (id: number, name: string, status: 'ACTIVE' | 'SUSPENDED') => void; onDelete?: (id: number, name: string) => void; initialEditing?: boolean }) => {
   const navigate = useNavigate();
   const toast = useToast();
   
   // State
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initialEditing);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
     displayName: '',
@@ -48,13 +48,9 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
     }
   }, [tenant]);
 
-  // Smart close — cancel edit first if in editing mode
+  // Close modal — Cancel button handles "discard edits" within the modal
   const handleClose = () => {
-    if (isEditing) {
-      handleCancelEdit();
-    } else {
-      onClose();
-    }
+    onClose();
   };
 
   // Validate field
@@ -163,7 +159,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
   return (
     <Modal isOpen={!!tenant} onClose={handleClose} size="md">
       {/* Header */}
-      <ModalHeader className="bg-gradient-to-r from-green-50 to-emerald-50 px-6 py-4">
+      <ModalHeader className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 px-6 py-4">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
               <h2 className="text-xl font-bold text-gray-800 dark:text-slate-200">
@@ -257,12 +253,12 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
               </div>
 
               {/* Additional Info */}
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                 <div className="flex gap-3">
-                  <AlertCircle className="text-blue-600 flex-shrink-0" size={20} />
+                  <AlertCircle className="text-blue-600 dark:text-blue-400 flex-shrink-0" size={20} />
                   <div>
-                    <p className="text-sm font-medium text-blue-800">Tenant ID</p>
-                    <p className="text-sm text-blue-700 mt-1 font-mono">
+                    <p className="text-sm font-medium text-blue-800 dark:text-blue-300">Tenant ID</p>
+                    <p className="text-sm text-blue-700 dark:text-blue-400 mt-1 font-mono">
                       {tenant.id}
                     </p>
                   </div>
@@ -324,18 +320,26 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate }: { tenant: Tenant; onC
       </ModalBody>
 
       {/* Footer Actions */}
-      <ModalFooter className="!justify-between">
+      <ModalFooter>
           {!isEditing ? (
-            <div className="flex items-center gap-2">
-              <Button variant="success" onClick={handleEdit}>
-                <Edit2 size={16} />
-                Edit
+            <>
+              {tenant.status === 'ACTIVE' && (
+                <Button variant="warning" size="sm" onClick={() => onSuspend?.(tenant.id, tenant.displayName, 'SUSPENDED')}>
+                  <PauseCircle size={16} />
+                  Suspend
+                </Button>
+              )}
+              {tenant.status === 'SUSPENDED' && (
+                <Button variant="success" size="sm" onClick={() => onSuspend?.(tenant.id, tenant.displayName, 'ACTIVE')}>
+                  <PlayCircle size={16} />
+                  Activate
+                </Button>
+              )}
+              <Button variant="danger" size="sm" onClick={() => onDelete?.(tenant.id, tenant.displayName)}>
+                <Trash2 size={16} />
+                Delete
               </Button>
-              <Button variant="primary" onClick={handleOpenSettings}>
-                <Settings size={16} />
-                Settings
-              </Button>
-            </div>
+            </>
           ) : (
             <>
               <Button variant="outline" onClick={handleCancelEdit} disabled={saving}>

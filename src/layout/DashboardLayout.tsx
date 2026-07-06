@@ -3,11 +3,13 @@ import { useLayout } from '../context/LayoutContext';
 import { useAuth } from '../context/AuthContext';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import UrgentNotificationCenter from '../components/UrgentNotificationCenter';
+import UnpaidBillingBanner from '../components/UnpaidBillingBanner';
 
 // Dashboard Layout with Theme Integration based on user role
 const DashboardLayout = () => {
   const { sidebarCollapsed } = useLayout();
-  const { isSuperAdmin } = useAuth();
+  const { isSuperAdmin, isAdmin } = useAuth();
 
   // Determine theme based on role (isSuperAdmin is a function)
   const theme = isSuperAdmin?.() ? 'super' : 'admin';
@@ -23,6 +25,8 @@ const DashboardLayout = () => {
         }`}
       >
         <div className="p-6">
+          {isAdmin?.() && <UnpaidBillingBanner />}
+          <UrgentNotificationCenter />
           <Outlet />
         </div>
       </main>

@@ -94,12 +94,17 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
 
   const getNotificationIcon = (type: string): string => {
     switch (type) {
+      case 'SMS_CREDIT_EXHAUSTED':
+        return '🚨';
       case 'STUCK_PAYMENT':
         return '💳';
       case 'PAYMENT_CORRECTED':
         return '✅';
       case 'RECONCILIATION_FAILED':
         return '⚠️';
+      case 'ACTIVATION_BLOCKED':
+      case 'ACTIVATION_INCONSISTENCY':
+        return '🛜';
       case 'SYSTEM_ALERT':
         return '🔔';
       default:
@@ -145,7 +150,14 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
       >
         <Bell size={20} />
         {unreadCount > 0 && (
-          <span className={`absolute top-0 right-0 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-xs font-bold text-white ${styles.badge} rounded-full`}>
+          <span
+            className={[
+              'absolute top-0 right-0 flex items-center justify-center min-w-[18px] h-[18px] px-1',
+              'text-xs font-extrabold text-white rounded-full',
+              'bg-red-600 ring-2 ring-white/70 shadow-[0_0_12px_rgba(220,38,38,0.85)]',
+              'animate-pulse'
+            ].join(' ')}
+          >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}

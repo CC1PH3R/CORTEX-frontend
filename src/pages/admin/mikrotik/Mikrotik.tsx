@@ -5,6 +5,7 @@ import StatusCard from './components/StatusCard';
 import IntegrityPanel, { type IntegrityReport } from './components/IntegrityPanel';
 import useToast from '../../../hooks/useToast';
 import PageHeader from '../../../components/ui/PageHeader';
+import { Button } from '../../../components/ui/Button';
 
 type RouterHealth = {
   cpuLoad: string;
@@ -182,10 +183,11 @@ const MikroTikPage = () => {
               </div>
             )}
           </div>
-        </div>
+        }
+      />
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           <StatusCard
             title="System Health"
             color="green"
