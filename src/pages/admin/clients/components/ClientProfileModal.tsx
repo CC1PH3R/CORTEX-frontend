@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import { User, Package as PackageIcon, Wifi, Clock, DollarSign, Trash2 } from 'lucide-react';
-import ClientService from '../../../../services/admin/client.service';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import GraceTab from './GraceTab';
+import { Button, ConfirmDialog, LoadingSpinner, Modal, ModalFooter, ModalHeader } from '@/components/ui';
+import ClientService from '@/services/admin/client.service';
+import type { Client } from '@/types/models';
 import BalanceTab from './BalanceTab';
+import GraceTab from './GraceTab';
 import SubscriptionsTab from './SubscriptionsTab';
-import type { Client } from '../../../../types/models';
 
 const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete }: { client: Client; onClose: () => void; onUpdate?: (client: Client) => void; onDelete?: (id: number) => Promise<void> }) => {
   const [activeTab, setActiveTab] = useState('overview');

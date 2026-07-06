@@ -1,13 +1,11 @@
 import { useState, useEffect } from 'react';
 import { User, Phone, Lock, Package as PackageIcon } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import { FormField } from '../../../../components/ui/Form';
-import useToast from '../../../../hooks/useToast';
-import { Button } from '../../../../components/ui/Button';
-import ClientService from '../../../../services/admin/client.service';
-import PackageService from '../../../../services/admin/package.service';
-import type { Package, Client } from '../../../../types/models';
-import type { CreateClientRequest } from '../../../../types/api';
+import { Button, FormField, Modal, ModalBody, ModalHeader } from '@/components/ui';
+import { useToast } from '@/hooks';
+import ClientService from '@/services/admin/client.service';
+import PackageService from '@/services/admin/package.service';
+import type { CreateClientRequest } from '@/types/api';
+import type { Client, Package } from '@/types/models';
 
 export default function ClientForm({ isOpen = false, client = null, onClose, onSuccess }: { isOpen?: boolean; client?: Client | null; onClose: () => void; onSuccess: () => void }) {
   const toast = useToast();

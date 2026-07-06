@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
-import { Button } from '../../../../components/ui/Button';
-import useToast from '../../../../hooks/useToast';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/ui';
+import { useToast } from '@/hooks';
 
 const EXPORT_FIELD_CONFIG = [
   { key: 'account', label: 'Account', description: 'Mikrotik account ID' },

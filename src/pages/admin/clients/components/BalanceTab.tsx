@@ -1,6 +1,6 @@
 import { DollarSign, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../../../components/ui/Button';
+import { Button } from '@/components/ui';
 
 const BalanceTab = ({ client }: { client: { id: number; account: string; username: string | null; creditBalance: number; package?: { price: number; duration: number } | null } }) => {
   const navigate = useNavigate();

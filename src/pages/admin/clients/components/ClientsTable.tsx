@@ -1,17 +1,10 @@
 import { useState, useMemo } from 'react';
 import { CheckCircle, AlertCircle, Edit2, Wallet, Users } from 'lucide-react';
-import { Badge } from '../../../../components/ui/Badge';
-import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
-import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
-import SearchInput from '../../../../components/ui/SearchInput';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Button } from '../../../../components/ui/Button';
+import { Badge, Button, EmptyState, Pagination, SearchInput, SkeletonTableRows, TableHeaderCell } from '@/components/ui';
+import { usePagination, useSearch, useSorting } from '@/hooks';
+import { formatBalance, formatDate } from '@/utils';
+import type { Client, Package } from '@/types/models';
 import GraceStatusBadge from './GraceStatusBadge';
-import { formatDate, formatBalance } from '../../../../utils/formatters';
-import useSearch from '../../../../hooks/useSearch';
-import useSorting from '../../../../hooks/useSorting';
-import usePagination from '../../../../hooks/usePagination';
-import type { Client, Package } from '../../../../types/models';
 
 function getRouterStatusBadge(status: string) {
   const statusLower = status?.toLowerCase();

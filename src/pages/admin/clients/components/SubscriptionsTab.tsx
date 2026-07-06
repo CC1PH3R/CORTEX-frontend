@@ -1,7 +1,6 @@
 import { Calendar } from 'lucide-react';
-import type { Client } from '../../../../types/models';
-import { Badge } from '../../../../components/ui/Badge';
-import EmptyState from '../../../../components/ui/EmptyState';
+import { Badge, EmptyState } from '@/components/ui';
+import type { Client } from '@/types/models';
 
 const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'package'> }) => {
   // Get package name from subscription or fallback to client's current package

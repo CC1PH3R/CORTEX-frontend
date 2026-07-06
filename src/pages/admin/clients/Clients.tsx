@@ -1,18 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Plus, Download, Upload, Users } from 'lucide-react';
-import PageHeader from '../../../components/ui/PageHeader';
-import ClientService from '../../../services/admin/client.service';
-import useToast from '../../../hooks/useToast';
-import useModal from '../../../hooks/useModal';
+import { Plus, Upload, Users } from 'lucide-react';
+import { Button, PageHeader } from '@/components/ui';
+import { useModal, useToast } from '@/hooks';
+import ClientService from '@/services/admin/client.service';
+import { extractApiError } from '@/services/utils';
+import type { Client } from '@/types/models';
+import BulkImportModal from './components/BulkImportModal';
 import ClientForm from './components/ClientForm';
-import ClientProfileModal from './components/ClientProfileModal';
 import ClientMetrics from './components/ClientMetrics';
+import ClientProfileModal from './components/ClientProfileModal';
 import ClientsTable from './components/ClientsTable';
 import ExportModal from './components/ExportModal';
-import BulkImportModal from './components/BulkImportModal';
-import { Button } from '../../../components/ui/Button';
-import type { Client } from '../../../types/models';
-import { extractApiError } from '../../../services/utils';
 
 export default function Clients() {
   const [clients, setClients] = useState<Client[]>([]);

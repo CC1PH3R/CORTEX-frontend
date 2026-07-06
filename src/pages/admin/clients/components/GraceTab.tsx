@@ -1,12 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Clock, CheckCircle, XCircle } from 'lucide-react';
-import GraceService from '../../../../services/admin/grace.service';
-import useToast from '../../../../hooks/useToast';
-import { Button } from '../../../../components/ui/Button';
-import { FormField } from '../../../../components/ui/Form';
-import { Modal, ModalBody } from '../../../../components/ui/Modal';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import type { GraceLog } from '../../../../types/models';
+import { Button, FormField, LoadingSpinner, Modal, ModalBody } from '@/components/ui';
+import { useToast } from '@/hooks';
+import GraceService from '@/services/admin/grace.service';
+import type { GraceLog } from '@/types/models';
 
 const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: string | null; graceDaysGranted?: number | null; graceReason?: string | null }; onUpdate?: () => Promise<void> }) => {
   const toast = useToast();
