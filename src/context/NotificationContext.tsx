@@ -1,7 +1,7 @@
 import { createContext, useState, useEffect, useContext, useCallback, useRef, type ReactNode } from 'react';
 import NotificationService from '../services/notification.service';
 import { useAuth } from './AuthContext';
-import toast from 'react-hot-toast';
+import useToast from '../hooks/useToast';
 import type { Notification } from '../types';
 
 interface NotificationContextValue {
@@ -31,6 +31,7 @@ const URGENT_NOTIFICATION_TYPES = new Set([
 
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
+  const toast = useToast();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [urgentNotifications, setUrgentNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -38,31 +39,28 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const previousUnreadCountRef = useRef(0);
 
-  // Fetch unread count
-  const fetchUnreadCount = useCallback(async (showToast = false) => {
+  const fetchUnreadCount = useCallback(async (showToastOnNew = false) => {
     if (!user) return;
 
     try {
       const response = await NotificationService.getUnreadCount();
       const newCount = response.count || 0;
-      
-      // Check if there are NEW notifications (count increased)
-      if (showToast && newCount > previousUnreadCountRef.current) {
+
+      if (showToastOnNew && newCount > previousUnreadCountRef.current) {
         const newNotifications = newCount - previousUnreadCountRef.current;
-        toast(`${newNotifications} new notification${newNotifications > 1 ? 's' : ''} require attention!`, {
-          duration: 6000,
-          icon: '🔔'
-        });
+        toast.notify(
+          `${newNotifications} new notification${newNotifications > 1 ? 's' : ''} require attention!`,
+          { duration: 6000, icon: '🔔' }
+        );
       }
-      
+
       previousUnreadCountRef.current = newCount;
       setUnreadCount(newCount);
     } catch (error) {
       console.error('Failed to fetch unread count:', error);
     }
-  }, [user]);
+  }, [user, toast]);
 
-  // Fetch all notifications
   const fetchNotifications = useCallback(async (limit = 50, unreadOnly = false) => {
     if (!user) return;
 
@@ -78,9 +76,8 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, toast]);
 
-  // Fetch only unread urgent notifications for banner/modal UX
   const fetchUrgentUnreadNotifications = useCallback(async () => {
     if (!user || user.role !== 'ADMIN') return;
 
@@ -93,13 +90,11 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user]);
 
-  // Mark notification as read
   const markAsRead = useCallback(async (notificationId: number) => {
     try {
       await NotificationService.markAsRead(notificationId);
-      
-      // Update local state
-      setNotifications(prev => 
+
+      setNotifications(prev =>
         prev.map(n => n.id === notificationId ? { ...n, read: true } : n)
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
@@ -108,58 +103,51 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       console.error('Failed to mark notification as read:', error);
       toast.error('Failed to mark notification as read');
     }
-  }, []);
+  }, [toast]);
 
-  // Mark all as read
   const markAllAsRead = useCallback(async () => {
     try {
       await NotificationService.markAllAsRead();
-      
-      // Update local state
+
       setNotifications(prev => prev.map(n => ({ ...n, read: true })));
       setUnreadCount(0);
       previousUnreadCountRef.current = 0;
-      
+
       toast.success('All notifications marked as read');
     } catch (error) {
       console.error('Failed to mark all as read:', error);
       toast.error('Failed to mark all as read');
     }
-  }, []);
+  }, [toast]);
 
-  // Delete notification
   const deleteNotification = useCallback(async (notificationId: number) => {
     try {
       await NotificationService.deleteNotification(notificationId);
-      
-      // Update local state
+
       const notification = notifications.find(n => n.id === notificationId);
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
-      
+
       if (notification && !notification.read) {
         setUnreadCount(prev => Math.max(0, prev - 1));
         previousUnreadCountRef.current = Math.max(0, previousUnreadCountRef.current - 1);
       }
-      
+
       toast.success('Notification deleted');
     } catch (error) {
       console.error('Failed to delete notification:', error);
       toast.error('Failed to delete notification');
     }
-  }, [notifications]);
+  }, [notifications, toast]);
 
-  // Refresh all notification data
   const refresh = useCallback(async () => {
     await Promise.all([
       fetchUnreadCount(false),
-      fetchNotifications()
+      fetchNotifications(),
     ]);
   }, [fetchUnreadCount, fetchNotifications]);
 
-  // Initialize polling when user is authenticated
   useEffect(() => {
     if (!user) {
-      // Clear polling if user logs out
       if (pollIntervalRef.current) {
         clearInterval(pollIntervalRef.current);
         pollIntervalRef.current = null;
@@ -171,7 +159,6 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // Ensure any existing interval is cleared before setting up a new one
     if (pollIntervalRef.current) {
       clearInterval(pollIntervalRef.current);
       pollIntervalRef.current = null;
@@ -180,22 +167,19 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     let isCancelled = false;
 
     const initializePolling = async () => {
-      // Initial fetch; await to avoid races with polling
       await fetchUnreadCount(false);
       await fetchUrgentUnreadNotifications();
       if (isCancelled) {
         return;
       }
-      // Set up polling (check for new notifications every 30s)
       pollIntervalRef.current = setInterval(() => {
-        fetchUnreadCount(true); // Show toast on new notifications
+        fetchUnreadCount(true);
         fetchUrgentUnreadNotifications();
       }, POLL_INTERVAL);
     };
 
     void initializePolling();
 
-    // Cleanup on unmount or when dependencies change
     return () => {
       isCancelled = true;
       if (pollIntervalRef.current) {
@@ -216,7 +200,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     markAsRead,
     markAllAsRead,
     deleteNotification,
-    refresh
+    refresh,
   };
 
   return (

@@ -1,10 +1,9 @@
 import { useState, useMemo } from 'react';
 import { CheckCircle, AlertCircle, Edit2, Wallet, Users } from 'lucide-react';
-import { Badge, Button, EmptyState, Pagination, SearchInput, SkeletonTableRows, TableHeaderCell } from '@/components/ui';
+import { Badge, Button, EmptyState, GraceStatusBadge, Pagination, SearchInput, SkeletonTableRows, TableHeaderCell } from '@/components/ui';
 import { usePagination, useSearch, useSorting } from '@/hooks';
 import { formatCurrency, formatDate } from '@/utils';
 import type { Client, Package } from '@/types/models';
-import GraceStatusBadge from './GraceStatusBadge';
 
 function getRouterStatusBadge(status: string) {
   const statusLower = status?.toLowerCase();
@@ -194,7 +193,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <GraceStatusBadge client={client} />
+                    <GraceStatusBadge graceUntil={client.graceUntil} />
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {getRouterStatusBadge(client.routerStatus)}

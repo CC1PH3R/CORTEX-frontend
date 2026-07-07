@@ -60,12 +60,21 @@ export default function useToast() {
     });
   };
 
+  const notify = (message: string, options: ToastOptions = {}) => {
+    return toast(message, {
+      duration: 4000,
+      position: 'top-right',
+      ...options,
+    });
+  };
+
   return {
     success,
     error,
     loading,
     promise,
     dismiss,
-    custom
+    custom,
+    notify,
   };
 }
