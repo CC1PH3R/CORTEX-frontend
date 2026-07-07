@@ -1,14 +1,10 @@
 import { useState } from 'react';
 import { CheckCircle, XCircle, Eye } from 'lucide-react';
 import AuditLogDetailModal from './AuditLogDetailModal';
-import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
-import { Badge } from '../../../../components/ui/Badge';
-import Button from '../../../../components/ui/Button/Button';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Card } from '../../../../components/ui/Card';
-import { LoadingSpinner } from '@/components/ui';
-import type { AuditLog } from '../../../../types/models';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { DataTable, type DataTableColumn } from '@/components/tables';
+import { Badge, Button, Card, EmptyState, LoadingSpinner } from '@/components/ui';
+import type { AuditLog } from '@/types/models';
+import type { BadgeVariant } from '@/components/ui';
 import { formatDate } from '@/utils';
 
 const EVENT_TYPE_VARIANT_MAP = {
@@ -59,91 +55,100 @@ const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loadi
   return (
     <>
       <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>Timestamp</TableHeaderCell>
-                <TableHeaderCell>Event Type</TableHeaderCell>
-                <TableHeaderCell>User / Email</TableHeaderCell>
-                <TableHeaderCell>Tenant</TableHeaderCell>
-                <TableHeaderCell>IP Address</TableHeaderCell>
-                <TableHeaderCell align="center">Status</TableHeaderCell>
-                <TableHeaderCell align="center">Actions</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {logs.map((log) => (
-                <TableRow
-                  key={log.id}
-                  className={`transition-colors ${!log.success ? 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30' : 'hover:bg-gray-50 dark:hover:bg-slate-700'}`}
+        <DataTable
+          columns={[
+            { key: 'createdAt', label: 'Timestamp', sortable: true, className: 'whitespace-nowrap', render: (log) => formatDate(log.createdAt, 'timestamp') },
+            {
+              key: 'eventType',
+              label: 'Event Type',
+              sortable: true,
+              className: 'whitespace-nowrap',
+              render: (log) => (
+                <Badge variant={EVENT_TYPE_VARIANT_MAP[log.eventType as keyof typeof EVENT_TYPE_VARIANT_MAP] ?? 'secondary'}>
+                  {formatEventType(log.eventType)}
+                </Badge>
+              ),
+            },
+            {
+              key: 'user.email',
+              label: 'User / Email',
+              render: (log) => (
+                <>
+                  {log.user ? (
+                    <>
+                      <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{log.user.username}</div>
+                      <div className="text-xs text-gray-500 dark:text-slate-400">{log.user.email}</div>
+                    </>
+                  ) : log.email ? (
+                    <div className="text-sm text-gray-700 dark:text-slate-300">{log.email}</div>
+                  ) : (
+                    <span className="text-sm text-gray-400 dark:text-slate-500">N/A</span>
+                  )}
+                </>
+              ),
+            },
+            {
+              key: 'tenant.displayName',
+              label: 'Tenant',
+              render: (log) => (
+                <>
+                  {log.tenant ? (
+                    <>
+                      <div className="text-sm text-gray-900 dark:text-slate-100">{log.tenant.displayName}</div>
+                      <div className="text-xs text-gray-500 dark:text-slate-400">ID: {log.tenantId}</div>
+                    </>
+                  ) : log.tenantId ? (
+                    <div className="text-sm text-gray-700 dark:text-slate-300">Tenant {log.tenantId}</div>
+                  ) : (
+                    <span className="text-sm text-gray-400 dark:text-slate-500">Platform</span>
+                  )}
+                </>
+              ),
+            },
+            { key: 'ipAddress', label: 'IP Address', sortable: true, className: 'whitespace-nowrap text-sm text-gray-700 dark:text-slate-300' },
+            {
+              key: 'success',
+              label: 'Status',
+              sortable: true,
+              align: 'center',
+              className: 'whitespace-nowrap',
+              render: (log) => (
+                <Badge variant={log.success ? 'success' : 'danger'}>
+                  {log.success ? (
+                    <><CheckCircle size={12} className="inline mr-1" />Success</>
+                  ) : (
+                    <><XCircle size={12} className="inline mr-1" />Failed</>
+                  )}
+                </Badge>
+              ),
+            },
+            {
+              key: 'actions',
+              label: 'Actions',
+              align: 'center',
+              className: 'whitespace-nowrap',
+              render: (log) => (
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  icon={<Eye size={14} />}
+                  onClick={() => handleViewDetails(log)}
+                  title="View details"
                 >
-                  <TableCell className="whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
-                    {formatDate(log.createdAt, 'timestamp')}
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap">
-                    <Badge variant={EVENT_TYPE_VARIANT_MAP[log.eventType as keyof typeof EVENT_TYPE_VARIANT_MAP] ?? 'secondary'}>
-                      {formatEventType(log.eventType)}
-                    </Badge>
-                  </TableCell>
-
-                  <TableCell>
-                    {log.user ? (
-                      <>
-                        <div className="text-sm font-medium text-gray-900 dark:text-slate-100">{log.user.username}</div>
-                        <div className="text-xs text-gray-500 dark:text-slate-400">{log.user.email}</div>
-                      </>
-                    ) : log.email ? (
-                      <div className="text-sm text-gray-700 dark:text-slate-300">{log.email}</div>
-                    ) : (
-                      <span className="text-sm text-gray-400 dark:text-slate-500">N/A</span>
-                    )}
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap">
-                    {log.tenant ? (
-                      <>
-                        <div className="text-sm text-gray-900 dark:text-slate-100">{log.tenant.displayName}</div>
-                        <div className="text-xs text-gray-500 dark:text-slate-400">ID: {log.tenantId}</div>
-                      </>
-                    ) : log.tenantId ? (
-                      <div className="text-sm text-gray-700 dark:text-slate-300">Tenant {log.tenantId}</div>
-                    ) : (
-                      <span className="text-sm text-gray-400 dark:text-slate-500">Platform</span>
-                    )}
-                  </TableCell>
-
-                  <TableCell className="whitespace-nowrap text-sm text-gray-700 dark:text-slate-300">
-                    {log.ipAddress}
-                  </TableCell>
-
-                  <TableCell align="center">
-                    <Badge variant={log.success ? 'success' : 'danger'}>
-                      {log.success ? (
-                        <><CheckCircle size={12} className="inline mr-1" />Success</>
-                      ) : (
-                        <><XCircle size={12} className="inline mr-1" />Failed</>
-                      )}
-                    </Badge>
-                  </TableCell>
-
-                  <TableCell align="center">
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      icon={<Eye size={14} />}
-                      onClick={() => handleViewDetails(log)}
-                      title="View details"
-                    >
-                      Details
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                  Details
+                </Button>
+              ),
+            },
+          ] satisfies DataTableColumn<AuditLogWithRelations>[]}
+          data={logs}
+          loading={Boolean(loading)}
+          searchable={false}
+          pageSize={Math.max(logs.length, 1)}
+          initialSort={{ key: 'createdAt', direction: 'desc' }}
+          wrapperClassName="border-0 rounded-none"
+          rowClassName={(log) => (!log.success ? 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30' : '')}
+          getRowKey={(log) => log.id}
+        />
 
         {loading && logs.length > 0 && (
           <div className="absolute inset-0 bg-white dark:bg-slate-800 bg-opacity-75 flex items-center justify-center">
