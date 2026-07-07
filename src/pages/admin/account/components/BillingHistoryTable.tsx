@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Calendar, Users, ChevronRight } from 'lucide-react';
+import { DataTable, type DataTableColumn } from '@/components/tables';
 import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
 import EmptyState from '@/components/ui/EmptyState';
 import { formatCurrency, formatDate } from '@/utils';
@@ -109,11 +110,25 @@ const BillingHistoryTable = ({ history, loading }: { history?: HistoryItem[]; lo
           </div>
         </ModalHeader>
         <ModalBody>
-          <div className="divide-y divide-gray-100 dark:divide-slate-700">
-            {history.map(cycle => (
-              <CycleRow key={cycle.id} cycle={cycle} compact />
-            ))}
-          </div>
+          <DataTable
+            columns={[
+              { key: 'period', label: 'Period', sortable: true, className: 'whitespace-nowrap font-medium' },
+              { key: 'startDate', label: 'Start', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatDate(cycle.startDate) },
+              { key: 'endDate', label: 'End', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatDate(cycle.endDate) },
+              { key: 'activeClients', label: 'Clients', sortable: true, className: 'whitespace-nowrap' },
+              { key: 'pricePerClient', label: 'Price / Client', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatCurrency(cycle.pricePerClient) },
+              { key: 'totalAmount', label: 'Total', sortable: true, align: 'right', className: 'whitespace-nowrap font-semibold', render: (cycle) => formatCurrency(cycle.totalAmount) },
+              { key: 'paymentStatus', label: 'Status', sortable: true, className: 'whitespace-nowrap', render: (cycle) => cycle.paymentStatus ?? '—' },
+            ] satisfies DataTableColumn<HistoryItem>[]}
+            data={history}
+            searchable
+            searchFields={['period', 'paymentStatus']}
+            searchPlaceholder="Search billing cycles..."
+            pageSize={10}
+            initialSort={{ key: 'startDate', direction: 'desc' }}
+            getRowKey={(cycle) => cycle.id}
+            wrapperClassName="border-0 shadow-none"
+          />
         </ModalBody>
       </Modal>
     </>
