@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Users, UserPlus, RefreshCw, AlertCircle, Wifi, LayoutDashboard, Receipt } from 'lucide-react';
-import DashboardService from '../../../services/admin/dashboard.service';
-import { StatCard, Card, CardHeader, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
-import useToast from '../../../hooks/useToast';
-import PageHeader from '../../../components/ui/PageHeader';
+import DashboardService from '@/services/admin/dashboard.service';
+import { StatCard, Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import useToast from '@/hooks/useToast';
+import PageHeader from '@/components/ui/PageHeader';
 import RevenueChart from './components/RevenueChart';
 import PackageRevenueChart from './components/PackageRevenueChart';
 import FinancialTable from './components/FinancialTable';
 import SystemHealthCard from './components/SystemHealthCard';
 import StatsSummary from './components/StatsSummary';
-import type { DashboardMetrics, DashboardFinancials, AdminSystemHealth, PackageRevenueItem } from '../../../types/api';
+import type { DashboardMetrics, DashboardFinancials, AdminSystemHealth, PackageRevenueItem } from '@/types/api';
 
 const Dashboard = () => {
   const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);

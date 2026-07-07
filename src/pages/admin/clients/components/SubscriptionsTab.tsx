@@ -1,7 +1,7 @@
 import { Calendar } from 'lucide-react';
-import type { Client } from '../../../../types/models';
-import { Badge } from '../../../../components/ui/Badge';
-import EmptyState from '../../../../components/ui/EmptyState';
+import { Badge, EmptyState } from '@/components/ui';
+import type { Client } from '@/types/models';
+import { formatCurrency, formatDate } from '@/utils';
 
 const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'package'> }) => {
   // Get package name from subscription or fallback to client's current package
@@ -84,20 +84,20 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
                       <div>
                         <span className="text-gray-600 dark:text-slate-400">Start Date:</span>
                         <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
-                          {new Date(sub.startDate).toLocaleDateString()}
+                          {formatDate(sub.startDate, 'short')}
                         </span>
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-slate-400">End Date:</span>
                         <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
-                          {new Date(sub.endDate).toLocaleDateString()}
+                          {formatDate(sub.endDate, 'short')}
                         </span>
                       </div>
                       {sub.package?.price && (
                         <div>
                           <span className="text-gray-600 dark:text-slate-400">Price:</span>
                           <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
-                            KES {sub.package.price.toFixed(2)}/month
+                            {formatCurrency(sub.package.price)}/month
                           </span>
                         </div>
                       )}
@@ -125,7 +125,7 @@ const SubscriptionsTab = ({ client }: { client: Pick<Client, 'subscription' | 'p
                             </>
                           )}
                           {packageDetails.price && (
-                            <span>Price: KES {packageDetails.price}/month</span>
+                            <span>Price: {formatCurrency(packageDetails.price)}/month</span>
                           )}
                         </div>
                       </div>

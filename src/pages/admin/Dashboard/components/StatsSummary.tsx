@@ -1,17 +1,7 @@
-import { formatCurrency, formatDate } from '../../../../utils/formatters';
+import { formatCurrency, formatDate, formatCompactNumber } from '@/utils';
 
 const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageDaily?: number; totalPayments?: number; peakDay?: { revenue: number; date: string } } }) => {
   if (!summary) return null;
-
-  const formatCompactNumber = (num: number) => {
-    if (num >= 1000000) {
-      return (num / 1000000).toFixed(1) + 'M';
-    }
-    if (num >= 1000) {
-      return (num / 1000).toFixed(1) + 'K';
-    }
-    return num.toLocaleString();
-  };
 
   return (
     <div className="mb-6">
@@ -26,7 +16,7 @@ const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageD
                 Total Revenue
               </p>
               <p className="text-2xl font-bold text-blue-900 dark:text-blue-100 mb-1">
-                {formatCurrency(summary.totalRevenue || 0, 'KES', 0)}
+                {formatCurrency(summary.totalRevenue || 0, 'KSH', 0)}
               </p>
               <p className="text-xs text-blue-700 dark:text-blue-400">
                 Last 30 days
@@ -48,7 +38,7 @@ const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageD
                 Daily Average
               </p>
               <p className="text-2xl font-bold text-green-900 dark:text-green-100 mb-1">
-                {formatCurrency(summary.averageDaily || 0, 'KES', 0)}
+                {formatCurrency(summary.averageDaily || 0, 'KSH', 0)}
               </p>
               <p className="text-xs text-green-700 dark:text-green-400">
                 Per day revenue
@@ -92,7 +82,7 @@ const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageD
                 Peak Day
               </p>
               <p className="text-2xl font-bold text-amber-900 dark:text-amber-100 mb-1">
-                {summary.peakDay ? formatCurrency(summary.peakDay.revenue, 'KES', 0) : 'N/A'}
+                {summary.peakDay ? formatCurrency(summary.peakDay.revenue, 'KSH', 0) : 'N/A'}
               </p>
               <p className="text-xs text-amber-700 dark:text-amber-400">
                 {summary.peakDay ? formatDate(summary.peakDay.date, 'short') : 'No data'}
@@ -120,7 +110,7 @@ const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageD
               </svg>
               <span className="text-gray-600 dark:text-slate-400 mr-2">Avg. Transaction:</span>
               <span className="font-semibold text-gray-900 dark:text-slate-100">
-                {formatCurrency((summary.totalRevenue || 0) / (summary.totalPayments || 1), 'KES', 0)}
+                {formatCurrency((summary.totalRevenue || 0) / (summary.totalPayments || 1), 'KSH', 0)}
               </span>
             </div>
 
@@ -132,7 +122,7 @@ const StatsSummary = ({ summary }: { summary?: { totalRevenue?: number; averageD
                 </svg>
                 <span className="text-gray-600 dark:text-slate-400 mr-2">Projected Monthly:</span>
                 <span className="font-semibold text-gray-900 dark:text-slate-100">
-                  {formatCurrency((summary.averageDaily || 0) * 30, 'KES', 0)}
+                  {formatCurrency((summary.averageDaily || 0) * 30, 'KSH', 0)}
                 </span>
               </div>
             )}

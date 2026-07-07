@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { Crown, Save } from 'lucide-react';
-import { tenantService } from '../../../../services/superadmin';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import Button from '../../../../components/ui/Button/Button';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
-import useToast from '../../../../hooks/useToast';
-import { VALID_TIERS, TIER_LABELS, TIER_PRICES, type TierName } from '../../../../utils/tierConfig';
+import { tenantService } from '@/services/superadmin';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import { FormField, Input, Select } from '@/components/ui/Form';
+import useToast from '@/hooks/useToast';
+import { formatCurrency } from '@/utils';
+import { VALID_TIERS, TIER_LABELS, TIER_PRICES, type TierName } from '@/utils/tierConfig';
 
-const TIER_OPTIONS = VALID_TIERS.map(t => ({ value: t, label: `${TIER_LABELS[t]} (KES ${TIER_PRICES[t]}/subscriber/mo)` }));
+const TIER_OPTIONS = VALID_TIERS.map(t => ({
+  value: t,
+  label: `${TIER_LABELS[t]} (${formatCurrency(TIER_PRICES[t], 'KSH', 0)}/subscriber/mo)`,
+}));
 
 interface TierPanelProps {
   tenantId: number;
@@ -59,7 +63,7 @@ const TierPanel = ({ tenantId, currentTier, currentPrice, onSaved }: TierPanelPr
             />
           </FormField>
 
-          <FormField label="Price per client (KES)">
+          <FormField label="Price per client (KSH)">
             <Input
               type="number"
               min="1"

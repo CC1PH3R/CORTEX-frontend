@@ -1,4 +1,4 @@
-import { StatCard } from '../../../../components/ui/Card';
+import { StatCard } from '@/components/ui';
 
 export default function ClientMetrics({ clients }: { clients: { subscription?: { status: string }[]; routerStatus: string; graceUntil?: string | null }[] }) {
   const activeSubscriptions = clients.filter(

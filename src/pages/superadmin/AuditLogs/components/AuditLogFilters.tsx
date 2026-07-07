@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Search, Filter, X } from 'lucide-react';
-import { Card } from '../../../../components/ui/Card';
-import Button from '../../../../components/ui/Button/Button';
-import { Badge } from '../../../../components/ui/Badge';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
+import { Card } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import { Badge } from '@/components/ui/Badge';
+import { FormField, Input, Select } from '@/components/ui/Form';
 
 const AuditLogFilters = ({ filters, onFilterChange, loading }: { filters: { tenantId: string; eventType: string; success: string; search: string }; onFilterChange: (filters: Record<string, string>) => void; loading?: boolean }) => {
   const [localFilters, setLocalFilters] = useState(filters);

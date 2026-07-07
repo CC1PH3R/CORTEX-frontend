@@ -1,5 +1,5 @@
 import { Mail, Calendar, Shield } from 'lucide-react';
-import { formatDate } from '../../../../utils/formatters';
+import { formatDate } from '@/utils/formatters';
 
 const ROLE_COLORS = {
   SUPER_ADMIN: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',

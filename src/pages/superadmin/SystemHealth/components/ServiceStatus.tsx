@@ -1,6 +1,7 @@
 import { CheckCircle, XCircle, Cpu } from 'lucide-react';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
+import { formatNumber, formatDate } from '@/utils/formatters';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
 const ServiceStatus = ({ data }: { data?: { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string } }) => {
   const getStatusVariant = (status: string | undefined) => {
@@ -13,8 +14,6 @@ const ServiceStatus = ({ data }: { data?: { status: string; uptime?: string; dat
     status === 'healthy' || status === 'connected'
       ? <CheckCircle className="w-5 h-5 text-green-600" />
       : <XCircle className="w-5 h-5 text-red-600" />;
-
-  const formatNumber = (num: number) => new Intl.NumberFormat().format(num);
 
   if (!data) {
     return (
@@ -82,7 +81,7 @@ const ServiceStatus = ({ data }: { data?: { status: string; uptime?: string; dat
 
         {data.timestamp && (
           <div className="mt-4 text-xs text-gray-500 dark:text-slate-400">
-            Last checked: {new Date(data.timestamp).toLocaleString()}
+            Last checked: {formatDate(data.timestamp, 'full')}
           </div>
         )}
       </CardBody>

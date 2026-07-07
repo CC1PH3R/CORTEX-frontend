@@ -1,8 +1,8 @@
 import { History, User, Clock, FileText } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import { formatDate } from '../../../../utils/formatters';
-import type { Payment, PaymentCorrection } from '../../../../types/models';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { formatDate, formatCurrency } from '@/utils/formatters';
+import type { Payment, PaymentCorrection } from '@/types/models';
 
 type PaymentForHistory = Pick<Payment, 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'correctedBillRefNumber'>;
 type PaymentCorrectionWithUser = PaymentCorrection & { corrector?: { username: string; email: string } };
@@ -33,7 +33,7 @@ export default function CorrectionHistoryModal({ isOpen, payment, corrections = 
             <div>
               <span className="text-gray-600 dark:text-slate-400">Amount:</span>
               <span className="ml-2 font-semibold text-gray-900 dark:text-slate-100">
-                KES {payment.amount.toLocaleString()}
+                {formatCurrency(payment.amount)}
               </span>
             </div>
             <div>

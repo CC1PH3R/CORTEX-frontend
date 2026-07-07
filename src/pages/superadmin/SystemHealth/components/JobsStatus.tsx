@@ -1,5 +1,5 @@
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
 const JobsStatus = ({ data }: { data?: { status: string; paymentReconciliation?: { lastActivity: string; processedLast5Min: number }; subscriptionExpiry?: { lastActivity: string; processedLastHour: number } } }) => {
   if (!data) {

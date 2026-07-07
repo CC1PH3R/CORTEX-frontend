@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Calendar, Users, ChevronRight, X } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { formatDate } from '../../../../utils/formatters';
+import { Calendar, Users, ChevronRight } from 'lucide-react';
+import { DataTable, type DataTableColumn } from '@/components/tables';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
+import EmptyState from '@/components/ui/EmptyState';
+import { formatCurrency, formatDate } from '@/utils';
 
 type HistoryItem = {
   id: number;
@@ -33,7 +34,7 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
         <span className="text-xs font-medium">{cycle.activeClients}</span>
       </div>
       <span className="text-xs text-gray-500 dark:text-slate-400">
-        KES {cycle.pricePerClient}/client
+        {formatCurrency(cycle.pricePerClient)}/client
       </span>
       {cycle.paymentStatus && (
         <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -45,7 +46,7 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
         </span>
       )}
       <span className="text-xs text-gray-400 dark:text-slate-500 w-14 text-right">
-        {new Date(cycle.finalizedAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })}
+        {formatDate(cycle.finalizedAt, 'dayMonth')}
       </span>
     </div>
   </div>
@@ -109,11 +110,25 @@ const BillingHistoryTable = ({ history, loading }: { history?: HistoryItem[]; lo
           </div>
         </ModalHeader>
         <ModalBody>
-          <div className="divide-y divide-gray-100 dark:divide-slate-700">
-            {history.map(cycle => (
-              <CycleRow key={cycle.id} cycle={cycle} compact />
-            ))}
-          </div>
+          <DataTable
+            columns={[
+              { key: 'period', label: 'Period', sortable: true, className: 'whitespace-nowrap font-medium' },
+              { key: 'startDate', label: 'Start', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatDate(cycle.startDate) },
+              { key: 'endDate', label: 'End', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatDate(cycle.endDate) },
+              { key: 'activeClients', label: 'Clients', sortable: true, className: 'whitespace-nowrap' },
+              { key: 'pricePerClient', label: 'Price / Client', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatCurrency(cycle.pricePerClient) },
+              { key: 'totalAmount', label: 'Total', sortable: true, align: 'right', className: 'whitespace-nowrap font-semibold', render: (cycle) => formatCurrency(cycle.totalAmount) },
+              { key: 'paymentStatus', label: 'Status', sortable: true, className: 'whitespace-nowrap', render: (cycle) => cycle.paymentStatus ?? '—' },
+            ] satisfies DataTableColumn<HistoryItem>[]}
+            data={history}
+            searchable
+            searchFields={['period', 'paymentStatus']}
+            searchPlaceholder="Search billing cycles..."
+            pageSize={10}
+            initialSort={{ key: 'startDate', direction: 'desc' }}
+            getRowKey={(cycle) => cycle.id}
+            wrapperClassName="border-0 shadow-none"
+          />
         </ModalBody>
       </Modal>
     </>

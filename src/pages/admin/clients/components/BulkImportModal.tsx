@@ -1,13 +1,10 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
-import SyncService from '../../../../services/admin/sync.service';
-import useToast from '../../../../hooks/useToast';
-import { Button } from '../../../../components/ui/Button';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import SearchInput from '../../../../components/ui/SearchInput';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import { extractApiError } from '../../../../services/utils';
-import { accountsMatch } from '../../../../utils/formatters';
+import { Button, LoadingSpinner, Modal, ModalBody, ModalFooter, ModalHeader, SearchInput } from '@/components/ui';
+import { useToast } from '@/hooks';
+import SyncService from '@/services/admin/sync.service';
+import { extractApiError } from '@/services/utils';
+import { accountsMatch } from '@/utils';
 
 type RouterClient = {
   name: string;
@@ -271,6 +268,7 @@ export default function BulkImportModal({
                   value={importSearchTerm}
                   onChange={(e) => setImportSearchTerm(e.target.value)}
                   placeholder="Search clients..."
+                  debounceMs={0}
                   className="flex-1"
                 />
                 <Button

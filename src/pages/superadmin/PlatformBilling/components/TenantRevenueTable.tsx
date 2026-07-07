@@ -1,9 +1,7 @@
 import { Eye } from 'lucide-react';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
-import { StatusBadge, Badge } from '../../../../components/ui/Badge';
-import Button from '../../../../components/ui/Button/Button';
-import EmptyState from '../../../../components/ui/EmptyState';
+import { DataTable, type DataTableColumn } from '@/components/tables';
+import { formatCurrency, formatNumber } from '@/utils/formatters';
+import { Badge, Button, Card, CardBody, CardHeader, EmptyState, StatusBadge } from '@/components/ui';
 
 type StatusBadgeConfig = {
   variant: string;
@@ -40,70 +38,86 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
         {tenants.length === 0 ? (
           <EmptyState title="No tenants found" />
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHeaderCell>Tenant</TableHeaderCell>
-                  <TableHeaderCell align="center">Status</TableHeaderCell>
-                  <TableHeaderCell align="right">Active Clients</TableHeaderCell>
-                  <TableHeaderCell align="right">Price/Client</TableHeaderCell>
-                  <TableHeaderCell align="right">Monthly Revenue</TableHeaderCell>
-                  <TableHeaderCell align="center">Unpaid</TableHeaderCell>
-                  <TableHeaderCell align="center">Actions</TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sortedTenants.map((tenant) => (
-                  <TableRow key={tenant.tenantId} className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                    <TableCell>
+          <div>
+            <DataTable
+              columns={[
+                {
+                  key: 'tenantName',
+                  label: 'Tenant',
+                  sortable: true,
+                  render: (tenant) => (
+                    <>
                       <p className="text-sm font-medium text-gray-900 dark:text-slate-100">{tenant.tenantName}</p>
                       <p className="text-xs text-gray-500 dark:text-slate-400">ID: {tenant.tenantId}</p>
-                    </TableCell>
-                    <TableCell align="center">
-                      <StatusBadge
-                        status={tenant.status}
-                        customMapping={STATUS_BADGE_MAP}
-                      />
-                    </TableCell>
-                    <TableCell align="right">{tenant.activeClients.toLocaleString()}</TableCell>
-                    <TableCell align="right">KSH {tenant.pricePerClient.toLocaleString()}</TableCell>
-                    <TableCell align="right">
-                      <p className="text-sm font-bold text-gray-900 dark:text-slate-100">KSH {tenant.monthlyAmount.toLocaleString()}</p>
+                    </>
+                  ),
+                },
+                {
+                  key: 'status',
+                  label: 'Status',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => <StatusBadge status={tenant.status} customMapping={STATUS_BADGE_MAP} />,
+                },
+                { key: 'activeClients', label: 'Active Clients', sortable: true, align: 'right', render: (tenant) => formatNumber(tenant.activeClients) },
+                { key: 'pricePerClient', label: 'Price/Client', sortable: true, align: 'right', render: (tenant) => formatCurrency(tenant.pricePerClient, 'KSH', 0) },
+                {
+                  key: 'monthlyAmount',
+                  label: 'Monthly Revenue',
+                  sortable: true,
+                  align: 'right',
+                  render: (tenant) => (
+                    <>
+                      <p className="text-sm font-bold text-gray-900 dark:text-slate-100">{formatCurrency(tenant.monthlyAmount, 'KSH', 0)}</p>
                       <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.activeClients} × {tenant.pricePerClient}</p>
-                    </TableCell>
-                    <TableCell align="center">
+                    </>
+                  ),
+                },
+                {
+                  key: 'unpaidCycles',
+                  label: 'Unpaid',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => (
+                    <>
                       {(tenant.unpaidCycles ?? 0) > 0 ? (
                         <Badge variant="warning">{tenant.unpaidCycles} unpaid</Badge>
                       ) : (
                         <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
                       )}
-                    </TableCell>
-                    <TableCell align="center">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        icon={<Eye size={16} />}
-                        onClick={() => onViewDetails(tenant)}
-                      >
-                        Details
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {/* Total row */}
-                <TableRow className="bg-gray-50 dark:bg-slate-900/50 border-t-2 border-gray-300 dark:border-slate-600">
-                  <TableCell colSpan={4} className="font-semibold">
-                    Total Monthly Revenue
-                  </TableCell>
-                  <TableCell align="right" className="text-lg font-bold text-green-600">
-                    KSH {totalRevenue.toLocaleString()}
-                  </TableCell>
-                  <TableCell />
-                  <TableCell />
-                </TableRow>
-              </TableBody>
-            </Table>
+                    </>
+                  ),
+                },
+                {
+                  key: 'actions',
+                  label: 'Actions',
+                  align: 'center',
+                  render: (tenant) => (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<Eye size={16} />}
+                      onClick={() => onViewDetails(tenant)}
+                    >
+                      Details
+                    </Button>
+                  ),
+                },
+              ] satisfies DataTableColumn<RevenueTenant>[]}
+              data={sortedTenants}
+              searchable={false}
+              pageSize={Math.max(sortedTenants.length, 1)}
+              initialSort={{ key: 'monthlyAmount', direction: 'desc' }}
+              wrapperClassName="border-0 rounded-none shadow-none"
+              getRowKey={(tenant) => tenant.tenantId}
+            />
+            <div className="bg-gray-50 dark:bg-slate-900/50 border-t-2 border-gray-300 dark:border-slate-600 px-4 py-3 grid grid-cols-7 gap-2">
+              <div className="col-span-4 font-semibold">Total Monthly Revenue</div>
+              <div className="col-span-1 text-right text-lg font-bold text-green-600">
+                {formatCurrency(totalRevenue, 'KSH', 0)}
+              </div>
+              <div className="col-span-2" />
+            </div>
           </div>
         )}
       </CardBody>

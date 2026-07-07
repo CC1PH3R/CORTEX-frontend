@@ -1,18 +1,18 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
-  ShieldCheck, ShieldX, RefreshCw,
+  ShieldCheck, ShieldX,
   AlertTriangle, CheckCircle, Wifi, WifiOff,
   Ghost, DatabaseZap, Clock, ChevronDown, ChevronUp,
   Trash2, Users, Zap, TrendingUp,
 } from 'lucide-react';
-import MikroTikService from '../../../../services/admin/mikrotik.service';
-import ClientService from '../../../../services/admin/client.service';
-import useToast from '../../../../hooks/useToast';
-import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
+import MikroTikService from '@/services/admin/mikrotik.service';
+import ClientService from '@/services/admin/client.service';
+import useToast from '@/hooks/useToast';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import BulkImportModal from '../../clients/components/BulkImportModal';
-import { Button } from '../../../../components/ui/Button';
-import { extractApiError } from '../../../../services/utils';
-import { accountsMatch } from '../../../../utils/formatters';
+import { Button } from '@/components/ui/Button';
+import { extractApiError } from '@/services/utils';
+import { accountsMatch, formatDate } from '@/utils';
 
 type IntegrityIssue = {
   clientId?: number;
@@ -507,19 +507,18 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
             </p>
             <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
               {report
-                ? `Last checked: ${new Date(report.checkedAt).toLocaleString()}`
+                ? `Last checked: ${formatDate(report.checkedAt, 'full')}`
                 : 'No data yet — run a check or wait for the nightly scan (2 AM)'}
             </p>
           </div>
         </div>
-        <button
+        <Button
           onClick={() => runCheck()}
           disabled={checking || resolving}
-          className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-xl hover:from-indigo-700 hover:to-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 font-semibold"
+          loading={checking}
         >
-          <RefreshCw size={18} className={checking ? 'animate-spin' : ''} />
           {checking ? 'Checking…' : 'Run Check'}
-        </button>
+        </Button>
       </div>
 
       <div className="p-6 space-y-5">

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { User, Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
-import { validateEmail, validateUsername, validatePassword, validateMatch } from '../../../../utils/validators';
-import { FormField, Input } from '../../../../components/ui/Form';
-import Button from '../../../../components/ui/Button/Button';
+import { validateEmail, validateUsername, validatePassword, validateMatch } from '@/utils/validators';
+import { FormField, Input } from '@/components/ui/Form';
+import Button from '@/components/ui/Button/Button';
 
 type TenantAdminData = {
   adminUsername: string;

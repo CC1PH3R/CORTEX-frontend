@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, CheckCircle, User, Package, Phone } from 'lucide-react';
-import ClientService from '../../../../services/admin/client.service';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import { FormField } from '../../../../components/ui/Form';
-import type { Client, Payment } from '../../../../types/models';
+import ClientService from '@/services/admin/client.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { FormField } from '@/components/ui/Form';
+import { formatCurrency } from '@/utils/formatters';
+import type { Client, Payment } from '@/types/models';
 
 type PaymentForFix = Pick<Payment, 'id' | 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'phone'>;
 type PreviewClient = Client & { package?: { displayName?: string | null; profileName?: string } | null };
@@ -113,7 +114,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
                   </div>
                   <div>
                     <span className="text-red-700 font-medium">Amount:</span>
-                    <span className="text-red-900 ml-2">KES {payment.amount.toLocaleString()}</span>
+                    <span className="text-red-900 ml-2">{formatCurrency(payment.amount)}</span>
                   </div>
                   <div>
                     <span className="text-red-700 font-medium">Wrong Bill Ref:</span>
@@ -194,7 +195,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
                     )}
                     <div className="flex items-center gap-2">
                       <span className="text-green-700 font-medium">Credit Balance:</span>
-                      <span className="text-green-900">KES {clientPreview.creditBalance.toLocaleString()}</span>
+                      <span className="text-green-900">{formatCurrency(clientPreview.creditBalance)}</span>
                     </div>
                   </div>
                 </div>

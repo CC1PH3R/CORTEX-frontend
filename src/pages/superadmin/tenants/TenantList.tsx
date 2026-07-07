@@ -1,22 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Search, Filter, Plus, RefreshCw, Edit2, Settings } from 'lucide-react';
+import { DataTable, type DataTableColumn } from '@/components/tables';
 
-import { tenantService } from '../../../services/superadmin';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { tenantService } from '@/services/superadmin';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import TenantDetailsModal from './components/TenantDetailsModal';
-import useToast from '../../../hooks/useToast';
-import { Card, CardBody } from '../../../components/ui/Card';
-import { StatusBadge } from '../../../components/ui/Badge';
-import {
-  Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell, Pagination
-} from '../../../components/ui/Table';
-import Button from '../../../components/ui/Button/Button';
-import EmptyState from '../../../components/ui/EmptyState';
-import PageHeader from '../../../components/ui/PageHeader';
-import { Input, Select } from '../../../components/ui/Form';
-import ConfirmDialog from '../../../components/ui/ConfirmDialog';
-import type { Tenant, TenantStatus } from '../../../types/models';
+import useToast from '@/hooks/useToast';
+import { Button, Card, CardBody, EmptyState, PageHeader, StatusBadge } from '@/components/ui';
+import { Pagination } from '@/components/ui/Table';
+import { Input, Select } from '@/components/ui/Form';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import { formatCurrency, formatNumber, formatDate } from '@/utils/formatters';
+import type { Tenant, TenantStatus } from '@/types/models';
 
 const TENANT_STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Status' },
@@ -217,8 +213,7 @@ const TenantList = () => {
         icon={<Building2 size={20} />}
         actions={
           <div className="flex items-center gap-3">
-            <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
-              <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
+            <Button variant="outline" loading={refreshing} onClick={handleRefresh} icon={<RefreshCw size={18} />}>
               Refresh
             </Button>
             <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
@@ -274,71 +269,64 @@ const TenantList = () => {
           />
         ) : (
           <>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHeaderCell>Tenant</TableHeaderCell>
-                  <TableHeaderCell align="center">Status</TableHeaderCell>
-                  <TableHeaderCell align="center">Users</TableHeaderCell>
-                  <TableHeaderCell align="center">Clients</TableHeaderCell>
-                  <TableHeaderCell align="center">Packages</TableHeaderCell>
-                  <TableHeaderCell align="right">Price/Client</TableHeaderCell>
-                  <TableHeaderCell align="center">Created</TableHeaderCell>
-                  <TableHeaderCell align="center">Actions</TableHeaderCell>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {tenants.map((tenant) => (
-                  <TableRow key={tenant.id} onClick={() => handleTenantClick(tenant)}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 bg-green-50 rounded-lg">
-                          <Building2 size={20} className="text-green-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{tenant.displayName}</p>
-                          <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.subdomain}.cortexautobill.com</p>
-                        </div>
+            <DataTable
+              columns={[
+                {
+                  key: 'displayName',
+                  label: 'Tenant',
+                  sortable: true,
+                  render: (tenant) => (
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-green-50 rounded-lg">
+                        <Building2 size={20} className="text-green-600" />
                       </div>
-                    </TableCell>
-                    <TableCell align="center">
-                      <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} />
-                    </TableCell>
-                    <TableCell align="center">{tenant._count?.users || 0}</TableCell>
-                    <TableCell align="center">{tenant._count?.clients || 0}</TableCell>
-                    <TableCell align="center">{tenant._count?.packages || 0}</TableCell>
-                    <TableCell align="right">
-                      <span className="font-medium">KES {tenant.pricePerClient.toLocaleString()}</span>
-                    </TableCell>
-                    <TableCell align="center">
-                      <span className="text-xs text-gray-500 dark:text-slate-400">
-                        {new Date(tenant.createdAt).toLocaleDateString()}
-                      </span>
-                    </TableCell>
-                    <TableCell align="center">
-                      <div className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
-                        <Button
-                          variant="primary"
-                          size="xs"
-                          onClick={() => handleEditTenant(tenant)}
-                        >
-                          <Edit2 size={14} />
-                          Edit
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          onClick={() => navigate(`/superadmin/tenants/${tenant.id}/settings`)}
-                        >
-                          <Settings size={14} />
-                          Settings
-                        </Button>
+                      <div>
+                        <p className="text-sm font-medium text-gray-800 dark:text-slate-200">{tenant.displayName}</p>
+                        <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.subdomain}.cortexautobill.com</p>
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                    </div>
+                  ),
+                },
+                { key: 'status', label: 'Status', sortable: true, align: 'center', render: (tenant) => <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} /> },
+                { key: '_count.users', label: 'Users', sortable: true, align: 'center', render: (tenant) => formatNumber(tenant._count?.users || 0) },
+                { key: '_count.clients', label: 'Clients', sortable: true, align: 'center', render: (tenant) => formatNumber(tenant._count?.clients || 0) },
+                { key: '_count.packages', label: 'Packages', sortable: true, align: 'center', render: (tenant) => formatNumber(tenant._count?.packages || 0) },
+                { key: 'pricePerClient', label: 'Price/Client', sortable: true, align: 'right', render: (tenant) => <span className="font-medium">{formatCurrency(tenant.pricePerClient, 'KSH', 0)}</span> },
+                { key: 'createdAt', label: 'Created', sortable: true, align: 'center', render: (tenant) => <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(tenant.createdAt, 'short')}</span> },
+                {
+                  key: 'actions',
+                  label: 'Actions',
+                  align: 'center',
+                  render: (tenant) => (
+                    <div className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
+                      <Button
+                        variant="primary"
+                        size="xs"
+                        onClick={() => handleEditTenant(tenant)}
+                      >
+                        <Edit2 size={14} />
+                        Edit
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        onClick={() => navigate(`/superadmin/tenants/${tenant.id}/settings`)}
+                      >
+                        <Settings size={14} />
+                        Settings
+                      </Button>
+                    </div>
+                  ),
+                },
+              ] satisfies DataTableColumn<Tenant>[]}
+              data={tenants}
+              searchable={false}
+              pageSize={Math.max(tenants.length, 1)}
+              initialSort={{ key: 'createdAt', direction: 'desc' }}
+              wrapperClassName="border-0 rounded-none shadow-none"
+              getRowKey={(tenant) => tenant.id}
+              onRowClick={handleTenantClick}
+            />
             {pagination.pages > 1 && (
               <div className="border-t border-gray-200 dark:border-slate-700 px-4 py-3">
                 <Pagination

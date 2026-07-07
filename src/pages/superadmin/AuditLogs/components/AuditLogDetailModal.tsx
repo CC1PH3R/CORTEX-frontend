@@ -1,6 +1,7 @@
 import { Calendar, User, MapPin, Monitor, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import type { AuditLog } from '../../../../types/models';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
+import type { AuditLog } from '@/types/models';
+import { formatDate } from '@/utils';
 
 type AuditLogWithRelations = AuditLog & {
   user?: { username: string; email: string; id: number } | null;
@@ -8,21 +9,6 @@ type AuditLogWithRelations = AuditLog & {
 };
 
 const AuditLogDetailModal = ({ log, onClose }: { log: AuditLogWithRelations; onClose: () => void }) => {
-  // Format timestamp with full details
-  const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    return date.toLocaleString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      timeZoneName: 'short'
-    });
-  };
-
   // Format event type
   const formatEventType = (eventType: string) => {
     return eventType
@@ -105,7 +91,7 @@ const AuditLogDetailModal = ({ log, onClose }: { log: AuditLogWithRelations; onC
                   <div>
                     <label className="text-xs font-medium text-gray-600 dark:text-slate-400 block mb-1">Timestamp</label>
                     <div className="text-sm text-gray-900 dark:text-slate-100">
-                      {formatTimestamp(log.createdAt)}
+                      {formatDate(log.createdAt, 'timestamp')}
                     </div>
                   </div>
                 </div>

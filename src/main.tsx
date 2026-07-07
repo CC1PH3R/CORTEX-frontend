@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import App from './App'
 import axios from 'axios'
+import { queryClient } from '@/lib/queryClient'
 
 // Base URL for API requests 
 axios.defaults.baseURL = import.meta.env.VITE_API_URL;
@@ -28,6 +30,8 @@ axios.interceptors.response.use(
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={queryClient}>
+      <App />
+    </QueryClientProvider>
   </StrictMode>,
 )

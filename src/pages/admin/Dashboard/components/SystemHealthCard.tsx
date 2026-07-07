@@ -10,40 +10,10 @@ import {
   RefreshCw,
   Calendar,
 } from 'lucide-react';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import Badge from '../../../../components/ui/Badge/Badge';
-import type { AdminSystemHealth } from '../../../../types/api';
-
-const formatTimestamp = (timestamp: string) => {
-  if (!timestamp) return 'N/A';
-
-  try {
-    const date = new Date(timestamp);
-    if (isNaN(date.getTime())) return 'Invalid Date';
-
-    return date.toLocaleString('en-KE', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
-  } catch {
-    return 'Invalid Date';
-  }
-};
-
-const formatTimeOnly = (timestamp: string) => {
-  if (!timestamp) return 'N/A';
-
-  try {
-    const date = new Date(timestamp);
-    if (isNaN(date.getTime())) return 'N/A';
-    return date.toLocaleTimeString();
-  } catch {
-    return 'N/A';
-  }
-};
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Badge from '@/components/ui/Badge/Badge';
+import type { AdminSystemHealth } from '@/types/api';
+import { formatDate } from '@/utils';
 
 const getTimeSince = (timestamp: string) => {
   if (!timestamp) return null;
@@ -187,7 +157,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
               <span>Last Check</span>
             </div>
             <span className="text-sm font-medium text-gray-800 dark:text-slate-200">
-              {formatTimestamp(healthData.timestamp)}
+              {formatDate(healthData.timestamp, 'full')}
             </span>
           </div>
         </div>
@@ -227,7 +197,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
                   </div>
                   <div className="text-right">
                     <div className="font-medium text-gray-900 dark:text-slate-100">
-                      {formatTimestamp(healthData.lastActivity.payment)}
+                      {formatDate(healthData.lastActivity.payment, 'full')}
                     </div>
                     <RelativeTime timestamp={healthData.lastActivity.payment} />
                   </div>
@@ -242,7 +212,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
                   </div>
                   <div className="text-right">
                     <div className="font-medium text-gray-900 dark:text-slate-100">
-                      {formatTimestamp(healthData.lastActivity.subscription)}
+                      {formatDate(healthData.lastActivity.subscription, 'full')}
                     </div>
                     <RelativeTime timestamp={healthData.lastActivity.subscription} />
                   </div>
@@ -257,7 +227,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
                   </div>
                   <div className="text-right">
                     <div className="font-medium text-gray-900 dark:text-slate-100">
-                      {formatTimestamp(healthData.lastActivity.clientSync)}
+                      {formatDate(healthData.lastActivity.clientSync, 'full')}
                     </div>
                     <RelativeTime timestamp={healthData.lastActivity.clientSync} />
                   </div>
@@ -277,7 +247,7 @@ const SystemHealthCard = ({ healthData }: { healthData?: AdminSystemHealth }) =>
         )}
 
         <p className="text-xs text-gray-400 dark:text-slate-500 mt-4 text-center">
-          Last updated: {formatTimeOnly(healthData.timestamp)}
+          Last updated: {formatDate(healthData.timestamp, 'time')}
         </p>
       </CardBody>
     </Card>

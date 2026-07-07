@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Calendar, TrendingUp, Users, CheckCircle } from 'lucide-react';
-import { billingService } from '../../../../services/superadmin';
-import useToast from '../../../../hooks/useToast';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
-import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
-import { Badge } from '../../../../components/ui/Badge';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import Button from '../../../../components/ui/Button/Button';
+import { DataTable, type DataTableColumn } from '@/components/tables';
+import { billingService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardBody, StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
+import { formatCurrency, formatDate } from '@/utils/formatters';
+import Button from '@/components/ui/Button/Button';
 
 type TenantBillingHistoryRow = {
   id: number;
@@ -63,14 +64,6 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
     setMarkingId(null);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
   return (
     <Modal isOpen={!!tenant} onClose={onClose} size="lg">
       {/* Header */}
@@ -97,13 +90,13 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                 />
                 <StatCard
                   label="Price per Client"
-                  value={`KSH ${detailedBilling.tenant.pricePerClient}`}
+                  value={formatCurrency(detailedBilling.tenant.pricePerClient, 'KSH', 0)}
                   color="green"
                   icon={<TrendingUp size={20} />}
                 />
                 <StatCard
                   label="Estimated Revenue"
-                  value={`KSH ${detailedBilling.currentMonth.estimatedRevenue.toLocaleString()}`}
+                  value={formatCurrency(detailedBilling.currentMonth.estimatedRevenue, 'KSH', 0)}
                   color="purple"
                   icon={<Calendar size={20} />}
                 />
@@ -114,62 +107,70 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-4">Billing History</h3>
                 {detailedBilling.history && detailedBilling.history.length > 0 ? (
                   <Card className="overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHeaderCell>Period</TableHeaderCell>
-                            <TableHeaderCell align="right">Active Clients</TableHeaderCell>
-                            <TableHeaderCell align="right">Price/Client</TableHeaderCell>
-                            <TableHeaderCell align="right">Total Amount</TableHeaderCell>
-                            <TableHeaderCell align="center">Status</TableHeaderCell>
-                            <TableHeaderCell align="center">Payment</TableHeaderCell>
-                            <TableHeaderCell align="center">Action</TableHeaderCell>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {detailedBilling.history.map((cycle) => (
-                            <TableRow key={cycle.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                              <TableCell>{formatDate(cycle.startDate)} - {formatDate(cycle.endDate)}</TableCell>
-                              <TableCell align="right">{cycle.activeClients}</TableCell>
-                              <TableCell align="right">KSH {cycle.pricePerClient}</TableCell>
-                              <TableCell align="right" className="font-semibold">
-                                KSH {cycle.totalAmount.toLocaleString()}
-                              </TableCell>
-                              <TableCell align="center">
-                                <Badge variant={cycle.status === 'FINALIZED' ? 'success' : 'warning'}>
-                                  {cycle.status === 'FINALIZED' ? 'Finalized' : 'Active'}
+                    <DataTable
+                      columns={[
+                        { key: 'period', label: 'Period', sortable: true, render: (cycle) => `${formatDate(cycle.startDate, 'short')} - ${formatDate(cycle.endDate, 'short')}` },
+                        { key: 'activeClients', label: 'Active Clients', sortable: true, align: 'right' },
+                        { key: 'pricePerClient', label: 'Price/Client', sortable: true, align: 'right', render: (cycle) => formatCurrency(cycle.pricePerClient, 'KSH', 0) },
+                        { key: 'totalAmount', label: 'Total Amount', sortable: true, align: 'right', className: 'font-semibold', render: (cycle) => formatCurrency(cycle.totalAmount, 'KSH', 0) },
+                        {
+                          key: 'status',
+                          label: 'Status',
+                          sortable: true,
+                          align: 'center',
+                          render: (cycle) => (
+                            <Badge variant={cycle.status === 'FINALIZED' ? 'success' : 'warning'}>
+                              {cycle.status === 'FINALIZED' ? 'Finalized' : 'Active'}
+                            </Badge>
+                          ),
+                        },
+                        {
+                          key: 'paymentStatus',
+                          label: 'Payment',
+                          sortable: true,
+                          align: 'center',
+                          render: (cycle) => (
+                            <>
+                              {cycle.status === 'FINALIZED' && cycle.paymentStatus ? (
+                                <Badge variant={cycle.paymentStatus === 'PAID' ? 'success' : 'warning'}>
+                                  {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
                                 </Badge>
-                              </TableCell>
-                              <TableCell align="center">
-                                {cycle.status === 'FINALIZED' && cycle.paymentStatus ? (
-                                  <Badge variant={cycle.paymentStatus === 'PAID' ? 'success' : 'warning'}>
-                                    {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
-                                  </Badge>
-                                ) : (
-                                  <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
-                                )}
-                              </TableCell>
-                              <TableCell align="center">
-                                {cycle.status === 'FINALIZED' && cycle.paymentStatus === 'UNPAID' ? (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    icon={<CheckCircle size={14} />}
-                                    loading={markingId === cycle.id}
-                                    onClick={() => handleMarkPaid(cycle.id)}
-                                  >
-                                    Mark Paid
-                                  </Button>
-                                ) : (
-                                  <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
-                                )}
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
+                              ) : (
+                                <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
+                              )}
+                            </>
+                          ),
+                        },
+                        {
+                          key: 'actions',
+                          label: 'Action',
+                          align: 'center',
+                          render: (cycle) => (
+                            <>
+                              {cycle.status === 'FINALIZED' && cycle.paymentStatus === 'UNPAID' ? (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  icon={<CheckCircle size={14} />}
+                                  loading={markingId === cycle.id}
+                                  onClick={() => handleMarkPaid(cycle.id)}
+                                >
+                                  Mark Paid
+                                </Button>
+                              ) : (
+                                <span className="text-xs text-gray-400 dark:text-slate-500">—</span>
+                              )}
+                            </>
+                          ),
+                        },
+                      ] satisfies DataTableColumn<TenantBillingHistoryRow>[]}
+                      data={detailedBilling.history}
+                      searchable={false}
+                      pageSize={Math.max(detailedBilling.history.length, 1)}
+                      initialSort={{ key: 'startDate', direction: 'desc' }}
+                      wrapperClassName="border-0 rounded-none shadow-none"
+                      getRowKey={(cycle) => cycle.id}
+                    />
                   </Card>
                 ) : (
                   <EmptyState

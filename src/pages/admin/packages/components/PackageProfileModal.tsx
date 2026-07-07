@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Package as PackageIcon, Users, CheckCircle, AlertCircle, Wifi, DollarSign, Calendar, Trash2, Lock } from 'lucide-react';
-import PackageService from '../../../../services/admin/package.service';
-import ClientService from '../../../../services/admin/client.service';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import { Badge } from '../../../../components/ui/Badge';
-import { TableHeaderCell } from '../../../../components/ui/Table';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../../components/ui/EmptyState';
-import ConfirmDialog from '../../../../components/ui/ConfirmDialog';
-import useToast from '../../../../hooks/useToast';
-import useModal from '../../../../hooks/useModal';
-import type { Client, Package } from '../../../../types/models';
+import PackageService from '@/services/admin/package.service';
+import ClientService from '@/services/admin/client.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { TableHeaderCell } from '@/components/ui/Table';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import useToast from '@/hooks/useToast';
+import useModal from '@/hooks/useModal';
+import type { Client, Package } from '@/types/models';
+import { formatCurrency } from '@/utils';
 
 type PackageProfileData = Package & { subscriptionCount?: number };
 
@@ -153,8 +154,7 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onDele
                 <span className="text-xs font-medium">Price</span>
               </div>
               <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">
-                {packageData.price.toLocaleString()}
-                <span className="text-sm font-normal text-gray-500 dark:text-slate-400 ml-1">KSh</span>
+                {formatCurrency(packageData.price)}
               </p>
             </div>
 

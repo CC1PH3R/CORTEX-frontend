@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Save, AlertCircle, Plus, Lock } from 'lucide-react';
-import PackageService from '../../../../services/admin/package.service';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import { FormField } from '../../../../components/ui/Form';
-import useToast from '../../../../hooks/useToast';
-import type { Package } from '../../../../types/models';
+import PackageService from '@/services/admin/package.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { FormField } from '@/components/ui/Form';
+import useToast from '@/hooks/useToast';
+import type { Package } from '@/types/models';
 
 type PackageFormModel = Pick<Package, 'id' | 'displayName' | 'profileName' | 'rateLimit' | 'price' | 'duration'> & {
   subscriptionCount?: number;
@@ -218,7 +218,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
               </FormField>
 
               <FormField
-                label={<>Price (KSh) {isLocked && <Lock size={12} className="inline ml-1 text-amber-600" />}</>}
+                label={<>Price (KSH) {isLocked && <Lock size={12} className="inline ml-1 text-amber-600" />}</>}
                 required
                 helperText={isLocked ? 'Locked — has active subscriptions' : 'Monthly price'}
               >

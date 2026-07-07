@@ -1,11 +1,6 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { TrendingUp } from 'lucide-react';
-
-const formatKES = (value: number) => {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
-  return String(value);
-};
+import { formatCurrency, formatCompactNumber } from '@/utils';
 
 const CustomTooltip = ({
   active,
@@ -21,7 +16,7 @@ const CustomTooltip = ({
     <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg px-3 py-2 text-sm">
       <p className="font-medium text-gray-700 dark:text-slate-300 mb-1">{label}</p>
       <p className="text-emerald-700 dark:text-emerald-400 font-semibold">
-        KES {payload[0].value.toLocaleString('en-KE')}
+        {formatCurrency(payload[0].value, 'KSH', 0)}
       </p>
     </div>
   );
@@ -71,7 +66,7 @@ const RevenueTrendChart = ({ data, loading }: RevenueTrendChartProps) => {
                 tickLine={false}
               />
               <YAxis
-                tickFormatter={formatKES}
+                tickFormatter={formatCompactNumber}
                 tick={{ fontSize: 11, fill: '#9ca3af' }}
                 axisLine={false}
                 tickLine={false}

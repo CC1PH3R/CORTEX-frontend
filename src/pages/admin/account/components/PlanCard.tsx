@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Crown, Check, X, Zap, ArrowRight } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import { TIER_LABELS, TIER_PRICES, TIER_CONFIG, VALID_TIERS, type TierName } from '../../../../utils/tierConfig';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
+import { formatCurrency } from '@/utils';
+import { TIER_LABELS, TIER_PRICES, TIER_CONFIG, VALID_TIERS, type TierName } from '@/utils/tierConfig';
 
 // Website-aligned Basic features (always available on Basic and above)
 const BASIC_FEATURES = [
@@ -85,7 +86,7 @@ const PlanCard = ({ subscriptionTier, loading }: PlanCardProps) => {
             <span className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-slate-500">Your Plan</span>
           </div>
           <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${accent.badge}`}>
-            KES {TIER_PRICES[tier]}/sub/mo
+            {formatCurrency(TIER_PRICES[tier], 'KSH', 0)}/sub/mo
           </span>
         </div>
 
@@ -172,7 +173,7 @@ const PlanCard = ({ subscriptionTier, loading }: PlanCardProps) => {
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-base font-bold text-gray-900 dark:text-slate-100">{TIER_LABELS[t]}</span>
                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${tAccent.badge}`}>
-                          KES {TIER_PRICES[t]}/sub/mo
+                          {formatCurrency(TIER_PRICES[t], 'KSH', 0)}/sub/mo
                         </span>
                       </div>
                       <p className="text-xs text-gray-400 dark:text-slate-500 mb-4">

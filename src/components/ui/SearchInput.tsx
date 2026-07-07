@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Search, X } from 'lucide-react';
+import useDebounce from '@/hooks/useDebounce';
 
 interface SearchInputProps {
   value: string;
@@ -7,6 +9,7 @@ interface SearchInputProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  debounceMs?: number;
 }
 
 export default function SearchInput({
@@ -15,14 +18,41 @@ export default function SearchInput({
   onClear,
   placeholder = 'Search...',
   disabled = false,
-  className = ''
+  className = '',
+  debounceMs = 300,
 }: SearchInputProps) {
-  const handleClear = () => {
-    if (onClear) {
-      onClear();
-    } else if (onChange) {
-      onChange({ target: { value: '' } });
+  const isDebounced = debounceMs > 0;
+  const [inputValue, setInputValue] = useState(value);
+  const debouncedValue = useDebounce(inputValue, isDebounced ? debounceMs : 0);
+
+  useEffect(() => {
+    setInputValue(value);
+  }, [value]);
+
+  useEffect(() => {
+    if (!isDebounced || debouncedValue === value) return;
+    // Ignore stale debounced values after clear or rapid edits.
+    if (debouncedValue !== inputValue) return;
+    onChange?.({ target: { value: debouncedValue } });
+  }, [debouncedValue, inputValue, isDebounced, onChange, value]);
+
+  const displayValue = isDebounced ? inputValue : value;
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isDebounced) {
+      setInputValue(e.target.value);
+      return;
     }
+    onChange?.(e);
+  };
+
+  const handleClear = () => {
+    if (isDebounced) {
+      setInputValue('');
+    }
+
+    onChange?.({ target: { value: '' } });
+    onClear?.();
   };
 
   return (
@@ -30,17 +60,17 @@ export default function SearchInput({
       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
         <Search className="w-5 h-5 text-gray-400" />
       </div>
-      
+
       <input
         type="text"
-        value={value}
-        onChange={onChange}
+        value={displayValue}
+        onChange={handleChange}
         placeholder={placeholder}
         disabled={disabled}
         className="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-sky-500 focus:border-blue-500 dark:focus:border-sky-500 disabled:bg-gray-100 dark:disabled:bg-slate-700 disabled:cursor-not-allowed"
       />
-      
-      {value && !disabled && (
+
+      {displayValue && !disabled && (
         <button
           type="button"
           onClick={handleClear}

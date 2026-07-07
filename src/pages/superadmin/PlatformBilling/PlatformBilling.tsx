@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { billingService } from '../../../services/superadmin';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../components/ui/EmptyState';
-import Button from '../../../components/ui/Button/Button';
+import { billingService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import Button from '@/components/ui/Button/Button';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import TenantRevenueTable from './components/TenantRevenueTable';
 import TenantBillingModal from './components/TenantBillingModal';
 import { RefreshCw, DollarSign, TrendingUp, Users, AlertCircle, AlertTriangle } from 'lucide-react';
-import type { BillingOverviewData, TenantBillingItem } from '../../../types/api';
-import PageHeader from '../../../components/ui/PageHeader';
+import type { BillingOverviewData, TenantBillingItem } from '@/types/api';
+import { formatCurrency, formatNumber } from '@/utils/formatters';
+import PageHeader from '@/components/ui/PageHeader';
 
 type SummaryCard = {
   label: string;
@@ -79,7 +80,7 @@ const PlatformBilling = () => {
   const summaryCards: SummaryCard[] = [
     {
       label: 'Total Monthly Revenue',
-      value: `KSH ${summary.totalRevenue.toLocaleString()}`,
+      value: formatCurrency(summary.totalRevenue, 'KSH', 0),
       icon: <DollarSign size={24} />,
       color: 'green',
       subLabel: 'Expected revenue this month',
@@ -93,14 +94,14 @@ const PlatformBilling = () => {
     },
     {
       label: 'Total Active Clients',
-      value: summary.totalActiveClients.toLocaleString(),
+      value: formatNumber(summary.totalActiveClients),
       icon: <TrendingUp size={24} />,
       color: 'purple',
       subLabel: 'Across all tenants',
     },
     {
       label: 'Avg Revenue/Tenant',
-      value: `KSH ${Math.round(summary.averageRevenuePerTenant).toLocaleString()}`,
+      value: formatCurrency(Math.round(summary.averageRevenuePerTenant), 'KSH', 0),
       icon: <DollarSign size={24} />,
       color: 'amber',
       subLabel: 'Average monthly billing',

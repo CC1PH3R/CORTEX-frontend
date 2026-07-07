@@ -1,8 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 
 export default function usePagination(totalItems: number, initialItemsPerPage = 10) {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(initialItemsPerPage);
+
+  useEffect(() => {
+    setItemsPerPage(initialItemsPerPage);
+  }, [initialItemsPerPage]);
 
   const totalPages = useMemo(() => {
     return Math.ceil(totalItems / itemsPerPage);

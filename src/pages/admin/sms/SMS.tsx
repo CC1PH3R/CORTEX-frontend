@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { MessageSquare, Send, CheckCircle, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import SMSService from '../../../services/admin/sms.service';
+import SMSService from '@/services/admin/sms.service';
 import SMSTable from './components/SMSTable';
-import { StatCard } from '../../../components/ui/Card';
-import { Button } from '../../../components/ui/Button';
-import useToast from '../../../hooks/useToast';
-import PageHeader from '../../../components/ui/PageHeader';
+import { StatCard } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
+import useToast from '@/hooks/useToast';
+import PageHeader from '@/components/ui/PageHeader';
 
 type SMSRow = { id: number; recipient: string; message: string; status: string; createdAt: string };
 

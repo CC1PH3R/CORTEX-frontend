@@ -2,16 +2,17 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Save, XCircle, Settings, ExternalLink, AlertCircle, Building2, Users, Package, Calendar, Trash2, PauseCircle, PlayCircle } from 'lucide-react';
 
-import { tenantService } from '../../../../services/superadmin';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import useToast from '../../../../hooks/useToast';
-import { StatusBadge } from '../../../../components/ui/Badge';
-import { StatCard } from '../../../../components/ui/Card';
-import Button from '../../../../components/ui/Button/Button';
-import type { Tenant } from '../../../../types/models';
-import { validateRequired, validateMinLength, validateMaxLength, validateNumber } from '../../../../utils/validators';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
+import { tenantService } from '@/services/superadmin';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import useToast from '@/hooks/useToast';
+import { StatusBadge } from '@/components/ui/Badge';
+import { StatCard } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import type { Tenant } from '@/types/models';
+import { formatCurrency, formatDate } from '@/utils/formatters';
+import { validateRequired, validateMinLength, validateMaxLength, validateNumber } from '@/utils/validators';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { FormField, Input, Select } from '@/components/ui/Form';
 
 const SUBSCRIPTION_TIER_OPTIONS = [
   { value: 'basic', label: 'Basic' },
@@ -208,7 +209,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
                   <div>
                     <label className="text-xs text-gray-500 dark:text-slate-400">Price per Client</label>
                     <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mt-1">
-                      KES {tenant.pricePerClient.toLocaleString()}
+                      {formatCurrency(tenant.pricePerClient, 'KSH', 0)}
                     </p>
                   </div>
                 </div>
@@ -242,11 +243,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
                   <StatCard
                     icon={<Calendar size={20} />}
                     label="Created"
-                    value={new Date(tenant.createdAt).toLocaleDateString('en-US', { 
-                      month: 'short', 
-                      day: 'numeric',
-                      year: 'numeric'
-                    })}
+                    value={formatDate(tenant.createdAt, 'short')}
                     color="gray"
                   />
                 </div>
@@ -298,7 +295,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
 
               {/* Price per Client */}
               <FormField
-                label="Price per Client (KES)"
+                label="Price per Client (KSH)"
                 required
                 error={errors.pricePerClient}
                 helperText="Amount charged per client managed by this tenant"

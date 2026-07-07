@@ -1,7 +1,8 @@
 import { Activity, CheckCircle, AlertTriangle, XCircle, Clock, Loader } from 'lucide-react';
-import { Card, CardBody } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { formatNumber } from '@/utils/formatters';
+import { Card, CardBody } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 import type { ReactNode } from 'react';
 
 const HEALTH_VARIANT = {
@@ -55,7 +56,7 @@ const QueueStatsCard = ({ queue }: { queue: { name: string; description: string;
               {icon}
               <div>
                 <div className="text-xs text-gray-600 dark:text-slate-400">{label}</div>
-                <div className={`text-lg font-bold ${cls}`}>{value}</div>
+                <div className={`text-lg font-bold ${cls}`}>{formatNumber(value)}</div>
               </div>
             </div>
           ))}
@@ -64,7 +65,7 @@ const QueueStatsCard = ({ queue }: { queue: { name: string; description: string;
         {/* Total */}
         <div className="mt-4 pt-4 border-t border-gray-200 dark:border-slate-700 flex justify-between items-center">
           <span className="text-sm text-gray-600 dark:text-slate-400">Total Jobs</span>
-          <span className="text-sm font-bold text-gray-900 dark:text-slate-100">{stats.total.toLocaleString()}</span>
+          <span className="text-sm font-bold text-gray-900 dark:text-slate-100">{formatNumber(stats.total)}</span>
         </div>
 
         {stats.total > 0 && (

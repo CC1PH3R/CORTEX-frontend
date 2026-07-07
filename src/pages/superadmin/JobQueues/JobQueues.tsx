@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
-import { queueService } from '../../../services/superadmin';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../components/ui/EmptyState';
-import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
+import { queueService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
 import QueueHealthSummary from './components/QueueHealthSummary';
 import QueueStatsCard from './components/QueueStatsCard';
 import { RefreshCw, ExternalLink, AlertCircle, Activity } from 'lucide-react';
-import PageHeader from '../../../components/ui/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 
 type QueueInfo = { name: string; description: string; stats: { waiting: number; active: number; completed: number; failed: number; total: number }; health: string };
 type QueueHealthData = {
@@ -86,7 +86,7 @@ const JobQueues = () => {
           <div className="flex items-center gap-3">
             <Button
               variant="primary"
-              icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+              icon={<RefreshCw size={16} />}
               onClick={handleRefresh}
               loading={loading}
             >

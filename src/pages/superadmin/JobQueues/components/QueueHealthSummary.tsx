@@ -1,7 +1,8 @@
 import { CheckCircle, XCircle, AlertTriangle, Activity, Database, Wifi } from 'lucide-react';
-import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { formatNumber } from '@/utils/formatters';
+import { Card, CardBody, StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 
 const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string; redis: { connected: boolean; host?: string; port?: number }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number }; alerts?: { severity: string; queue: string; message: string }[] }) => {
   const getStatusIcon = (s: string) => {
@@ -48,7 +49,7 @@ const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string
               </div>
             </div>
             <div className="text-right">
-              <div className="text-2xl font-bold text-gray-900 dark:text-slate-100">{summary.totalJobs.toLocaleString()}</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-slate-100">{formatNumber(summary.totalJobs)}</div>
               <div className="text-xs text-gray-600 dark:text-slate-400">Total Jobs</div>
             </div>
           </div>

@@ -1,15 +1,9 @@
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, Clock, Wallet, AlertCircle, Wrench, History } from 'lucide-react';
-import { Button } from '../../../../components/ui/Button';
-import { Badge } from '../../../../components/ui/Badge';
-import { TableHeaderCell, Pagination } from '../../../../components/ui/Table';
-import SearchInput from '../../../../components/ui/SearchInput';
-import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows';
-import useSearch from '../../../../hooks/useSearch';
-import useSorting from '../../../../hooks/useSorting';
-import usePagination from '../../../../hooks/usePagination';
-import { formatDate } from '../../../../utils/formatters';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { DataTable, type DataTableColumn } from '@/components/tables';
+import { Badge, Button, EmptyState } from '@/components/ui';
+import { formatDate, formatCurrency } from '@/utils/formatters';
+import type { BadgeVariant } from '@/components/ui';
 import type { ReactNode } from 'react';
 
 const ITEMS_PER_PAGE = 50;
@@ -62,33 +56,69 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
     }
   }, [transactions, activeTab]);
 
-  const { searchTerm, setSearchTerm, clearSearch, filteredData: searchedData } = useSearch(
-    tabFiltered,
-    ['mpesaCode', 'phone', 'billRefNumber', 'correctedBillRefNumber', 'name', 'status']
-  );
-
-  const { sortedData, sortKey, sortDirection, handleSort } = useSorting(
-    searchedData,
-    'createdAt',
-    'desc'
-  );
-
-  const { currentPage, totalPages, startIndex, endIndex, goToPage } = usePagination(
-    sortedData?.length || 0,
-    ITEMS_PER_PAGE
-  );
-
-  const paginatedData = useMemo(
-    () => (sortedData || []).slice(startIndex, endIndex),
-    [sortedData, startIndex, endIndex]
-  );
-
   const tabs = [
     { id: 'all',       label: 'All',       count: tabCounts.all },
     { id: 'completed', label: 'Completed', count: tabCounts.completed + tabCounts.applied },
     { id: 'pending',   label: 'Pending',   count: tabCounts.pending },
     { id: 'stuck',     label: 'Stuck',     count: tabCounts.stuck, alert: true },
   ];
+
+  const columns = useMemo<DataTableColumn<TransactionRow>[]>(() => [
+    { key: 'createdAt', label: 'Date', sortable: true, className: 'whitespace-nowrap', render: (txn) => formatDate(txn.createdAt) },
+    { key: 'mpesaCode', label: 'M-Pesa Code', className: 'whitespace-nowrap font-mono text-gray-600 dark:text-slate-400' },
+    { key: 'amount', label: 'Amount', sortable: true, className: 'whitespace-nowrap font-medium', render: (txn) => formatCurrency(txn.amount) },
+    {
+      key: 'billRefNumber',
+      label: 'Bill Ref',
+      className: 'whitespace-nowrap',
+      render: (txn) => (
+        <div className="space-y-1">
+          {txn.correctedBillRefNumber ? (
+            <>
+              <div className="text-gray-400 dark:text-slate-500 line-through text-xs font-mono">{txn.billRefNumber}</div>
+              <div className="text-green-700 font-mono font-medium">{txn.correctedBillRefNumber}</div>
+            </>
+          ) : (
+            <span className="text-gray-900 dark:text-slate-100 font-mono">{txn.billRefNumber || 'N/A'}</span>
+          )}
+        </div>
+      ),
+    },
+    { key: 'phone', label: 'Phone', className: 'whitespace-nowrap text-gray-600 dark:text-slate-400', render: (txn) => txn.phone || 'N/A' },
+    { key: 'name', label: 'Name', className: 'whitespace-nowrap' },
+    {
+      key: 'status',
+      label: 'Status',
+      sortable: true,
+      className: 'whitespace-nowrap',
+      render: (txn) => {
+        const cfg = STATUS_CONFIG[txn.status as keyof typeof STATUS_CONFIG];
+        if (!cfg) return <Badge variant="default">{txn.status}</Badge>;
+        return <Badge variant={cfg.variant} icon={cfg.icon}>{cfg.label}</Badge>;
+      },
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      className: 'whitespace-nowrap',
+      render: (txn) => (
+        <div className="flex items-center gap-2">
+          {txn.status === 'STUCK' && (
+            <Button size="sm" variant="primary" onClick={() => onFixPayment?.(txn)}>
+              <Wrench size={14} />
+              Fix
+            </Button>
+          )}
+          {txn.corrections && txn.corrections.length > 0 && (
+            <Button size="sm" variant="outline" onClick={() => onViewHistory?.(txn)}>
+              <History size={14} />
+              History
+            </Button>
+          )}
+        </div>
+      ),
+    },
+  ], [onFixPayment, onViewHistory]);
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg shadow">
@@ -98,7 +128,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
           {tabs.map(tab => (
             <button
               key={tab.id}
-              onClick={() => { setActiveTab(tab.id); goToPage(1); }}
+              onClick={() => { setActiveTab(tab.id); }}
               disabled={loading}
               className={`
                 py-4 px-2 border-b-2 font-medium text-sm transition-colors
@@ -126,123 +156,23 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
         </div>
       </div>
 
-      {/* Search & Count */}
-      <div className="p-4 border-b border-gray-200 dark:border-slate-700 space-y-2">
-        <SearchInput
-          value={searchTerm}
-          onChange={(e) => { setSearchTerm(e.target.value); goToPage(1); }}
-          onClear={() => { clearSearch(); goToPage(1); }}
-          placeholder="Search by M-Pesa code, phone, bill ref, name or status..."
-          disabled={loading}
-        />
-        <p className="text-sm text-gray-600 dark:text-slate-400">
-          {loading
-            ? 'Loading transactions...'
-            : `Showing ${paginatedData.length} of ${sortedData?.length || 0} transactions${searchTerm ? ` (filtered from ${tabFiltered.length} in ${activeTab})` : ''}`
-          }
-        </p>
-      </div>
-
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700">
-            <tr>
-              <TableHeaderCell sortable sortKey="createdAt" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Date</TableHeaderCell>
-              <TableHeaderCell>M-Pesa Code</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="amount" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Amount</TableHeaderCell>
-              <TableHeaderCell>Bill Ref</TableHeaderCell>
-              <TableHeaderCell>Phone</TableHeaderCell>
-              <TableHeaderCell>Name</TableHeaderCell>
-              <TableHeaderCell sortable sortKey="status" currentSort={sortKey} sortDirection={sortDirection} onSort={handleSort}>Status</TableHeaderCell>
-              <TableHeaderCell>Actions</TableHeaderCell>
-            </tr>
-          </thead>
-          <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
-            {loading ? (
-              <SkeletonTableRows rowCount={10} columnCount={8} />
-            ) : paginatedData.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-6 py-12 text-center text-gray-500 dark:text-slate-400">
-                  {searchTerm
-                    ? 'No transactions found matching your search'
-                    : `No ${activeTab} transactions`
-                  }
-                </td>
-              </tr>
-            ) : (
-              paginatedData.map((txn) => (
-                <tr key={txn.id} className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
-                    {formatDate(txn.createdAt)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-slate-400 font-mono">
-                    {txn.mpesaCode}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-slate-100">
-                    KES {txn.amount.toLocaleString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    <div className="space-y-1">
-                      {txn.correctedBillRefNumber ? (
-                        <>
-                          <div className="text-gray-400 dark:text-slate-500 line-through text-xs font-mono">{txn.billRefNumber}</div>
-                          <div className="text-green-700 font-mono font-medium">{txn.correctedBillRefNumber}</div>
-                        </>
-                      ) : (
-                        <span className="text-gray-900 dark:text-slate-100 font-mono">{txn.billRefNumber || 'N/A'}</span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600 dark:text-slate-400">
-                    {txn.phone || 'N/A'}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
-                    {txn.name}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {(() => {
-                      const cfg = STATUS_CONFIG[txn.status as keyof typeof STATUS_CONFIG];
-                      return cfg ? (
-                        <Badge variant={cfg.variant} icon={cfg.icon}>{cfg.label}</Badge>
-                      ) : (
-                        <Badge variant="default">{txn.status}</Badge>
-                      );
-                    })()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center gap-2">
-                      {txn.status === 'STUCK' && (
-                        <Button size="sm" variant="primary" onClick={() => onFixPayment?.(txn)}>
-                          <Wrench size={14} />
-                          Fix
-                        </Button>
-                      )}
-                      {txn.corrections && txn.corrections.length > 0 && (
-                        <Button size="sm" variant="outline" onClick={() => onViewHistory?.(txn)}>
-                          <History size={14} />
-                          History
-                        </Button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={sortedData?.length || 0}
-          itemsPerPage={ITEMS_PER_PAGE}
-          onPageChange={goToPage}
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={tabFiltered}
+        loading={Boolean(loading)}
+        searchable
+        searchFields={['mpesaCode', 'phone', 'billRefNumber', 'correctedBillRefNumber', 'name', 'status']}
+        searchPlaceholder="Search by M-Pesa code, phone, bill ref, name or status..."
+        pageSize={ITEMS_PER_PAGE}
+        initialSort={{ key: 'createdAt', direction: 'desc' }}
+        emptyState={(
+          <EmptyState
+            title="No transactions found"
+            description={`No ${activeTab} transactions available.`}
+          />
+        )}
+        getRowKey={(txn) => txn.id}
+      />
     </div>
   );
 }

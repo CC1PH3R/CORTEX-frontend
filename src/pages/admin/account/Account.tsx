@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { CreditCard } from 'lucide-react';
-import billingService from '../../../services/admin/billing.service';
-import PageHeader from '../../../components/ui/PageHeader';
+import billingService from '@/services/admin/billing.service';
+import PageHeader from '@/components/ui/PageHeader';
 import AccountInfoCard from './components/AccountInfoCard';
 import CurrentBillingCard from './components/CurrentBillingCard';
 import BillingHistoryTable from './components/BillingHistoryTable';
 import PlanCard from './components/PlanCard';
-import useToast from '../../../hooks/useToast';
-import { extractApiError } from '../../../services/utils';
-import type { AccountInfo, CurrentBillingData, BillingHistoryItem } from '../../../types/api';
+import useToast from '@/hooks/useToast';
+import { extractApiError } from '@/services/utils';
+import type { AccountInfo, CurrentBillingData, BillingHistoryItem } from '@/types/api';
 
 const Account = () => {
   const [loading, setLoading] = useState(true);

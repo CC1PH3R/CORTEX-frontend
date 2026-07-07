@@ -1,18 +1,18 @@
 import { useState, useEffect } from 'react';
 import type { ElementType } from 'react';
 import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin } from 'lucide-react';
-import AuditLogService from '../../../services/admin/auditLog.service';
-import type { AuditLog } from '../../../types/models';
-import type { ActivityLogStats } from '../../../types/api';
-import type { BadgeVariant } from '../../../components/ui/Badge/Badge';
-import { StatCard } from '../../../components/ui/Card';
-import { Badge } from '../../../components/ui/Badge';
-import { Button } from '../../../components/ui/Button';
-import { Pagination } from '../../../components/ui/Table';
-import EmptyState from '../../../components/ui/EmptyState';
-import PageHeader from '../../../components/ui/PageHeader';
-import useToast from '../../../hooks/useToast';
-import { formatDate } from '../../../utils/formatters';
+import AuditLogService from '@/services/admin/auditLog.service';
+import type { AuditLog } from '@/types/models';
+import type { ActivityLogStats } from '@/types/api';
+import type { BadgeVariant } from '@/components/ui/Badge/Badge';
+import { StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Button } from '@/components/ui/Button';
+import { Pagination } from '@/components/ui/Table';
+import EmptyState from '@/components/ui/EmptyState';
+import PageHeader from '@/components/ui/PageHeader';
+import useToast from '@/hooks/useToast';
+import { formatDate } from '@/utils/formatters';
 
 type EventConfig = {
   icon: ElementType;

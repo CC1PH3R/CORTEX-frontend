@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw, Server, Smartphone, MessageSquare } from 'lucide-react';
 
-import { tenantService } from '../../../services/superadmin';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import useToast from '../../../hooks/useToast';
-import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
-import { FormField, Input, Select } from '../../../components/ui/Form';
+import { tenantService } from '@/services/superadmin';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import useToast from '@/hooks/useToast';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import { FormField, Input, Select } from '@/components/ui/Form';
 import TierPanel from './components/TierPanel';
-import type { MikrotikCredentials } from '../../../types/models';
+import type { MikrotikCredentials } from '@/types/models';
 
 const MPESA_ENV_OPTIONS = [
   { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },

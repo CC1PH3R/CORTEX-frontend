@@ -1,13 +1,8 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { BarChart2 } from 'lucide-react';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-
-const formatKES = (value: number) => {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
-  return String(value);
-};
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import { formatCurrency, formatCompactNumber } from '@/utils';
 
 const COLORS = ['#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
 
@@ -17,7 +12,7 @@ const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: Array<
   return (
     <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg px-3 py-2 text-sm">
       <p className="font-medium text-gray-900 dark:text-slate-100 mb-1">{d.packageName}</p>
-      <p className="text-sky-700 dark:text-sky-400 font-semibold">KES {d.revenue.toLocaleString('en-KE')}</p>
+      <p className="text-sky-700 dark:text-sky-400 font-semibold">{formatCurrency(d.revenue, 'KSH', 0)}</p>
       <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{d.activeSubscriptions} active subs</p>
     </div>
   );
@@ -74,7 +69,7 @@ const PackageRevenueChart = ({ data }: { data?: { packageName: string; revenue: 
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" horizontal={false} />
             <XAxis
               type="number"
-              tickFormatter={formatKES}
+              tickFormatter={formatCompactNumber}
               tick={{ fontSize: 11, fill: '#9ca3af' }}
               axisLine={false}
               tickLine={false}

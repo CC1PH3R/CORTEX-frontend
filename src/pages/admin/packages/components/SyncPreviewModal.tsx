@@ -1,7 +1,7 @@
 import { CheckCircle, Wifi } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import EmptyState from '../../../../components/ui/EmptyState';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function SyncPreviewModal({ isOpen, profiles, onClose, onConfirm, loading }: { isOpen: boolean; profiles: { name: string; localAddress?: string; remoteAddress?: string; rateLimit?: string; 'dns-server'?: string }[]; onClose: () => void; onConfirm: () => Promise<void>; loading?: boolean }) {
   return (

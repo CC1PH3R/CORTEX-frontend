@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { Plus, Settings, Activity, BarChart3, Shield, DollarSign } from 'lucide-react';
-import Button from '../../../../components/ui/Button/Button';
+import Button from '@/components/ui/Button/Button';
 
 const QuickActions = () => {
   const navigate = useNavigate();

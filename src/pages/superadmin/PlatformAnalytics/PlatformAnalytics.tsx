@@ -1,17 +1,18 @@
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { analyticsService } from '../../../services/superadmin';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../components/ui/EmptyState';
-import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
+import { analyticsService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
 import AnalyticsSummaryCard from './components/AnalyticsSummaryCard';
 import TenantGrowthChart from './components/TenantGrowthChart';
 import MetricsGrid from './components/MetricsGrid';
 import { RefreshCw, TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
-import type { PlatformAnalyticsData } from '../../../types/api';
-import PageHeader from '../../../components/ui/PageHeader';
+import type { PlatformAnalyticsData } from '@/types/api';
+import { formatNumber, formatCurrency } from '@/utils/formatters';
+import PageHeader from '@/components/ui/PageHeader';
 
 type SummaryCard = {
   label: string;
@@ -81,15 +82,15 @@ const PlatformAnalytics = () => {
     },
     {
       label: 'Active Clients',
-      value: overview.activeClients.toLocaleString(),
-      subLabel: `${overview.totalClients.toLocaleString()} total clients`,
+      value: formatNumber(overview.activeClients),
+      subLabel: `${formatNumber(overview.totalClients)} total clients`,
       icon: <Users size={24} />,
       color: 'green',
     },
     {
       label: 'Total Payments',
-      value: overview.totalPayments.toLocaleString(),
-      subLabel: `KSH ${overview.monthlyRevenue.toLocaleString()} this month`,
+      value: formatNumber(overview.totalPayments),
+      subLabel: `${formatCurrency(overview.monthlyRevenue, 'KSH', 0)} this month`,
       icon: <DollarSign size={24} />,
       color: 'purple',
     },
@@ -181,20 +182,20 @@ const PlatformAnalytics = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Monthly Revenue</span>
-                <span className="text-sm font-bold text-gray-900 dark:text-slate-100">KSH {overview.monthlyRevenue.toLocaleString()}</span>
+                <span className="text-sm font-bold text-gray-900 dark:text-slate-100">{formatCurrency(overview.monthlyRevenue, 'KSH', 0)}</span>
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Total Payments Processed</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{overview.totalPayments.toLocaleString()}</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{formatNumber(overview.totalPayments)}</span>
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Active Clients Generating Revenue</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{overview.activeClients.toLocaleString()}</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{formatNumber(overview.activeClients)}</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Revenue per Active Client</span>
                 <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                  KSH {overview.activeClients > 0 ? Math.round(overview.monthlyRevenue / overview.activeClients) : 0}
+                  {overview.activeClients > 0 ? formatCurrency(Math.round(overview.monthlyRevenue / overview.activeClients), 'KSH', 0) : formatCurrency(0, 'KSH', 0)}
                 </span>
               </div>
             </div>

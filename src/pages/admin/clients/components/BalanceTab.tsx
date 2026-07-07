@@ -1,6 +1,7 @@
 import { DollarSign, ExternalLink } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../../../components/ui/Button';
+import { Button } from '@/components/ui';
+import { formatCurrency } from '@/utils';
 
 const BalanceTab = ({ client }: { client: { id: number; account: string; username: string | null; creditBalance: number; package?: { price: number; duration: number } | null } }) => {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
           <div>
             <p className="text-sm text-gray-600 dark:text-slate-400">Current Balance</p>
             <p className="text-2xl font-bold text-gray-900 dark:text-slate-100">
-              KES {(client.creditBalance || 0).toFixed(2)}
+              {formatCurrency(client.creditBalance || 0)}
             </p>
           </div>
         </div>
@@ -33,7 +34,7 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
         
         {client.package && client.creditBalance < client.package.price && (
           <p className="text-sm text-amber-600 dark:text-amber-400 mt-2">
-            Need KES {(client.package.price - client.creditBalance).toFixed(2)} more for renewal
+            Need {formatCurrency(client.package.price - client.creditBalance)} more for renewal
           </p>
         )}
       </div>
@@ -65,7 +66,7 @@ const BalanceTab = ({ client }: { client: { id: number; account: string; usernam
               <div className="flex justify-between">
                 <span className="text-gray-600 dark:text-slate-400">Package Price:</span>
                 <span className="font-medium text-gray-900 dark:text-slate-100">
-                  KES {client.package.price.toFixed(2)}
+                  {formatCurrency(client.package.price)}
                 </span>
               </div>
               <div className="flex justify-between">

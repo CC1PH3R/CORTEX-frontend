@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Wifi, Router, CreditCard, MessageSquare, Users, TrendingUp,CheckCircle2,ArrowRight,Calculator } from 'lucide-react';
+import { formatCurrency } from '@/utils/formatters';
 
 const Home = () => {
   const [clientCount, setClientCount] = useState(100);
@@ -189,10 +190,10 @@ const Home = () => {
               Simple, Transparent Pricing
             </h3>
             <h3 className="text-2xl font-bold text-neutral-900 mb-2">
-              One time setup fee: Ksh 3000
+              One time setup fee: {formatCurrency(3000, 'KSH', 0)}
             </h3>
             <p className="text-lg font-semibold text-neutral-600">
-              Monthly fee of Ksh 15 per client
+              Monthly fee of {formatCurrency(pricePerClient, 'KSH', 0)} per client
             </p>
           </div>
 
@@ -241,7 +242,7 @@ const Home = () => {
             <div className="bg-neutral-50 rounded-xl p-6 mb-6">
               <div className="flex justify-between items-center mb-4 pb-4 border-b border-neutral-200">
                 <span className="text-neutral-700">Price per client</span>
-                <span className="text-lg font-semibold text-neutral-900">Ksh {pricePerClient}</span>
+                <span className="text-lg font-semibold text-neutral-900">{formatCurrency(pricePerClient, 'KSH', 0)}</span>
               </div>
               <div className="flex justify-between items-center mb-4 pb-4 border-b border-neutral-200">
                 <span className="text-neutral-700">Number of clients</span>
@@ -250,7 +251,7 @@ const Home = () => {
               <div className="flex justify-between items-center">
                 <span className="text-xl font-bold text-neutral-900">Monthly Total</span>
                 <span className="text-3xl font-bold text-blue-600">
-                  Ksh {totalPrice.toLocaleString()}
+                  {formatCurrency(totalPrice, 'KSH', 0)}
                 </span>
               </div>
             </div>

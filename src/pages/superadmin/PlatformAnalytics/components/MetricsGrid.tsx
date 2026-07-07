@@ -1,5 +1,6 @@
 import { Users, Building2, DollarSign, Activity } from 'lucide-react';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import { formatNumber, formatCurrency } from '@/utils/formatters';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 
 const MetricsGrid = ({ overview }: { overview: { totalTenants: number; activeTenants: number; suspendedTenants: number; totalClients: number; activeClients: number; monthlyRevenue: number; totalPayments: number; totalUsers: number } }) => {
   const metrics = [
@@ -34,12 +35,12 @@ const MetricsGrid = ({ overview }: { overview: { totalTenants: number; activeTen
       icon: DollarSign,
       color: 'purple',
       items: [
-        { label: 'Monthly Revenue', value: `KSH ${overview.monthlyRevenue.toLocaleString()}`, suffix: '' },
-        { label: 'Total Payments', value: overview.totalPayments.toLocaleString(), suffix: '' },
+        { label: 'Monthly Revenue', value: formatCurrency(overview.monthlyRevenue, 'KSH', 0), suffix: '' },
+        { label: 'Total Payments', value: formatNumber(overview.totalPayments), suffix: '' },
         { 
           label: 'Avg per Active Client', 
           value: overview.activeClients > 0 
-            ? `KSH ${Math.round(overview.monthlyRevenue / overview.activeClients)}`
+            ? formatCurrency(Math.round(overview.monthlyRevenue / overview.activeClients), 'KSH', 0)
             : 'N/A', 
           suffix: '' 
         }

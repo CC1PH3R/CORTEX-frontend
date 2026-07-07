@@ -65,6 +65,20 @@ export const getSubscriptionStatusProps = (status: string): { variant: string; l
   return statusMap[status] || { variant: 'default', label: status };
 };
 
+export const getGraceRemainingDays = (graceUntil: string | null | undefined): number | null => {
+  if (!graceUntil) return null;
+
+  const expiry = new Date(graceUntil);
+  if (Number.isNaN(expiry.getTime()) || expiry <= new Date()) {
+    return null;
+  }
+
+  return Math.ceil((expiry.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+};
+
+export const hasActiveGrace = (graceUntil: string | null | undefined): boolean =>
+  getGraceRemainingDays(graceUntil) !== null;
+
 export const getGraceStatusColor = (status: string | null | undefined): string => {
   if (!status) return 'default';
   
