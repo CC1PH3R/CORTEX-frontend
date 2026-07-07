@@ -268,6 +268,7 @@ export default function BulkImportModal({
                   value={importSearchTerm}
                   onChange={(e) => setImportSearchTerm(e.target.value)}
                   placeholder="Search clients..."
+                  debounceMs={0}
                   className="flex-1"
                 />
                 <Button

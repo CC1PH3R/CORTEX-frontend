@@ -58,6 +58,7 @@ export default function PackagesTable({
             onClear={() => { clearSearch(); goToPage(1); }}
             placeholder="Search packages..."
             disabled={loading}
+            debounceMs={0}
             className="flex-1 min-w-40"
           />
           <select

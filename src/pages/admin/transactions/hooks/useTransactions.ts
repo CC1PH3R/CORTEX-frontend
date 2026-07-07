@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import TransactionService from '@/services/admin/transaction.service';
+import { unwrapApiList } from '@/services/utils';
 import {
   useInvalidateTransactions,
   useReconcileTransactionsMutation,
@@ -26,7 +27,7 @@ export default function useTransactions() {
       await reconcileMutation.mutateAsync();
       toast.dismiss(loadingToast);
     } catch {
-      toast.error('Reconciliation failed', { id: loadingToast });
+      toast.dismiss(loadingToast);
     }
   };
 
@@ -74,7 +75,7 @@ export default function useTransactions() {
 
     try {
       const response = await TransactionService.getCorrectionHistory(payment.id);
-      setCorrectionHistory((response.data as CorrectionHistory) || []);
+      setCorrectionHistory(unwrapApiList(response));
     } catch (error: unknown) {
       console.error('Failed to fetch history:', error);
       toast.error('Failed to load correction history');

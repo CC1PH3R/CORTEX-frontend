@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Button, Modal, ModalBody, ModalHeader } from '@/components/ui';
+import { Button, LoadingSpinner, Modal, ModalBody, ModalHeader } from '@/components/ui';
 import { useToast } from '@/hooks';
 import ClientService from '@/services/admin/client.service';
 import PackageService from '@/services/admin/package.service';
@@ -21,9 +21,22 @@ const emptyFormData = (client?: Client | null): ClientFormData => ({
   service: client?.service || 'pppoe',
 });
 
-export default function ClientForm({ isOpen = false, client = null, onClose, onSuccess }: { isOpen?: boolean; client?: Client | null; onClose: () => void; onSuccess: () => void }) {
+export default function ClientForm({
+  isOpen = false,
+  clientId = null,
+  client = null,
+  onClose,
+  onSuccess,
+}: {
+  isOpen?: boolean;
+  clientId?: number | null;
+  client?: Client | null;
+  onClose: () => void;
+  onSuccess: () => void;
+}) {
   const toast = useToast();
-  const isEditMode = !!client;
+  const isEditMode = clientId != null;
+  const isLoadingClient = isOpen && isEditMode && !client;
 
   const [formData, setFormData] = useState<ClientFormData>(() => emptyFormData(client));
   const [packages, setPackages] = useState<Package[]>([]);
@@ -36,12 +49,19 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      setFormData(emptyFormData(client));
-      setError('');
-      setFieldErrors({});
+    if (!isOpen) return;
+    if (isEditMode) {
+      if (client) {
+        setFormData(emptyFormData(client));
+        setError('');
+        setFieldErrors({});
+      }
+      return;
     }
-  }, [isOpen, client?.id]);
+    setFormData(emptyFormData(null));
+    setError('');
+    setFieldErrors({});
+  }, [isOpen, isEditMode, client]);
 
   const fetchPackages = async () => {
     try {
@@ -156,6 +176,11 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
       </ModalHeader>
 
       <ModalBody>
+        {isLoadingClient ? (
+          <div className="flex items-center justify-center py-16">
+            <LoadingSpinner size="lg" message="Loading client details..." />
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
@@ -199,6 +224,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
             </Button>
           </div>
         </form>
+        )}
       </ModalBody>
     </Modal>
   );

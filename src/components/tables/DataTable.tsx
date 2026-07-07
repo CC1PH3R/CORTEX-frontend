@@ -77,7 +77,11 @@ export default function DataTable<T extends object>({
   );
 
   useEffect(() => {
-    if (currentPage > totalPages && totalPages > 0) {
+    if (totalPages === 0) {
+      if (currentPage !== 1) goToPage(1);
+      return;
+    }
+    if (currentPage > totalPages) {
       goToPage(totalPages);
     }
   }, [currentPage, totalPages, goToPage]);
@@ -123,6 +127,7 @@ export default function DataTable<T extends object>({
                 }}
                 placeholder={searchPlaceholder}
                 disabled={loading}
+                debounceMs={0}
                 className="flex-1 min-w-52"
               />
             )}

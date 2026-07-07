@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import TransactionService from '@/services/admin/transaction.service';
+import { unwrapApiData, unwrapApiList } from '@/services/utils';
 import useToast from '@/hooks/useToast';
 import type { TransactionRow } from '@/pages/admin/transactions/components/TransactionTable';
 import { queryKeys } from './queryKeys';
 
 async function fetchTransactions(): Promise<TransactionRow[]> {
   const response = await TransactionService.getAll();
-  return (response.data as TransactionRow[]) || [];
+  return unwrapApiList<TransactionRow>(response);
 }
 
 export function useTransactionsQuery() {
@@ -28,9 +29,10 @@ export function useReconcileTransactionsMutation() {
   return useMutation({
     mutationFn: () => TransactionService.triggerReconciliation(),
     onSuccess: async (response) => {
-      const reconciliation = (response.data || { succeeded: 0, failed: 0 }) as { succeeded: number; failed: number };
+      const reconciliation = unwrapApiData<{ succeeded?: number; failed?: number }>(response)
+        ?? { succeeded: 0, failed: 0 };
       toast.success(
-        `Reconciliation completed: ${reconciliation.succeeded} succeeded, ${reconciliation.failed} failed`,
+        `Reconciliation completed: ${reconciliation.succeeded ?? 0} succeeded, ${reconciliation.failed ?? 0} failed`,
         { duration: 5000 }
       );
       await queryClient.invalidateQueries({ queryKey: queryKeys.transactions.all });

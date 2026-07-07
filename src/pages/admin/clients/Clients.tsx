@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Plus, Upload, Users } from 'lucide-react';
-import { Button, PageHeader } from '@/components/ui';
+import { useState, useEffect, useRef } from 'react';
+import { Plus, Upload, Users, Download } from 'lucide-react';
+import { Button, LoadingSpinner, Modal, PageHeader } from '@/components/ui';
 import { useModal, useToast } from '@/hooks';
 import {
   useClientQuery,
@@ -21,6 +21,8 @@ export default function Clients() {
   const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
   const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   const formModal = useModal();
   const profileModal = useModal();
   const exportModal = useModal();
@@ -34,9 +36,9 @@ export default function Clients() {
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to load clients');
+      toastRef.current.error('Failed to load clients');
     }
-  }, [isError, toast]);
+  }, [isError]);
 
   const handleAddClient = () => {
     setEditingClientId(null);
@@ -93,6 +95,10 @@ export default function Clients() {
         icon={<Users size={20} />}
         actions={(
           <div className="flex gap-2">
+            <Button variant="outline" onClick={exportModal.open}>
+              <Download size={18} />
+              Export
+            </Button>
             <Button onClick={importModal.open}>
               <Upload size={18} />
               Bulk Import
@@ -117,18 +123,27 @@ export default function Clients() {
 
       <ClientForm
         isOpen={formModal.isOpen}
-        client={editingClientId ? editingClient ?? null : null}
+        clientId={editingClientId}
+        client={editingClient}
         onClose={() => { formModal.close(); setEditingClientId(null); }}
         onSuccess={handleModalSuccess}
       />
 
-      {profileModal.isOpen && selectedClient && (
-        <ClientProfileModal
-          client={selectedClient}
-          onClose={() => { profileModal.close(); setSelectedClientId(null); }}
-          onUpdate={handleProfileUpdate}
-          onDelete={handleDeleteClient}
-        />
+      {profileModal.isOpen && selectedClientId && (
+        selectedClient ? (
+          <ClientProfileModal
+            client={selectedClient}
+            onClose={() => { profileModal.close(); setSelectedClientId(null); }}
+            onUpdate={handleProfileUpdate}
+            onDelete={handleDeleteClient}
+          />
+        ) : (
+          <Modal isOpen onClose={() => { profileModal.close(); setSelectedClientId(null); }} size="lg">
+            <div className="flex items-center justify-center py-16">
+              <LoadingSpinner size="lg" message="Loading client profile..." />
+            </div>
+          </Modal>
+        )
       )}
 
       <ExportModal

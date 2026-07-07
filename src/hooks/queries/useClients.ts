@@ -44,9 +44,10 @@ export function useInvalidateClients() {
     invalidateDetail: (clientId: number) =>
       queryClient.invalidateQueries({ queryKey: queryKeys.clients.detail(clientId) }),
     updateClientInCache: (updatedClient: Client) => {
-      queryClient.setQueryData<Client[]>(queryKeys.clients.all, (current) =>
-        current?.map((client) => (client.id === updatedClient.id ? updatedClient : client)) ?? []
-      );
+      queryClient.setQueryData<Client[]>(queryKeys.clients.all, (current) => {
+        if (!current) return current;
+        return current.map((client) => (client.id === updatedClient.id ? updatedClient : client));
+      });
       queryClient.setQueryData(queryKeys.clients.detail(updatedClient.id), updatedClient);
     },
     prefetchClient: (clientId: number) =>
