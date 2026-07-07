@@ -2,8 +2,12 @@ import { useState, useEffect } from 'react';
 import { Plus, Upload, Users } from 'lucide-react';
 import { Button, PageHeader } from '@/components/ui';
 import { useModal, useToast } from '@/hooks';
-import ClientService from '@/services/admin/client.service';
-import { extractApiError } from '@/services/utils';
+import {
+  useClientQuery,
+  useClientsQuery,
+  useDeleteClientMutation,
+  useInvalidateClients,
+} from '@/hooks/queries';
 import type { Client } from '@/types/models';
 import BulkImportModal from './components/BulkImportModal';
 import ClientForm from './components/ClientForm';
@@ -13,11 +17,8 @@ import ClientsTable from './components/ClientsTable';
 import ExportModal from './components/ExportModal';
 
 export default function Clients() {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [editingClient, setEditingClient] = useState<Client | null>(null);
-  const [loadingEdit, setLoadingEdit] = useState(false);
-  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+  const [editingClientId, setEditingClientId] = useState<number | null>(null);
+  const [selectedClientId, setSelectedClientId] = useState<number | null>(null);
 
   const toast = useToast();
   const formModal = useModal();
@@ -25,85 +26,72 @@ export default function Clients() {
   const exportModal = useModal();
   const importModal = useModal();
 
-  useEffect(() => {
-    fetchClients();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { data: clients = [], isLoading: loading, isError } = useClientsQuery();
+  const { data: editingClient, isFetching: loadingEdit } = useClientQuery(editingClientId);
+  const { data: selectedClient } = useClientQuery(profileModal.isOpen ? selectedClientId : null);
+  const deleteClient = useDeleteClientMutation();
+  const { invalidateList, invalidateDetail, updateClientInCache, prefetchClient } = useInvalidateClients();
 
-  const fetchClients = async () => {
-    try {
-      setLoading(true);
-      const data = await ClientService.getAll();
-      setClients(data);
-    } catch (error: unknown) {
-      console.error('Error fetching clients:', error);
+  useEffect(() => {
+    if (isError) {
       toast.error('Failed to load clients');
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [isError, toast]);
 
   const handleAddClient = () => {
-    setEditingClient(null);
+    setEditingClientId(null);
     formModal.open();
   };
 
   const handleEditClient = async (clientId: number) => {
     try {
-      setLoadingEdit(true);
-      const clientData = await ClientService.getById(clientId);
-      setEditingClient(clientData);
+      setEditingClientId(clientId);
+      await prefetchClient(clientId);
       formModal.open();
     } catch (error: unknown) {
       console.error('Error fetching client details:', error);
       toast.error('Failed to load client details');
-    } finally {
-      setLoadingEdit(false);
+      setEditingClientId(null);
     }
   };
 
   const handleModalSuccess = () => {
-    fetchClients();
+    invalidateList();
+    if (editingClientId) {
+      invalidateDetail(editingClientId);
+    }
     formModal.close();
-    setEditingClient(null);
+    setEditingClientId(null);
   };
 
   const handleOpenProfile = async (client: Client) => {
     try {
-      const fullClient = await ClientService.getById(client.id) as Client;
-      setSelectedClient(fullClient);
+      setSelectedClientId(client.id);
+      await prefetchClient(client.id);
       profileModal.open();
     } catch (error: unknown) {
       console.error('Error fetching client details:', error);
       toast.error('Failed to load client profile');
+      setSelectedClientId(null);
     }
   };
 
   const handleProfileUpdate = (updatedClient: Client) => {
-    setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
+    updateClientInCache(updatedClient);
   };
 
   const handleDeleteClient = async (clientId: number) => {
-    try {
-      await ClientService.delete(clientId);
-      setClients(prev => prev.filter(c => c.id !== clientId));
-      toast.success('Client deleted successfully');
-    } catch (error: unknown) {
-      console.error('Delete error:', error);
-      toast.error(extractApiError(error, 'Failed to delete client'));
-      throw error;
-    }
+    await deleteClient.mutateAsync(clientId);
   };
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Clients"
         subtitle="Manage and monitor client subscriptions and profiles"
         color="sky"
         icon={<Users size={20} />}
-        actions={
+        actions={(
           <div className="flex gap-2">
             <Button onClick={importModal.open}>
               <Upload size={18} />
@@ -114,13 +102,11 @@ export default function Clients() {
               Add Client
             </Button>
           </div>
-        }
+        )}
       />
 
-      {/* Metrics */}
       <ClientMetrics clients={clients} />
 
-      {/* Table*/}
       <ClientsTable
         clients={clients}
         loading={loading}
@@ -129,37 +115,33 @@ export default function Clients() {
         onEditClient={handleEditClient}
       />
 
-      {/* Client Form Modal */}
       <ClientForm
         isOpen={formModal.isOpen}
-        client={editingClient}
-        onClose={() => { formModal.close(); setEditingClient(null); }}
+        client={editingClientId ? editingClient ?? null : null}
+        onClose={() => { formModal.close(); setEditingClientId(null); }}
         onSuccess={handleModalSuccess}
       />
 
-      {/* Client Profile Modal */}
       {profileModal.isOpen && selectedClient && (
         <ClientProfileModal
           client={selectedClient}
-          onClose={() => { profileModal.close(); setSelectedClient(null); }}
+          onClose={() => { profileModal.close(); setSelectedClientId(null); }}
           onUpdate={handleProfileUpdate}
           onDelete={handleDeleteClient}
         />
       )}
 
-      {/* Export Modal */}
       <ExportModal
         isOpen={exportModal.isOpen}
         onClose={exportModal.close}
         filteredClients={clients}
       />
 
-      {/* Bulk Import Modal */}
       <BulkImportModal
         isOpen={importModal.isOpen}
         onClose={importModal.close}
         existingClients={clients}
-        onImportSuccess={fetchClients}
+        onImportSuccess={invalidateList}
       />
     </div>
   );

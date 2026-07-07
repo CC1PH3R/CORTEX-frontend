@@ -1,5 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import TransactionService from '@/services/admin/transaction.service';
+import {
+  useInvalidateTransactions,
+  useReconcileTransactionsMutation,
+  useTransactionsQuery,
+} from '@/hooks/queries';
 import useToast from '@/hooks/useToast';
 import type { PaymentCorrection } from '@/types/models';
 import type { TransactionRow } from '@/pages/admin/transactions/components/TransactionTable';
@@ -8,46 +13,20 @@ type CorrectionHistory = Array<PaymentCorrection & { corrector?: { username: str
 
 export default function useTransactions() {
   const toast = useToast();
-  const [transactions, setTransactions] = useState<TransactionRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [reconciling, setReconciling] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<TransactionRow | null>(null);
   const [correctionHistory, setCorrectionHistory] = useState<CorrectionHistory>([]);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await TransactionService.getAll();
-      setTransactions((response.data as TransactionRow[]) || []);
-    } catch (error: unknown) {
-      console.error('Error fetching transactions:', error);
-      toast.error('Failed to load transactions');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: transactions = [], isLoading: loading } = useTransactionsQuery();
+  const reconcileMutation = useReconcileTransactionsMutation();
+  const invalidateTransactions = useInvalidateTransactions();
 
   const handleReconcile = async () => {
     const loadingToast = toast.loading('Reconciling pending payments...');
-    setReconciling(true);
-
     try {
-      const response = await TransactionService.triggerReconciliation();
-      const reconciliation = (response.data || { succeeded: 0, failed: 0 }) as { succeeded: number; failed: number };
-      toast.success(
-        `Reconciliation completed: ${reconciliation.succeeded} succeeded, ${reconciliation.failed} failed`,
-        { id: loadingToast, duration: 5000 }
-      );
-      await fetchData();
-    } catch (error: unknown) {
-      console.error('Reconciliation error:', error);
+      await reconcileMutation.mutateAsync();
+      toast.dismiss(loadingToast);
+    } catch {
       toast.error('Reconciliation failed', { id: loadingToast });
-    } finally {
-      setReconciling(false);
     }
   };
 
@@ -81,7 +60,7 @@ export default function useTransactions() {
         } catch {
           toast.error('Auto-reconciliation failed. Use manual reconcile button.', { id: reconToast });
         }
-        await fetchData();
+        await invalidateTransactions();
       }, 1000);
     } catch (error) {
       console.error('Correction error:', error);
@@ -122,7 +101,7 @@ export default function useTransactions() {
         duration: 5000,
       });
 
-      await fetchData();
+      await invalidateTransactions();
     } catch (error) {
       console.error('Manual payment error:', error);
       const apiError = error as { response?: { data?: { error?: string } } };
@@ -136,12 +115,11 @@ export default function useTransactions() {
   return {
     transactions,
     loading,
-    reconciling,
+    reconciling: reconcileMutation.isPending,
     selectedPayment,
     correctionHistory,
     stuckCount,
     pendingCount,
-    fetchData,
     handleReconcile,
     handleFixPayment,
     handleSubmitCorrection,

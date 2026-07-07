@@ -1,37 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, Package } from 'lucide-react';
-import PackageService from '@/services/admin/package.service';
 import PackageForm from './components/PackageForm';
 import PackageProfileModal from './components/PackageProfileModal';
 import PackagesTable, { type PackageRow } from './components/PackagesTable';
 import SyncPreviewModal from './components/SyncPreviewModal';
 import { Button, PageHeader, StatCard } from '@/components/ui';
+import { usePackagesQuery, useInvalidatePackages } from '@/hooks/queries';
 import useModal from '@/hooks/useModal';
 import usePackageSync from '@/hooks/usePackageSync';
-import useToast from '@/hooks/useToast';
 
 export default function Packages() {
-  const [packages, setPackages] = useState<PackageRow[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedPackage, setSelectedPackage] = useState<PackageRow | null>(null);
   const [selectedPackageId, setSelectedPackageId] = useState<number | null>(null);
 
-  const toast = useToast();
   const formModal = useModal();
   const profileModal = useModal();
 
-  const fetchPackages = async () => {
-    try {
-      setLoading(true);
-      const data = await PackageService.getAll() as PackageRow[];
-      setPackages(data);
-    } catch (err) {
-      console.error('Package fetch error:', err);
-      toast.error('Failed to load packages');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data: packages = [], isLoading: loading } = usePackagesQuery();
+  const packageRows = packages as PackageRow[];
+  const invalidatePackages = useInvalidatePackages();
 
   const {
     syncModal,
@@ -41,14 +28,10 @@ export default function Packages() {
     handleSyncClick,
     handleConfirmSync,
     closeSyncModal,
-  } = usePackageSync(fetchPackages);
+  } = usePackageSync(invalidatePackages);
 
-  useEffect(() => {
-    fetchPackages();
-  }, []);
-
-  const activePackages = packages.filter((p) => (p.subscriptionCount || 0) > 0).length;
-  const totalClients = packages.reduce((sum, p) => sum + (p.clientCount || 0), 0);
+  const activePackages = packageRows.filter((p) => (p.subscriptionCount || 0) > 0).length;
+  const totalClients = packageRows.reduce((sum, p) => sum + (p.clientCount || 0), 0);
 
   const handleCreateClick = () => {
     setSelectedPackage(null);
@@ -66,7 +49,7 @@ export default function Packages() {
   };
 
   const handleFormSuccess = () => {
-    fetchPackages();
+    invalidatePackages();
     formModal.close();
     setSelectedPackage(null);
   };
@@ -94,7 +77,7 @@ export default function Packages() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
         <StatCard
           label="Total Packages"
-          value={packages.length}
+          value={packageRows.length}
           subLabel="All packages"
           color="blue"
           icon={<Package className="w-4 h-4" />}
@@ -108,7 +91,7 @@ export default function Packages() {
         />
         <StatCard
           label="Not In Use"
-          value={packages.length - activePackages}
+          value={packageRows.length - activePackages}
           subLabel="No active subscriptions"
           color="gray"
           icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>}
@@ -123,7 +106,7 @@ export default function Packages() {
       </div>
 
       <PackagesTable
-        packages={packages}
+        packages={packageRows}
         loading={loading}
         onViewProfile={handleViewProfile}
         onEdit={handleEditClick}
@@ -140,7 +123,7 @@ export default function Packages() {
         isOpen={profileModal.isOpen && !!selectedPackageId}
         packageId={selectedPackageId ?? undefined}
         onClose={() => { profileModal.close(); setSelectedPackageId(null); }}
-        onDelete={fetchPackages}
+        onDelete={invalidatePackages}
       />
 
       <SyncPreviewModal
