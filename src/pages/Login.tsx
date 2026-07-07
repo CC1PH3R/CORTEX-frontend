@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { LoadingSpinner } from '@/components/ui';
+import { Button, FormField, Input, LoadingSpinner } from '@/components/ui';
 import OTPInput from '@/components/ui/OTPInput';
 import LegalAcceptanceModal from '@/components/legal/LegalAcceptanceModal';
+import { authButtonClass, authInputClass, authInputErrorClass, authLabelClass } from './authStyles';
 
 const Login = () => {
   const location = useLocation();
@@ -219,15 +220,15 @@ const Login = () => {
         {/* Step 1: Credentials Form */}
         {currentStep === 1 && (
           <form onSubmit={handleRequestOTP} className="space-y-6">
-            <div className="space-y-2">
-              <label htmlFor="email" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
-                Email address
-              </label>
+            <FormField
+              label={<span className={authLabelClass}>Email address</span>}
+              error={emailError && emailTouched ? emailError : undefined}
+            >
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Mail className={`h-5 w-5 ${emailError && emailTouched ? 'text-red-600' : 'text-neutral-700 dark:text-slate-400'}`} />
                 </div>
-                <input
+                <Input
                   id="email"
                   name="email"
                   type="email"
@@ -237,31 +238,18 @@ const Login = () => {
                   value={email}
                   onChange={handleEmailChange}
                   onBlur={handleEmailBlur}
-                  className={`block w-full pl-10 pr-3 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border ${
-                    emailError && emailTouched ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
-                    'border-white/40 focus:ring-blue-500 focus:border-blue-400'
-                  } rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
+                  hasError={Boolean(emailError && emailTouched)}
+                  className={`pl-10 ${authInputClass} ${emailError && emailTouched ? authInputErrorClass : ''}`}
                 />
               </div>
-              {emailError && emailTouched && (
-                <div className="bg-red-100/80 backdrop-blur-sm rounded-lg px-3 py-2 mt-1">
-                  <p className="text-red-800 text-sm font-medium flex items-center">
-                    <AlertCircle className="w-4 h-4 mr-1 flex-shrink-0" />
-                    {emailError}
-                  </p>
-                </div>
-              )}
-            </div>
+            </FormField>
 
-            <div className="space-y-2">
-              <label htmlFor="password" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
-                Password
-              </label>
+            <FormField label={<span className={authLabelClass}>Password</span>}>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <Lock className="h-5 w-5 text-neutral-700 dark:text-slate-400" />
                 </div>
-                <input
+                <Input
                   id="password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
@@ -270,7 +258,7 @@ const Login = () => {
                   required
                   value={password}
                   onChange={handlePasswordChange}
-                  className="block w-full pl-10 pr-10 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border border-white/40 dark:border-slate-600/50 rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition-colors shadow-inner"
+                  className={`pl-10 pr-10 ${authInputClass}`}
                 />
                 <button
                   type="button"
@@ -281,7 +269,7 @@ const Login = () => {
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
-            </div>
+            </FormField>
 
             {/* Forgot Password Link */}
             <div className="flex items-center justify-end">
@@ -293,20 +281,9 @@ const Login = () => {
               </Link>
             </div>
 
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
-            >
-              {isLoading ? (
-                <>
-                  <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
-                  Sending verification code...
-                </>
-              ) : (
-                'Continue'
-              )}
-            </button>
+            <Button type="submit" loading={isLoading} className={authButtonClass}>
+              {isLoading ? 'Sending verification code...' : 'Continue'}
+            </Button>
           </form>
         )}
 
@@ -339,31 +316,26 @@ const Login = () => {
               </p>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={isLoading || otp.length !== 6}
-              className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
+              loading={isLoading}
+              disabled={otp.length !== 6}
+              className={authButtonClass}
             >
-              {isLoading ? (
-                <>
-                  <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
-                  Verifying...
-                </>
-              ) : (
-                'Verify & Sign In'
-              )}
-            </button>
+              {isLoading ? 'Verifying...' : 'Verify & Sign In'}
+            </Button>
 
             {/* Resend OTP */}
             <div className="text-center">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={handleResendOTP}
                 disabled={isLoading}
-                className="text-sm text-blue-700 hover:text-blue-800 font-semibold disabled:opacity-50 disabled:cursor-not-allowed drop-shadow-sm"
+                className="text-sm text-blue-700 hover:text-blue-800 font-semibold drop-shadow-sm"
               >
                 Didn't receive the code? Resend
-              </button>
+              </Button>
             </div>
           </form>
         )}

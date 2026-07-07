@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { LoadingSpinner } from '@/components/ui';
-import { useAuth } from '../context/AuthContext';
+import { Button, FormField, Input  } from '@/components/ui';
+import { useAuth } from '@/context/AuthContext';
+import { authButtonClass, authInputClass, authInputErrorClass, authLabelClass } from './authStyles';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -119,15 +120,15 @@ const ForgotPassword = () => {
           <>
             {/* Email Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <label htmlFor="email" className="block text-sm font-semibold text-neutral-800 dark:text-slate-200 drop-shadow-sm">
-                  Email address
-                </label>
+              <FormField
+                label={<span className={authLabelClass}>Email address</span>}
+                error={emailError && emailTouched ? emailError : undefined}
+              >
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Mail className={`h-5 w-5 ${emailError && emailTouched ? 'text-red-600' : 'text-neutral-700 dark:text-slate-400'}`} />
                   </div>
-                  <input
+                  <Input
                     id="email"
                     name="email"
                     type="email"
@@ -137,36 +138,15 @@ const ForgotPassword = () => {
                     value={email}
                     onChange={handleEmailChange}
                     onBlur={handleEmailBlur}
-                    className={`block w-full pl-10 pr-3 py-3 bg-white/70 dark:bg-slate-800/50 text-gray-900 dark:text-slate-100 backdrop-blur-md border ${
-                      emailError && emailTouched ? 'border-red-400/60 focus:ring-red-500 focus:border-red-500' : 
-                      'border-white/40 focus:ring-blue-500 focus:border-blue-400'
-                    } rounded-lg placeholder-neutral-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors shadow-inner`}
+                    hasError={Boolean(emailError && emailTouched)}
+                    className={`pl-10 ${authInputClass} ${emailError && emailTouched ? authInputErrorClass : ''}`}
                   />
                 </div>
-                {emailError && emailTouched && (
-                  <div className="bg-red-100/80 backdrop-blur-sm rounded-lg px-3 py-2 mt-1">
-                    <p className="text-red-800 text-sm font-medium flex items-center">
-                      <AlertCircle className="w-4 h-4 mr-1 flex-shrink-0" />
-                      {emailError}
-                    </p>
-                  </div>
-                )}
-              </div>
+              </FormField>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full flex justify-center items-center py-3 px-4 border border-blue-400/50 rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600/90 backdrop-blur-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all transform hover:scale-[1.02]"
-              >
-                {isLoading ? (
-                  <>
-                    <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
-                    Sending reset link...
-                  </>
-                ) : (
-                  'Send Reset Link'
-                )}
-              </button>
+              <Button type="submit" loading={isLoading} className={authButtonClass}>
+                {isLoading ? 'Sending reset link...' : 'Send Reset Link'}
+              </Button>
             </form>
 
             {/* Back to Login */}

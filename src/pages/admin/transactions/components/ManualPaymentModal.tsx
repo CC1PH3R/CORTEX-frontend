@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, DollarSign, User, Phone, Hash, FileText } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import { FormField } from '../../../../components/ui/Form';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { FormField } from '@/components/ui/Form';
 
 export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOpen: boolean; onClose: () => void; onSubmit: (formData: { mpesaCode: string; amount: string; name: string; phone: string; billRefNumber: string }) => Promise<void> }) {
   const [formData, setFormData] = useState({

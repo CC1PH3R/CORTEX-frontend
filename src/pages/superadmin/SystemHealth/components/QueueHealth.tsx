@@ -1,7 +1,7 @@
 import { formatNumber, formatDate } from '@/utils/formatters';
-import { Card, CardHeader, CardBody, StatCard } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { Card, CardHeader, CardBody, StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 
 type QueueHealthData = { queues: { name: string; description: string; health: string; stats: { total: number; active: number; waiting: number; delayed: number; failed: number; completed: number } }[]; redis: { connected: boolean; status: string }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number; healthStatus: string }; alerts?: { severity: string; queue: string; message: string }[]; timestamp?: string };
 

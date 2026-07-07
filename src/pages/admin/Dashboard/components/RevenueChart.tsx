@@ -1,7 +1,7 @@
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { TrendingUp } from 'lucide-react';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import { formatDate, formatCurrency, formatCompactNumber } from '@/utils';
 
 const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; payload: Record<string, unknown> }>; label?: string }) => {

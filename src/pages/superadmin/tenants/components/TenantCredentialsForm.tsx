@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Server, Smartphone, MessageSquare, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { Card, CardBody } from '../../../../components/ui/Card';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
-import Button from '../../../../components/ui/Button/Button';
-import type { TenantCredentialsData } from '../../../../types/models';
+import { Card, CardBody } from '@/components/ui/Card';
+import { FormField, Input, Select } from '@/components/ui/Form';
+import Button from '@/components/ui/Button/Button';
+import type { TenantCredentialsData } from '@/types/models';
 
 const MPESA_ENV_OPTIONS = [
   { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },

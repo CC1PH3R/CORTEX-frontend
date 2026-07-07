@@ -3,16 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { Building2, Search, Filter, Plus, RefreshCw, Edit2, Settings } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@/components/tables';
 
-import { tenantService } from '../../../services/superadmin';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
+import { tenantService } from '@/services/superadmin';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import TenantDetailsModal from './components/TenantDetailsModal';
-import useToast from '../../../hooks/useToast';
+import useToast from '@/hooks/useToast';
 import { Button, Card, CardBody, EmptyState, PageHeader, StatusBadge } from '@/components/ui';
-import { Pagination } from '../../../components/ui/Table';
-import { Input, Select } from '../../../components/ui/Form';
-import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import { Pagination } from '@/components/ui/Table';
+import { Input, Select } from '@/components/ui/Form';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { formatCurrency, formatNumber, formatDate } from '@/utils/formatters';
-import type { Tenant, TenantStatus } from '../../../types/models';
+import type { Tenant, TenantStatus } from '@/types/models';
 
 const TENANT_STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Status' },

@@ -1,9 +1,9 @@
 import { Server, CheckCircle, AlertCircle, Clock, HardDrive } from 'lucide-react';
-import Card from '../../../../components/ui/Card/Card';
-import CardHeader from '../../../../components/ui/Card/CardHeader';
-import CardBody from '../../../../components/ui/Card/CardBody';
-import Badge from '../../../../components/ui/Badge/Badge';
-import Button from '../../../../components/ui/Button/Button';
+import Card from '@/components/ui/Card/Card';
+import CardHeader from '@/components/ui/Card/CardHeader';
+import CardBody from '@/components/ui/Card/CardBody';
+import Badge from '@/components/ui/Badge/Badge';
+import Button from '@/components/ui/Button/Button';
 import { formatDate } from '@/utils';
 
 const SystemHealthCard = ({ health, onViewDetails }: { health?: { status: string; uptime?: string; database?: { status: string; tenants?: number; users?: number; clients?: number }; memory?: { heapUsed: string; heapTotal: string }; timestamp: string }; onViewDetails?: () => void }) => {

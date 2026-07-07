@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Building2, Globe, DollarSign } from 'lucide-react';
-import { validateRequired, validateMinLength, validateNumber } from '../../../../utils/validators';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
+import { validateRequired, validateMinLength, validateNumber } from '@/utils/validators';
+import { FormField, Input, Select } from '@/components/ui/Form';
 
 const SUBSCRIPTION_TIER_OPTIONS = [
   { value: 'basic',      label: 'Basic'      },

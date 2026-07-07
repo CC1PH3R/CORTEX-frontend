@@ -1,8 +1,8 @@
 import { CheckCircle, XCircle, AlertTriangle, Activity, Database, Wifi } from 'lucide-react';
 import { formatNumber } from '@/utils/formatters';
-import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { Card, CardBody, StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 
 const QueueHealthSummary = ({ status, redis, summary, alerts }: { status: string; redis: { connected: boolean; host?: string; port?: number }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number }; alerts?: { severity: string; queue: string; message: string }[] }) => {
   const getStatusIcon = (s: string) => {

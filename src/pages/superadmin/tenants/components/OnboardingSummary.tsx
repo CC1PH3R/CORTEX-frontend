@@ -1,7 +1,7 @@
 import { Building2, User, Server, Smartphone, MessageSquare, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { formatCurrency } from '@/utils/formatters';
-import { Card, CardBody } from '../../../../components/ui/Card';
-import type { TenantCredentialsData } from '../../../../types/models';
+import { Card, CardBody } from '@/components/ui/Card';
+import type { TenantCredentialsData } from '@/types/models';
 
 // Step 4: Review all information before creating tenant
 const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantData: { name: string; displayName: string; subdomain: string; subscriptionTier: string; pricePerClient: number }; adminData: { adminUsername: string; adminEmail: string }; credentialsData: TenantCredentialsData }) => {

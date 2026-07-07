@@ -1,6 +1,6 @@
 import { Activity, CheckCircle, XCircle, Building2 } from 'lucide-react';
 import { formatNumber } from '@/utils/formatters';
-import { StatCard } from '../../../../components/ui/Card';
+import { StatCard } from '@/components/ui/Card';
 
 type AuditStats = { total: number; successful: number; failed: number; uniqueTenants: number };
 type StatColor = 'blue' | 'green' | 'amber' | 'gray' | 'red' | 'purple' | 'orange';

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
-import CreditLedgerService from '../../../../services/admin/creditLedger.service';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { FormField, Input, Textarea } from '../../../../components/ui/Form';
-import { Button } from '../../../../components/ui/Button';
+import CreditLedgerService from '@/services/admin/creditLedger.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { FormField, Input, Textarea } from '@/components/ui/Form';
+import { Button } from '@/components/ui/Button';
 import useToast from '@/hooks/useToast';
 import { formatCurrency } from '@/utils';
 

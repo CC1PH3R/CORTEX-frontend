@@ -2,17 +2,17 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Save, XCircle, Settings, ExternalLink, AlertCircle, Building2, Users, Package, Calendar, Trash2, PauseCircle, PlayCircle } from 'lucide-react';
 
-import { tenantService } from '../../../../services/superadmin';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import useToast from '../../../../hooks/useToast';
-import { StatusBadge } from '../../../../components/ui/Badge';
-import { StatCard } from '../../../../components/ui/Card';
-import Button from '../../../../components/ui/Button/Button';
-import type { Tenant } from '../../../../types/models';
+import { tenantService } from '@/services/superadmin';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import useToast from '@/hooks/useToast';
+import { StatusBadge } from '@/components/ui/Badge';
+import { StatCard } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import type { Tenant } from '@/types/models';
 import { formatCurrency, formatDate } from '@/utils/formatters';
-import { validateRequired, validateMinLength, validateMaxLength, validateNumber } from '../../../../utils/validators';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
+import { validateRequired, validateMinLength, validateMaxLength, validateNumber } from '@/utils/validators';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { FormField, Input, Select } from '@/components/ui/Form';
 
 const SUBSCRIPTION_TIER_OPTIONS = [
   { value: 'basic', label: 'Basic' },

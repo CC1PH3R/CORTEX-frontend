@@ -1,18 +1,18 @@
 import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { analyticsService } from '../../../services/superadmin';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../components/ui/EmptyState';
-import { Card, CardHeader, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
+import { analyticsService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
 import AnalyticsSummaryCard from './components/AnalyticsSummaryCard';
 import TenantGrowthChart from './components/TenantGrowthChart';
 import MetricsGrid from './components/MetricsGrid';
 import { RefreshCw, TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
-import type { PlatformAnalyticsData } from '../../../types/api';
+import type { PlatformAnalyticsData } from '@/types/api';
 import { formatNumber, formatCurrency } from '@/utils/formatters';
-import PageHeader from '../../../components/ui/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 
 type SummaryCard = {
   label: string;

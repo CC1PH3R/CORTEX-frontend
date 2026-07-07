@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Search, Users, CheckSquare, Square } from 'lucide-react';
-import ClientService from '../../../../services/admin/client.service';
-import PackageService from '../../../../services/admin/package.service';
-import useToast from '../../../../hooks/useToast';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import type { Client, Package } from '../../../../types/models';
+import ClientService from '@/services/admin/client.service';
+import PackageService from '@/services/admin/package.service';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import type { Client, Package } from '@/types/models';
 
 type RecipientClient = Client & { package?: Package | null };
 

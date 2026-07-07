@@ -1,7 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { BarChart2 } from 'lucide-react';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import { formatCurrency, formatCompactNumber } from '@/utils';
 
 const COLORS = ['#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];

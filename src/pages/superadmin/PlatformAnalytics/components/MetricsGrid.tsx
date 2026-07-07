@@ -1,6 +1,6 @@
 import { Users, Building2, DollarSign, Activity } from 'lucide-react';
 import { formatNumber, formatCurrency } from '@/utils/formatters';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 
 const MetricsGrid = ({ overview }: { overview: { totalTenants: number; activeTenants: number; suspendedTenants: number; totalClients: number; activeClients: number; monthlyRevenue: number; totalPayments: number; totalUsers: number } }) => {
   const metrics = [

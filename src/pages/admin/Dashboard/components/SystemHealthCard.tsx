@@ -10,9 +10,9 @@ import {
   RefreshCw,
   Calendar,
 } from 'lucide-react';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import Badge from '../../../../components/ui/Badge/Badge';
-import type { AdminSystemHealth } from '../../../../types/api';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Badge from '@/components/ui/Badge/Badge';
+import type { AdminSystemHealth } from '@/types/api';
 import { formatDate } from '@/utils';
 
 const getTimeSince = (timestamp: string) => {

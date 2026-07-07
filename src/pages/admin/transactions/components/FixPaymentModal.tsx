@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { AlertCircle, CheckCircle, User, Package, Phone } from 'lucide-react';
-import ClientService from '../../../../services/admin/client.service';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import { FormField } from '../../../../components/ui/Form';
+import ClientService from '@/services/admin/client.service';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { FormField } from '@/components/ui/Form';
 import { formatCurrency } from '@/utils/formatters';
-import type { Client, Payment } from '../../../../types/models';
+import type { Client, Payment } from '@/types/models';
 
 type PaymentForFix = Pick<Payment, 'id' | 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'phone'>;
 type PreviewClient = Client & { package?: { displayName?: string | null; profileName?: string } | null };

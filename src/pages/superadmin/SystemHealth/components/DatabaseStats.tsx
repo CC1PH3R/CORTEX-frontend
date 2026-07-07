@@ -1,5 +1,5 @@
 import { Database } from 'lucide-react';
-import { Card, CardHeader, CardBody, StatCard } from '../../../../components/ui/Card';
+import { Card, CardHeader, CardBody, StatCard } from '@/components/ui/Card';
 
 const DatabaseStats = ({ data }: { data?: { tables?: Record<string, number>; total: number } }) => {
   if (!data) {

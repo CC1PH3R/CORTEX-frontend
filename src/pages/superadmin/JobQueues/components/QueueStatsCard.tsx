@@ -1,8 +1,8 @@
 import { Activity, CheckCircle, AlertTriangle, XCircle, Clock, Loader } from 'lucide-react';
 import { formatNumber } from '@/utils/formatters';
-import { Card, CardBody } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { Card, CardBody } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 import type { ReactNode } from 'react';
 
 const HEALTH_VARIANT = {

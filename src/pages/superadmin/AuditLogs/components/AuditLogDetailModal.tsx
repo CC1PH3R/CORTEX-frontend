@@ -1,6 +1,6 @@
 import { Calendar, User, MapPin, Monitor, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import type { AuditLog } from '../../../../types/models';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
+import type { AuditLog } from '@/types/models';
 import { formatDate } from '@/utils';
 
 type AuditLogWithRelations = AuditLog & {

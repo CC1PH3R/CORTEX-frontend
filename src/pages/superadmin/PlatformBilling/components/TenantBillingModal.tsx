@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Calendar, TrendingUp, Users, CheckCircle } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@/components/tables';
-import { billingService } from '../../../../services/superadmin';
-import useToast from '../../../../hooks/useToast';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { billingService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardBody, StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
 import { formatCurrency, formatDate } from '@/utils/formatters';
-import Button from '../../../../components/ui/Button/Button';
+import Button from '@/components/ui/Button/Button';
 
 type TenantBillingHistoryRow = {
   id: number;

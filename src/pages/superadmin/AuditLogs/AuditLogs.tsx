@@ -1,16 +1,16 @@
 import { useState, useEffect } from 'react';
-import { auditService } from '../../../services/superadmin';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import EmptyState from '../../../components/ui/EmptyState';
-import { Card, CardBody } from '../../../components/ui/Card';
-import { Pagination } from '../../../components/ui/Table';
-import Button from '../../../components/ui/Button/Button';
+import { auditService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import EmptyState from '@/components/ui/EmptyState';
+import { Card, CardBody } from '@/components/ui/Card';
+import { Pagination } from '@/components/ui/Table';
+import Button from '@/components/ui/Button/Button';
 import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
-import type { AuditLog } from '../../../types/models';
-import PageHeader from '../../../components/ui/PageHeader';
+import type { AuditLog } from '@/types/models';
+import PageHeader from '@/components/ui/PageHeader';
 
 type AuditLogWithRelations = AuditLog & {
   user?: { username: string; email: string; id: number } | null;

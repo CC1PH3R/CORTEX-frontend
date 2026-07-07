@@ -3,11 +3,11 @@ import { ArrowLeft, ArrowRight, Send, CheckCircle, Users, MessageSquare, Eye, Al
 import { useNavigate } from 'react-router-dom';
 import RecipientSelector from './components/RecipientSelector';
 import MessageComposer from './components/MessageComposer';
-import BulkSMSService from '../../../services/admin/bulkSms.service';
-import useToast from '../../../hooks/useToast';
+import BulkSMSService from '@/services/admin/bulkSms.service';
+import useToast from '@/hooks/useToast';
 import { Button, FormField, LoadingSpinner, PageHeader } from '@/components/ui';
 import { formatCurrency } from '@/utils';
-import type { SMSTemplate } from '../../../types/models';
+import type { SMSTemplate } from '@/types/models';
 
 type CampaignSummary = {
   name: string;

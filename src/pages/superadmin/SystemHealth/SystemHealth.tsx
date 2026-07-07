@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { RefreshCw, AlertCircle, Server } from 'lucide-react';
-import systemService from '../../../services/superadmin/system.service';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { Card, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
+import systemService from '@/services/superadmin/system.service';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Card, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
 import DatabaseStats from './components/DatabaseStats';
 import ServiceStatus from './components/ServiceStatus';
 import JobsStatus from './components/JobsStatus';
 import QueueHealth from './components/QueueHealth';
-import PageHeader from '../../../components/ui/PageHeader';
+import PageHeader from '@/components/ui/PageHeader';
 
 type HealthData = { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string };
 type JobsData = { status: string; paymentReconciliation?: { lastActivity: string; processedLast5Min: number }; subscriptionExpiry?: { lastActivity: string; processedLastHour: number } };

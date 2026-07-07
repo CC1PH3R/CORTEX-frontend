@@ -1,7 +1,7 @@
 import { CheckCircle, XCircle, Cpu } from 'lucide-react';
 import { formatNumber, formatDate } from '@/utils/formatters';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
 
 const ServiceStatus = ({ data }: { data?: { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string } }) => {
   const getStatusVariant = (status: string | undefined) => {

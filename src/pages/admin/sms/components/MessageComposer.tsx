@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { MessageSquare, Sparkles, Type, AlertCircle } from 'lucide-react';
-import BulkSMSService from '../../../../services/admin/bulkSms.service';
-import useToast from '../../../../hooks/useToast';
-import { FormField } from '../../../../components/ui/Form';
-import type { SMSTemplate } from '../../../../types/models';
+import BulkSMSService from '@/services/admin/bulkSms.service';
+import useToast from '@/hooks/useToast';
+import { FormField } from '@/components/ui/Form';
+import type { SMSTemplate } from '@/types/models';
 
 export default function MessageComposer({ 
   message, 

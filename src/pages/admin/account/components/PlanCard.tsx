@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Crown, Check, X, Zap, ArrowRight } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
 import { formatCurrency } from '@/utils';
-import { TIER_LABELS, TIER_PRICES, TIER_CONFIG, VALID_TIERS, type TierName } from '../../../../utils/tierConfig';
+import { TIER_LABELS, TIER_PRICES, TIER_CONFIG, VALID_TIERS, type TierName } from '@/utils/tierConfig';
 
 // Website-aligned Basic features (always available on Basic and above)
 const BASIC_FEATURES = [

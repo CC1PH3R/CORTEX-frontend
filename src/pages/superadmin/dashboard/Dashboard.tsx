@@ -2,18 +2,18 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Users, DollarSign, TrendingUp, AlertCircle, Activity, Database } from 'lucide-react';
 
-import { analyticsService, systemService, billingService } from '../../../services/superadmin';
-import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { Card, CardHeader, CardBody, StatCard } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
-import PageHeader from '../../../components/ui/PageHeader';
+import { analyticsService, systemService, billingService } from '@/services/superadmin';
+import useToast from '@/hooks/useToast';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Card, CardHeader, CardBody, StatCard } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import PageHeader from '@/components/ui/PageHeader';
 
 import SystemHealthCard from './components/SystemHealthCard';
 import TenantActivityTable from './components/TenantActivityTable';
 import RevenueTrendChart from './components/RevenueTrendChart';
 import { formatCurrency } from '@/utils/formatters';
-import type { PlatformMetrics, SuperAdminSystemHealth, BillingOverviewData } from '../../../types/api';
+import type { PlatformMetrics, SuperAdminSystemHealth, BillingOverviewData } from '@/types/api';
 
 const DB_ROWS: { label: string; key: keyof PlatformMetrics }[] = [
   { label: 'Tenants',  key: 'totalTenants'  },

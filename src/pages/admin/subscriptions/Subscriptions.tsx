@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { RefreshCw, Calendar } from 'lucide-react';
-import PageHeader from '../../../components/ui/PageHeader';
-import SubscriptionService from '../../../services/admin/subscription.service';
+import PageHeader from '@/components/ui/PageHeader';
+import SubscriptionService from '@/services/admin/subscription.service';
 import SubscriptionTable from './components/SubscriptionTable';
-import { Button } from '../../../components/ui/Button';
-import { StatCard } from '../../../components/ui/Card';
-import useToast from '../../../hooks/useToast';
-import type { Subscription } from '../../../types/models';
+import { Button } from '@/components/ui/Button';
+import { StatCard } from '@/components/ui/Card';
+import useToast from '@/hooks/useToast';
+import type { Subscription } from '@/types/models';
 
 export default function Subscriptions() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);

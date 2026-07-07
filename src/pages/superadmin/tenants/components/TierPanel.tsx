@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Crown, Save } from 'lucide-react';
-import { tenantService } from '../../../../services/superadmin';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-import Button from '../../../../components/ui/Button/Button';
-import { FormField, Input, Select } from '../../../../components/ui/Form';
-import useToast from '../../../../hooks/useToast';
+import { tenantService } from '@/services/superadmin';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
+import { FormField, Input, Select } from '@/components/ui/Form';
+import useToast from '@/hooks/useToast';
 import { formatCurrency } from '@/utils';
-import { VALID_TIERS, TIER_LABELS, TIER_PRICES, type TierName } from '../../../../utils/tierConfig';
+import { VALID_TIERS, TIER_LABELS, TIER_PRICES, type TierName } from '@/utils/tierConfig';
 
 const TIER_OPTIONS = VALID_TIERS.map(t => ({
   value: t,

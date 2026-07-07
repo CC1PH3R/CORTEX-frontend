@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Building2, User, Settings } from 'lucide-react';
 
-import { tenantService } from '../../../services/superadmin';
+import { tenantService } from '@/services/superadmin';
 import TenantBasicForm from './components/TenantBasicForm';
 import TenantAdminForm from './components/TenantAdminForm';
 import TenantCredentialsForm from './components/TenantCredentialsForm';
 import OnboardingSummary from './components/OnboardingSummary';
-import useToast from '../../../hooks/useToast';
-import type { TenantCredentialsData } from '../../../types/models';
-import { Card, CardBody } from '../../../components/ui/Card';
-import Button from '../../../components/ui/Button/Button';
+import useToast from '@/hooks/useToast';
+import type { TenantCredentialsData } from '@/types/models';
+import { Card, CardBody } from '@/components/ui/Card';
+import Button from '@/components/ui/Button/Button';
 
 // TenantOnboarding Page 
 // Multi-step wizard for creating and configuring new tenants

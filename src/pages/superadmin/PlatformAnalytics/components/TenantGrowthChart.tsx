@@ -2,7 +2,7 @@ import { TrendingUp } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
-import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import { formatDate } from '@/utils';
 
 type GrowthItem = { createdAt: string; _count: number };

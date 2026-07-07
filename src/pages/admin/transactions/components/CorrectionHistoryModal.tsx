@@ -1,8 +1,8 @@
 import { History, User, Clock, FileText } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
-import { Button } from '../../../../components/ui/Button';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { formatDate, formatCurrency } from '@/utils/formatters';
-import type { Payment, PaymentCorrection } from '../../../../types/models';
+import type { Payment, PaymentCorrection } from '@/types/models';
 
 type PaymentForHistory = Pick<Payment, 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'correctedBillRefNumber'>;
 type PaymentCorrectionWithUser = PaymentCorrection & { corrector?: { username: string; email: string } };
