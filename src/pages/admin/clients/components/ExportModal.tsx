@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from '@/components/ui';
 import { useToast } from '@/hooks';
+import { downloadCsv } from '@/utils';
 
 const EXPORT_FIELD_CONFIG = [
   { key: 'account', label: 'Account', description: 'Mikrotik account ID' },
@@ -41,7 +42,7 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: { isOp
     }
 
     try {
-      const headers = [];
+      const headers: string[] = [];
       if (exportFields.account) headers.push('Account');
       if (exportFields.username) headers.push('Username');
       if (exportFields.phone) headers.push('Phone');
@@ -49,27 +50,20 @@ export default function ExportModal({ isOpen, onClose, filteredClients }: { isOp
       if (exportFields.package) headers.push('Package');
 
       const rows = filteredClients.map((client) => {
-        const row = [];
-        if (exportFields.account) row.push(`"${client.account}"`);
-        if (exportFields.username) row.push(`"${client.username || 'N/A'}"`);
-        if (exportFields.phone) row.push(`"${client.phone || 'N/A'}"`);
-        if (exportFields.location) row.push(`"${client.location || 'N/A'}"`);
-        if (exportFields.package) row.push(`"${getPackageDisplayName(client.package)}"`);
-        return row.join(',');
+        const row: string[] = [];
+        if (exportFields.account) row.push(client.account);
+        if (exportFields.username) row.push(client.username || 'N/A');
+        if (exportFields.phone) row.push(client.phone || 'N/A');
+        if (exportFields.location) row.push(client.location || 'N/A');
+        if (exportFields.package) row.push(getPackageDisplayName(client.package));
+        return row;
       });
 
-      const csvContent = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      const url = URL.createObjectURL(blob);
-      
-      link.setAttribute('href', url);
-      link.setAttribute('download', `clients_export_${new Date().toISOString().split('T')[0]}.csv`);
-      link.style.visibility = 'hidden';
-      
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      downloadCsv(
+        `clients_export_${new Date().toISOString().split('T')[0]}.csv`,
+        headers,
+        rows
+      );
 
       toast.success(`Exported ${filteredClients.length} clients successfully`);
       onClose();
