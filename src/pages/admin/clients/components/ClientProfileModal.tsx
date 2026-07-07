@@ -3,6 +3,7 @@ import { User, Package as PackageIcon, Wifi, Clock, DollarSign, Trash2 } from 'l
 import { Button, ConfirmDialog, LoadingSpinner, Modal, ModalFooter, ModalHeader } from '@/components/ui';
 import ClientService from '@/services/admin/client.service';
 import type { Client } from '@/types/models';
+import { formatCurrency, formatDate } from '@/utils';
 import BalanceTab from './BalanceTab';
 import GraceTab from './GraceTab';
 import SubscriptionsTab from './SubscriptionsTab';
@@ -116,7 +117,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                   </p>
                   {client.package && (
                     <p className="text-sm text-gray-600 dark:text-slate-400">
-                      {client.package.speed}Mbps • KES {client.package.price}/month
+                      {client.package.speed}Mbps • {formatCurrency(client.package.price)}/month
                     </p>
                   )}
                 </div>
@@ -152,7 +153,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                     <h3 className="font-semibold text-gray-900 dark:text-slate-100">Credit Balance</h3>
                   </div>
                   <p className="text-lg font-bold text-gray-900 dark:text-slate-100">
-                    KES {(client.creditBalance || 0).toFixed(2)}
+                    {formatCurrency(client.creditBalance || 0)}
                   </p>
                   {client.creditBalance > 0 && (
                     <p className="text-xs text-green-600">Available for renewal</p>
@@ -169,7 +170,7 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                     <>
                       <p className="text-sm font-medium text-gray-900 dark:text-slate-100">Active</p>
                       <p className="text-xs text-gray-600 dark:text-slate-400">
-                        Expires: {new Date(activeSubscription.endDate).toLocaleDateString()}
+                        Expires: {formatDate(activeSubscription.endDate, 'short')}
                       </p>
                     </>
                   ) : (
@@ -189,13 +190,13 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
                   <div>
                     <span className="text-gray-600 dark:text-slate-400">Created:</span>
                     <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
-                      {new Date(client.createdAt).toLocaleDateString()}
+                      {formatDate(client.createdAt, 'short')}
                     </span>
                   </div>
                   <div>
                     <span className="text-gray-600 dark:text-slate-400">Last Sync:</span>
                     <span className="ml-2 font-medium text-gray-900 dark:text-slate-100">
-                      {client.lastSync ? new Date(client.lastSync).toLocaleDateString() : 'Never'}
+                      {client.lastSync ? formatDate(client.lastSync, 'short') : 'Never'}
                     </span>
                   </div>
                 </div>

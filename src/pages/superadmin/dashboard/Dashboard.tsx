@@ -12,6 +12,7 @@ import PageHeader from '../../../components/ui/PageHeader';
 import SystemHealthCard from './components/SystemHealthCard';
 import TenantActivityTable from './components/TenantActivityTable';
 import RevenueTrendChart from './components/RevenueTrendChart';
+import { formatCurrency } from '@/utils/formatters';
 import type { PlatformMetrics, SuperAdminSystemHealth, BillingOverviewData } from '../../../types/api';
 
 const DB_ROWS: { label: string; key: keyof PlatformMetrics }[] = [
@@ -149,7 +150,7 @@ const Dashboard = () => {
         <div className="cursor-pointer" onClick={() => navigate('/superadmin/billing')}>
           <StatCard
             label="Monthly Revenue"
-            value={`KES ${(billingOverview?.summary?.totalRevenue || 0).toLocaleString()}`}
+            value={formatCurrency(billingOverview?.summary?.totalRevenue || 0, 'KSH', 0)}
             subLabel="This month"
             icon={<DollarSign size={24} />}
             color="amber"

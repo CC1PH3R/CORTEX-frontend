@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ArrowLeft, ShieldCheck } from 'lucide-react';
-import OTPInput from '../components/ui/OTPInput';
-import LegalAcceptanceModal from '../components/legal/LegalAcceptanceModal';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { LoadingSpinner } from '@/components/ui';
+import OTPInput from '@/components/ui/OTPInput';
+import LegalAcceptanceModal from '@/components/legal/LegalAcceptanceModal';
 
 const Login = () => {
   const location = useLocation();
@@ -299,7 +300,7 @@ const Login = () => {
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="animate-spin -ml-1 mr-2 h-4 w-4" />
+                  <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
                   Sending verification code...
                 </>
               ) : (
@@ -345,7 +346,7 @@ const Login = () => {
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="animate-spin -ml-1 mr-2 h-4 w-4" />
+                  <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
                   Verifying...
                 </>
               ) : (

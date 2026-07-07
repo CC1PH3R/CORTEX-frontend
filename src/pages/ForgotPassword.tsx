@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, ArrowLeft, Loader2, AlertCircle, CheckCircle2, Lock } from 'lucide-react';
+import { Mail, ArrowLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { LoadingSpinner } from '@/components/ui';
 import { useAuth } from '../context/AuthContext';
 
 const ForgotPassword = () => {
@@ -159,7 +160,7 @@ const ForgotPassword = () => {
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="animate-spin -ml-1 mr-2 h-4 w-4" />
+                    <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
                     Sending reset link...
                   </>
                 ) : (

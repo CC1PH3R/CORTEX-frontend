@@ -4,7 +4,8 @@ import CreditLedgerService from '../../../../services/admin/creditLedger.service
 import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
 import { FormField, Input, Textarea } from '../../../../components/ui/Form';
 import { Button } from '../../../../components/ui/Button';
-import useToast from '../../../../hooks/useToast';
+import useToast from '@/hooks/useToast';
+import { formatCurrency } from '@/utils';
 
 export default function BalanceAdjustmentModal({ clientId, clientName, currentBalance, onClose, onSuccess }: { clientId: number; clientName?: string; currentBalance: number; onClose: () => void; onSuccess: () => Promise<void> }) {
   const [formData, setFormData] = useState({ amount: '', reason: '' });
@@ -62,13 +63,13 @@ export default function BalanceAdjustmentModal({ clientId, clientName, currentBa
 
       <div className="px-6 py-3 bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
         <span className="text-sm text-gray-600 dark:text-slate-400">Current Balance</span>
-        <span className="text-base font-bold text-gray-900 dark:text-slate-100">KES {currentBalance?.toFixed(2)}</span>
+        <span className="text-base font-bold text-gray-900 dark:text-slate-100">{formatCurrency(currentBalance)}</span>
       </div>
 
       <ModalBody>
         <form id="balance-adjustment-form" onSubmit={handleSubmit} className="space-y-4">
           {/* Amount */}
-          <FormField label="Amount to Deduct (KES)" required>
+          <FormField label="Amount to Deduct (KSH)" required>
             <Input
               type="number"
               min="0.01"
@@ -100,7 +101,7 @@ export default function BalanceAdjustmentModal({ clientId, clientName, currentBa
             }`}>
               {willBeNegative && <AlertCircle size={15} className="mt-0.5 shrink-0" />}
               <div>
-                <p className="font-medium">New Balance: KES {calculated.toFixed(2)}</p>
+                <p className="font-medium">New Balance: {formatCurrency(calculated)}</p>
                 {willBeNegative && <p className="text-xs mt-0.5">Deduction would result in negative balance</p>}
               </div>
             </div>

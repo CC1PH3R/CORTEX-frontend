@@ -6,8 +6,10 @@ import { Badge } from '../../../../components/ui/Badge';
 import Button from '../../../../components/ui/Button/Button';
 import EmptyState from '../../../../components/ui/EmptyState';
 import { Card } from '../../../../components/ui/Card';
+import { LoadingSpinner } from '@/components/ui';
 import type { AuditLog } from '../../../../types/models';
 import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
+import { formatDate } from '@/utils';
 
 const EVENT_TYPE_VARIANT_MAP = {
   LOGIN_SUCCESS:       'success',
@@ -31,19 +33,6 @@ type AuditLogWithRelations = AuditLog & {
 const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loading?: boolean }) => {
   const [selectedLog, setSelectedLog] = useState<AuditLogWithRelations | null>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
-
-  // Format timestamp
-  const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    });
-  };
 
   // Format event type for display
   const formatEventType = (eventType: string) => {
@@ -90,7 +79,7 @@ const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loadi
                   className={`transition-colors ${!log.success ? 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30' : 'hover:bg-gray-50 dark:hover:bg-slate-700'}`}
                 >
                   <TableCell className="whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
-                    {formatTimestamp(log.createdAt)}
+                    {formatDate(log.createdAt, 'timestamp')}
                   </TableCell>
 
                   <TableCell className="whitespace-nowrap">
@@ -158,7 +147,7 @@ const AuditLogTable = ({ logs, loading }: { logs: AuditLogWithRelations[]; loadi
 
         {loading && logs.length > 0 && (
           <div className="absolute inset-0 bg-white dark:bg-slate-800 bg-opacity-75 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" />
+            <LoadingSpinner inline size="md" />
           </div>
         )}
       </Card>

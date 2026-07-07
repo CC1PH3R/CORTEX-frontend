@@ -5,6 +5,7 @@ import {
 } from '../../../../components/ui/Table';
 import StatusBadge from '../../../../components/ui/Badge/StatusBadge';
 import EmptyState from '../../../../components/ui/EmptyState';
+import { formatNumber, formatCurrency } from '@/utils/formatters';
 import Button from '../../../../components/ui/Button/Button';
 
 // Extend StatusBadge with tenant-specific statuses not in the default map
@@ -65,18 +66,18 @@ const TenantActivityTable = ({ tenants }: { tenants?: { tenantId: number; tenant
 
                 {/* Active Clients */}
                 <TableCell align="right">
-                  <span className="font-medium">{tenant.activeClients.toLocaleString()}</span>
+                  <span className="font-medium">{formatNumber(tenant.activeClients)}</span>
                 </TableCell>
 
                 {/* Price Per Client */}
                 <TableCell align="right">
-                  KES {tenant.pricePerClient.toLocaleString()}
+                  {formatCurrency(tenant.pricePerClient, 'KSH', 0)}
                 </TableCell>
 
                 {/* Monthly Revenue + Trend */}
                 <TableCell align="right">
                   <div className="flex items-center justify-end gap-2">
-                    <span className="font-medium">KES {tenant.monthlyAmount.toLocaleString()}</span>
+                    <span className="font-medium">{formatCurrency(tenant.monthlyAmount, 'KSH', 0)}</span>
                     {trend && (
                       <div className={`flex items-center gap-1 text-xs ${
                         parseFloat(trend) > 0 ? 'text-green-600' : 'text-red-600'

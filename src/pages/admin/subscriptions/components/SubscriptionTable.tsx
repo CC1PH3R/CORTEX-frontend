@@ -8,7 +8,7 @@ import EmptyState from '../../../../components/ui/EmptyState';
 import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
 import useSearch from '../../../../hooks/useSearch';
-import { formatDate, getDaysRemaining } from '../../../../utils/formatters';
+import { formatDate, getDaysRemaining } from '@/utils/formatters';
 import ReconciliationService from '../../../../services/admin/reconciliation.service';
 import useToast from '../../../../hooks/useToast';
 
@@ -241,10 +241,10 @@ paginatedData.map((sub: Subscription) => {
                         <Button
                           size="sm"
                           variant="secondary"
-                          disabled={retryingIds.has(sub.id)}
+                          loading={retryingIds.has(sub.id)}
+                          icon={<RotateCcw size={14} />}
                           onClick={() => handleRetryActivation(sub.id)}
                         >
-                          <RotateCcw size={14} className={retryingIds.has(sub.id) ? 'animate-spin' : ''} />
                           Retry
                         </Button>
                       )}

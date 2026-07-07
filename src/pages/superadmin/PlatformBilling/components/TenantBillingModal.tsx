@@ -8,6 +8,7 @@ import { Card, CardBody, StatCard } from '../../../../components/ui/Card';
 import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
 import { Badge } from '../../../../components/ui/Badge';
 import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { formatCurrency, formatDate } from '@/utils/formatters';
 import Button from '../../../../components/ui/Button/Button';
 
 type TenantBillingHistoryRow = {
@@ -63,14 +64,6 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
     setMarkingId(null);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
-  };
-
   return (
     <Modal isOpen={!!tenant} onClose={onClose} size="lg">
       {/* Header */}
@@ -97,13 +90,13 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                 />
                 <StatCard
                   label="Price per Client"
-                  value={`KSH ${detailedBilling.tenant.pricePerClient}`}
+                  value={formatCurrency(detailedBilling.tenant.pricePerClient, 'KSH', 0)}
                   color="green"
                   icon={<TrendingUp size={20} />}
                 />
                 <StatCard
                   label="Estimated Revenue"
-                  value={`KSH ${detailedBilling.currentMonth.estimatedRevenue.toLocaleString()}`}
+                  value={formatCurrency(detailedBilling.currentMonth.estimatedRevenue, 'KSH', 0)}
                   color="purple"
                   icon={<Calendar size={20} />}
                 />
@@ -130,11 +123,11 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
                         <TableBody>
                           {detailedBilling.history.map((cycle) => (
                             <TableRow key={cycle.id} className="hover:bg-gray-50 dark:hover:bg-slate-700">
-                              <TableCell>{formatDate(cycle.startDate)} - {formatDate(cycle.endDate)}</TableCell>
+                              <TableCell>{formatDate(cycle.startDate, 'short')} - {formatDate(cycle.endDate, 'short')}</TableCell>
                               <TableCell align="right">{cycle.activeClients}</TableCell>
-                              <TableCell align="right">KSH {cycle.pricePerClient}</TableCell>
+                              <TableCell align="right">{formatCurrency(cycle.pricePerClient, 'KSH', 0)}</TableCell>
                               <TableCell align="right" className="font-semibold">
-                                KSH {cycle.totalAmount.toLocaleString()}
+                                {formatCurrency(cycle.totalAmount, 'KSH', 0)}
                               </TableCell>
                               <TableCell align="center">
                                 <Badge variant={cycle.status === 'FINALIZED' ? 'success' : 'warning'}>

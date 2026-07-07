@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { Lock, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
+import { Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { LoadingSpinner } from '@/components/ui';
 import { useAuth } from '../context/AuthContext';
 
 const ResetPassword = () => {
@@ -159,8 +160,7 @@ const ResetPassword = () => {
           />
         </div>
         <div className="text-center relative z-10">
-          <Loader2 className="h-12 w-12 text-blue-600 animate-spin mx-auto mb-4" />
-          <p className="text-neutral-900 dark:text-white font-medium drop-shadow-sm">Verifying reset link...</p>
+          <LoadingSpinner size="lg" message="Verifying reset link..." />
         </div>
       </div>
     );
@@ -357,7 +357,7 @@ const ResetPassword = () => {
           >
             {isResetting ? (
               <>
-                <Loader2 className="animate-spin -ml-1 mr-2 h-4 w-4" />
+                <LoadingSpinner inline size="sm" className="-ml-1 mr-2" />
                 Resetting password...
               </>
             ) : (

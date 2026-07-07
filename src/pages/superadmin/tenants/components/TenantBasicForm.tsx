@@ -185,7 +185,7 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
 
       {/* Price Per Client */}
       <FormField
-        label="Price per Client (KES)"
+        label="Price per Client (KSH)"
         required
         error={errors.pricePerClient}
         helperText={!errors.pricePerClient ? 'Monthly charge per active client (what tenant pays you)' : undefined}

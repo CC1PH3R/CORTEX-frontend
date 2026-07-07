@@ -39,6 +39,24 @@ export const formatDate = (date: string | Date | null | undefined, format = 'ful
           month: '2-digit',
           day: '2-digit'
         });
+
+      case 'dayMonth':
+        return dateObj.toLocaleDateString('en-US', {
+          month: 'short',
+          day: '2-digit'
+        });
+
+      case 'monthYear':
+        return dateObj.toLocaleDateString('en-US', {
+          month: 'short',
+          year: '2-digit'
+        });
+
+      case 'chart':
+        return dateObj.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric'
+        });
       
       case 'relative':
         return formatRelativeTime(dateObj);
@@ -68,14 +86,29 @@ export const formatRelativeTime = (date: Date): string => {
 };
 
 export const formatCurrency = (amount: number | null | undefined, currency = 'KSH', decimals = 2): string => {
-  if (amount === null || amount === undefined) return currency === 'KSH' ? 'KSh 0.00' : '0.00';
+  if (amount === null || amount === undefined) {
+    return decimals > 0 ? 'KSH 0.00' : 'KSH 0';
+  }
   
   const formattedAmount = Number(amount).toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals
   });
 
-  return currency === 'KSH' ? `KSh ${formattedAmount}` : `${currency} ${formattedAmount}`;
+  if (currency === 'KSH') {
+    return `KSH ${formattedAmount}`;
+  }
+
+  return `${currency} ${formattedAmount}`;
+};
+
+export const formatCompactNumber = (number: number | null | undefined): string => {
+  if (number === null || number === undefined) return '0';
+
+  const value = Number(number);
+  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
+  return formatNumber(value, 0);
 };
 
 export const formatNumber = (number: number | null | undefined, decimals = 0): string => {

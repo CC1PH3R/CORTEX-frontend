@@ -8,7 +8,7 @@ import SkeletonTableRows from '../../../../components/ui/Table/SkeletonTableRows
 import useSearch from '../../../../hooks/useSearch';
 import useSorting from '../../../../hooks/useSorting';
 import usePagination from '../../../../hooks/usePagination';
-import { formatDate } from '../../../../utils/formatters';
+import { formatDate, formatCurrency } from '@/utils/formatters';
 import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
 import type { ReactNode } from 'react';
 
@@ -180,7 +180,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
                     {txn.mpesaCode}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-slate-100">
-                    KES {txn.amount.toLocaleString()}
+                    {formatCurrency(txn.amount)}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
                     <div className="space-y-1">

@@ -121,8 +121,7 @@ export default function Subscriptions() {
         color="emerald"
         icon={<Calendar size={20} />}
         actions={
-          <Button onClick={handleRefresh} disabled={refreshing}>
-            <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
+          <Button onClick={handleRefresh} loading={refreshing} icon={<RefreshCw size={16} />}>
             Refresh
           </Button>
         }

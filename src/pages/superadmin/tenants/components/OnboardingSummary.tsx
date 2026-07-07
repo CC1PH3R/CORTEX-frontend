@@ -1,4 +1,5 @@
 import { Building2, User, Server, Smartphone, MessageSquare, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { formatCurrency } from '@/utils/formatters';
 import { Card, CardBody } from '../../../../components/ui/Card';
 import type { TenantCredentialsData } from '../../../../types/models';
 
@@ -61,7 +62,7 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
           <div>
             <p className="text-sm text-gray-600 dark:text-slate-400">Price per Client</p>
             <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
-              KES {tenantData.pricePerClient.toLocaleString()}
+              {formatCurrency(tenantData.pricePerClient, 'KSH', 0)}
             </p>
           </div>
         </div>

@@ -7,16 +7,20 @@ interface LoadingSpinnerProps {
   size?: SpinnerSize;
   variant?: SpinnerVariant;
   text?: string;
+  message?: string;
   fullScreen?: boolean;
   className?: string;
+  inline?: boolean;
 }
 
 export default function LoadingSpinner({
   size = 'md',
   variant = 'primary',
   text,
+  message,
   fullScreen = false,
-  className = ''
+  className = '',
+  inline = false,
 }: LoadingSpinnerProps) {
   const sizeStyles: Record<SpinnerSize, string> = {
     sm: 'w-4 h-4',
@@ -31,14 +35,24 @@ export default function LoadingSpinner({
     white: 'text-white'
   };
 
+  const displayText = message ?? text;
+
+  const spinnerIcon = (
+    <Loader2
+      className={`animate-spin ${sizeStyles[size]} ${variantStyles[variant]}`}
+    />
+  );
+
+  if (inline) {
+    return spinnerIcon;
+  }
+
   const spinner = (
     <div className={`flex flex-col items-center justify-center gap-3 ${className}`}>
-      <Loader2 
-        className={`animate-spin ${sizeStyles[size]} ${variantStyles[variant]}`}
-      />
-      {text && (
+      {spinnerIcon}
+      {displayText && (
         <p className={`text-sm ${variant === 'white' ? 'text-white' : 'text-gray-600 dark:text-slate-400'}`}>
-          {text}
+          {displayText}
         </p>
       )}
     </div>

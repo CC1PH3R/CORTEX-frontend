@@ -84,7 +84,7 @@ const AuditLogs = () => {
         actions={
           <Button
             variant="primary"
-            icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+            icon={<RefreshCw size={16} />}
             onClick={handleRefresh}
             loading={loading}
           >

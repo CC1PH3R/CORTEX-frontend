@@ -1,6 +1,6 @@
 import { DollarSign, Users, Calendar } from 'lucide-react';
-import { StatCard } from '../../../../components/ui/Card';
-import { formatDate } from '../../../../utils/formatters';
+import { StatCard } from '@/components/ui/Card';
+import { formatCurrency, formatDate } from '@/utils';
 
 const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; period: { month: string; start: string; end: string }; activeClients: number; pricePerClient: number; totalAmount: number; finalizedAt?: string }; loading?: boolean }) => {
   if (loading) {
@@ -41,13 +41,13 @@ const CurrentBillingCard = ({ billing, loading }: { billing?: { status: string; 
         />
         <StatCard
           label="Per Client"
-          value={`KES ${billing.pricePerClient}`}
+          value={formatCurrency(billing.pricePerClient)}
           color="gray"
           icon={<DollarSign className="w-4 h-4" />}
         />
         <StatCard
           label="Total Amount"
-          value={`KES ${billing.totalAmount?.toLocaleString()}`}
+          value={formatCurrency(billing.totalAmount)}
           color="green"
           icon={<DollarSign className="w-4 h-4" />}
         />

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { User, Phone, Lock, Package as PackageIcon } from 'lucide-react';
 import { Button, FormField, Modal, ModalBody, ModalHeader } from '@/components/ui';
 import { useToast } from '@/hooks';
+import { formatCurrency } from '@/utils';
 import ClientService from '@/services/admin/client.service';
 import PackageService from '@/services/admin/package.service';
 import type { CreateClientRequest } from '@/types/api';
@@ -443,7 +444,7 @@ export default function ClientForm({ isOpen = false, client = null, onClose, onS
                 <option value="">Select a package</option>
                 {packages.map((pkg) => (
                   <option key={pkg.id} value={pkg.id}>
-                    {pkg.displayName || pkg.profileName || 'Unknown Package'} | {pkg.speed}Mbps - Ksh {pkg.price}
+                    {pkg.displayName || pkg.profileName || 'Unknown Package'} | {pkg.speed}Mbps - {formatCurrency(pkg.price, 'KSH', 0)}
                   </option>
                 ))}
               </select>

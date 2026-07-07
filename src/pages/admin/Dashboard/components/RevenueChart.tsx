@@ -2,27 +2,16 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { TrendingUp } from 'lucide-react';
 import EmptyState from '../../../../components/ui/EmptyState';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
-
-const formatShortDate = (dateStr: string) => {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('en-KE', { month: 'short', day: 'numeric' });
-};
-
-const formatKES = (value: number) => {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(0)}K`;
-  return String(value);
-};
+import { formatDate, formatCurrency, formatCompactNumber } from '@/utils';
 
 const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ value: number; payload: Record<string, unknown> }>; label?: string }) => {
   if (!active || !payload?.length) return null;
   const revenue = payload[0].value;
   return (
     <div className="bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg shadow-lg px-3 py-2 text-sm">
-      <p className="text-gray-500 dark:text-slate-400 text-xs mb-1">{formatShortDate(label ?? '')}</p>
+      <p className="text-gray-500 dark:text-slate-400 text-xs mb-1">{formatDate(label ?? '', 'chart')}</p>
       <p className="font-semibold text-sky-700 dark:text-sky-400">
-        KES {revenue.toLocaleString('en-KE')}
+        {formatCurrency(revenue, 'KSH', 0)}
       </p>
     </div>
   );
@@ -77,14 +66,14 @@ const RevenueChart = ({ data }: { data?: { date: string; revenue: number }[] }) 
             <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
             <XAxis
               dataKey="date"
-              tickFormatter={formatShortDate}
+              tickFormatter={(dateStr) => formatDate(dateStr, 'chart')}
               tick={{ fontSize: 11, fill: '#9ca3af' }}
               axisLine={false}
               tickLine={false}
               interval="preserveStartEnd"
             />
             <YAxis
-              tickFormatter={formatKES}
+              tickFormatter={formatCompactNumber}
               tick={{ fontSize: 11, fill: '#9ca3af' }}
               axisLine={false}
               tickLine={false}

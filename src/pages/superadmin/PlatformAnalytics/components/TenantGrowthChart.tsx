@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
+import { formatDate } from '@/utils';
 
 type GrowthItem = { createdAt: string; _count: number };
 
@@ -17,15 +18,16 @@ const TenantGrowthChart = ({ data }: { data?: GrowthItem[] }) => {
     return acc;
   }, {});
 
-  const formatMonth = (monthStr: string) => {
-    const [year, month] = monthStr.split('-');
-    return new Date(Number(year), Number(month) - 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-  };
-
   const chartData = Object.entries(monthlyData)
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-6)
-    .map(([month, count]) => ({ month: formatMonth(month), count }));
+    .map(([month, count]) => {
+      const [year, monthNum] = month.split('-');
+      return {
+        month: formatDate(new Date(Number(year), Number(monthNum) - 1), 'monthYear'),
+        count,
+      };
+    });
 
   const totalNew = chartData.reduce((sum: number, d) => sum + d.count, 0);
 

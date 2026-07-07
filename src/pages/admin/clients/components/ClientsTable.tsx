@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { CheckCircle, AlertCircle, Edit2, Wallet, Users } from 'lucide-react';
 import { Badge, Button, EmptyState, Pagination, SearchInput, SkeletonTableRows, TableHeaderCell } from '@/components/ui';
 import { usePagination, useSearch, useSorting } from '@/hooks';
-import { formatBalance, formatDate } from '@/utils';
+import { formatCurrency, formatDate } from '@/utils';
 import type { Client, Package } from '@/types/models';
 import GraceStatusBadge from './GraceStatusBadge';
 
@@ -159,7 +159,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
                     </div>
                     {client.package && client.package.price > 0 && (
                       <div className="text-xs text-gray-500 dark:text-slate-400">
-                        KSH {client.package.price.toLocaleString()}
+                        {formatCurrency(client.package.price)}
                       </div>
                     )}
                   </td>
@@ -186,7 +186,7 @@ export default function ClientsTable({ clients, loading, loadingEdit, onOpenProf
                       <span className={`text-sm font-semibold ${
                         client.creditBalance > 0 ? 'text-green-600' : 'text-gray-500 dark:text-slate-400'
                       }`}>
-                        KSH {formatBalance(client.creditBalance)}
+                        {formatCurrency(client.creditBalance)}
                       </span>
                       {client.creditBalance > 0 && (
                         <Wallet size={14} className="text-green-600" />

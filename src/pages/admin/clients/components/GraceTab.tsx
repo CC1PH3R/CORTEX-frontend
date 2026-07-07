@@ -4,6 +4,7 @@ import { Button, FormField, LoadingSpinner, Modal, ModalBody } from '@/component
 import { useToast } from '@/hooks';
 import GraceService from '@/services/admin/grace.service';
 import type { GraceLog } from '@/types/models';
+import { formatDate } from '@/utils';
 
 const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: string | null; graceDaysGranted?: number | null; graceReason?: string | null }; onUpdate?: () => Promise<void> }) => {
   const toast = useToast();
@@ -139,7 +140,7 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
                 <strong>{client.graceDaysGranted} day(s)</strong>
               </p>
               <p className="text-xs text-amber-700 dark:text-amber-400">
-                Expires: {client.graceUntil ? new Date(client.graceUntil).toLocaleString() : '—'}
+                Expires: {formatDate(client.graceUntil, 'full')}
               </p>
               {client.graceReason && (
                 <p className="text-xs text-amber-600 dark:text-amber-500 mt-2 italic">
@@ -261,13 +262,13 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
                     </span>
                   </div>
                   <p className="text-xs text-gray-600 dark:text-slate-400">
-                    Granted: {new Date(log.grantedAt).toLocaleDateString()}
+                    Granted: {formatDate(log.grantedAt, 'short')}
                     {log.grantedByUser && (
                       <> by <span className="font-medium">{log.grantedByUser.username}</span></>
                     )}
                   </p>
                   <p className="text-xs text-gray-600 dark:text-slate-400">
-                    Expires: {new Date(log.expiresAt || log.grantedAt).toLocaleDateString()}
+                    Expires: {formatDate(log.expiresAt || log.grantedAt, 'short')}
                   </p>
                   {log.reason && (
                     <p className="text-xs text-gray-500 dark:text-slate-400 mt-1 italic">

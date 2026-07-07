@@ -86,7 +86,7 @@ const JobQueues = () => {
           <div className="flex items-center gap-3">
             <Button
               variant="primary"
-              icon={<RefreshCw size={16} className={loading ? 'animate-spin' : ''} />}
+              icon={<RefreshCw size={16} />}
               onClick={handleRefresh}
               loading={loading}
             >

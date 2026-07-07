@@ -5,10 +5,8 @@ import RecipientSelector from './components/RecipientSelector';
 import MessageComposer from './components/MessageComposer';
 import BulkSMSService from '../../../services/admin/bulkSms.service';
 import useToast from '../../../hooks/useToast';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { Button } from '../../../components/ui/Button';
-import { FormField } from '../../../components/ui/Form';
-import PageHeader from '../../../components/ui/PageHeader';
+import { Button, FormField, LoadingSpinner, PageHeader } from '@/components/ui';
+import { formatCurrency } from '@/utils';
 import type { SMSTemplate } from '../../../types/models';
 
 type CampaignSummary = {
@@ -93,7 +91,7 @@ export default function BulkSMS() {
     if (selectedIds.length > 100) {
       const confirmed = window.confirm(
         `You are about to send ${selectedIds.length} SMS messages. ` +
-        `Estimated cost: KES ${preview?.estimatedCost || selectedIds.length}. ` +
+        `Estimated cost: ${formatCurrency(preview?.estimatedCost ?? selectedIds.length, 'KSH')}. ` +
         `Do you want to proceed?`
       );
       if (!confirmed) return;
@@ -144,15 +142,16 @@ export default function BulkSMS() {
             </div>
             <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600 dark:text-slate-400">Estimated Cost:</span>
-              <span className="font-semibold text-gray-900 dark:text-slate-100">KES {campaignCreated.estimatedCost}</span>
+              <span className="font-semibold text-gray-900 dark:text-slate-100">{formatCurrency(campaignCreated.estimatedCost, 'KSH')}</span>
             </div>
           </div>
-          <button
+          <Button
+            variant="primary"
+            className="w-full"
             onClick={() => navigate('/sms')}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
           >
             View SMS History
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -279,7 +278,7 @@ export default function BulkSMS() {
                       <div className="flex justify-between">
                         <span className="text-sm text-gray-600 dark:text-slate-400">Estimated Cost:</span>
                         <span className="text-sm font-medium text-green-600">
-                          KES {preview?.estimatedCost || selectedIds.length}
+                          {formatCurrency(preview?.estimatedCost ?? selectedIds.length, 'KSH')}
                         </span>
                       </div>
                     </div>
@@ -300,7 +299,7 @@ export default function BulkSMS() {
                       <div>
                         <p className="font-medium text-amber-900 dark:text-amber-300 mb-1">Large Batch Warning</p>
                         <p className="text-sm text-amber-700 dark:text-amber-400">
-                          You are sending to {selectedIds.length} recipients. This will cost approximately KES {preview?.estimatedCost || selectedIds.length}.
+                          You are sending to {selectedIds.length} recipients. This will cost approximately {formatCurrency(preview?.estimatedCost ?? selectedIds.length, 'KSH')}.
                           Please confirm before proceeding.
                         </p>
                       </div>

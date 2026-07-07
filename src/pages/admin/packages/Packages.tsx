@@ -1,24 +1,25 @@
 import { useState, useEffect, useMemo } from 'react';
-import { RefreshCw, Plus, Edit2, Package } from 'lucide-react';
-import PackageService from '../../../services/admin/package.service';
-import SyncService from '../../../services/admin/sync.service';
+import { Plus, Edit2, Package } from 'lucide-react';
+import PackageService from '@/services/admin/package.service';
+import SyncService from '@/services/admin/sync.service';
 import PackageForm from './components/PackageForm';
 import PackageProfileModal from './components/PackageProfileModal';
 import SyncPreviewModal from './components/SyncPreviewModal';
-import { Button } from '../../../components/ui/Button';
-import { Badge } from '../../../components/ui/Badge';
-import { TableHeaderCell, Pagination } from '../../../components/ui/Table';
-import PageHeader from '../../../components/ui/PageHeader';
-import SkeletonTableRows from '../../../components/ui/Table/SkeletonTableRows';
-import SearchInput from '../../../components/ui/SearchInput';
-import EmptyState from '../../../components/ui/EmptyState';
-import { StatCard } from '../../../components/ui/Card';
-import useModal from '../../../hooks/useModal';
-import useSorting from '../../../hooks/useSorting';
-import usePagination from '../../../hooks/usePagination';
-import useSearch from '../../../hooks/useSearch';
-import useToast from '../../../hooks/useToast';
-import type { Client, Package as PackageModel } from '../../../types/models';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { TableHeaderCell, Pagination } from '@/components/ui/Table';
+import PageHeader from '@/components/ui/PageHeader';
+import SkeletonTableRows from '@/components/ui/Table/SkeletonTableRows';
+import SearchInput from '@/components/ui/SearchInput';
+import EmptyState from '@/components/ui/EmptyState';
+import { StatCard } from '@/components/ui/Card';
+import useModal from '@/hooks/useModal';
+import useSorting from '@/hooks/useSorting';
+import usePagination from '@/hooks/usePagination';
+import useSearch from '@/hooks/useSearch';
+import useToast from '@/hooks/useToast';
+import type { Client, Package as PackageModel } from '@/types/models';
+import { formatCurrency } from '@/utils';
 
 type PackageRow = PackageModel & {
   clientCount?: number;
@@ -160,8 +161,7 @@ export default function Packages() {
         icon={<Package size={20} />}
         actions={
           <div className="flex gap-2">
-            <Button onClick={handleSyncClick} disabled={testingProfiles}>
-              <RefreshCw size={18} className={testingProfiles ? 'animate-spin' : ''} />
+            <Button onClick={handleSyncClick} disabled={testingProfiles} loading={testingProfiles}>
               Sync from Router
             </Button>
             <Button variant="success" onClick={handleCreateClick}>
@@ -284,7 +284,7 @@ export default function Packages() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-                        KSh {pkg.price.toLocaleString()}
+                        {formatCurrency(pkg.price)}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

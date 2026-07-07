@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Calendar, Users, ChevronRight, X } from 'lucide-react';
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
-import EmptyState from '../../../../components/ui/EmptyState';
-import { formatDate } from '../../../../utils/formatters';
+import { Calendar, Users, ChevronRight } from 'lucide-react';
+import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
+import EmptyState from '@/components/ui/EmptyState';
+import { formatCurrency, formatDate } from '@/utils';
 
 type HistoryItem = {
   id: number;
@@ -33,7 +33,7 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
         <span className="text-xs font-medium">{cycle.activeClients}</span>
       </div>
       <span className="text-xs text-gray-500 dark:text-slate-400">
-        KES {cycle.pricePerClient}/client
+        {formatCurrency(cycle.pricePerClient)}/client
       </span>
       {cycle.paymentStatus && (
         <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -45,7 +45,7 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
         </span>
       )}
       <span className="text-xs text-gray-400 dark:text-slate-500 w-14 text-right">
-        {new Date(cycle.finalizedAt).toLocaleDateString('en-US', { month: 'short', day: '2-digit' })}
+        {formatDate(cycle.finalizedAt, 'dayMonth')}
       </span>
     </div>
   </div>

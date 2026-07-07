@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Wallet, Users, TrendingUp, Minus, Zap } from 'lucide-react';
-import PageHeader from '../../../components/ui/PageHeader';
-import CreditLedgerService from '../../../services/admin/creditLedger.service';
+import PageHeader from '@/components/ui/PageHeader';
+import CreditLedgerService from '@/services/admin/creditLedger.service';
 import CreditLedgerTable from './components/CreditLedgerTable';
 import BalanceAdjustmentModal from './components/BalanceAdjustmentModal';
-import { Button } from '../../../components/ui/Button';
-import { StatCard } from '../../../components/ui/Card';
-import { Badge } from '../../../components/ui/Badge';
-import useToast from '../../../hooks/useToast';
-import useModal from '../../../hooks/useModal';
-import type { Client, CreditLedger } from '../../../types/models';
+import { Button } from '@/components/ui/Button';
+import { StatCard } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import useToast from '@/hooks/useToast';
+import useModal from '@/hooks/useModal';
+import type { Client, CreditLedger } from '@/types/models';
+import { formatCurrency } from '@/utils';
 
 interface ClientWithBalance extends Client {
   creditBalance: number;
@@ -145,7 +146,7 @@ export default function CreditLedger() {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
         <StatCard
           label="Total Credit Balance"
-          value={`KES ${calculateTotalBalance().toLocaleString()}`}
+          value={formatCurrency(calculateTotalBalance())}
           color="blue"
           icon={<Wallet className="w-4 h-4" />}
         />
@@ -202,7 +203,7 @@ export default function CreditLedger() {
                             ? 'text-green-600'
                             : 'text-blue-600'
                         }`}>
-                          KES {client.creditBalance.toFixed(2)}
+                          {formatCurrency(client.creditBalance)}
                         </p>
                         {client.package && client.creditBalance >= client.package.price && (
                           <Badge variant="success" className="mt-1 text-xs">Ready</Badge>
@@ -236,14 +237,14 @@ export default function CreditLedger() {
                     {balanceData.client.package && (
                       <p className="text-sm text-gray-500 dark:text-slate-400 mt-0.5">
                         Package: <span className="font-medium text-gray-700 dark:text-slate-300">{balanceData.client.package.profileName}</span>
-                        <span className="text-gray-400 dark:text-slate-500"> · KES {balanceData.client.package.price}</span>
+                        <span className="text-gray-400 dark:text-slate-500"> · {formatCurrency(balanceData.client.package.price)}</span>
                       </p>
                     )}
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-xs text-gray-500 dark:text-slate-400 mb-0.5">Current Balance</p>
                     <p className="text-2xl font-bold text-blue-600">
-                      KES {balanceData.client.creditBalance.toFixed(2)}
+                      {formatCurrency(balanceData.client.creditBalance)}
                     </p>
                   </div>
                 </div>
@@ -268,7 +269,7 @@ export default function CreditLedger() {
                     <span className="text-sm text-green-700 font-medium">✓ Sufficient balance for activation</span>
                   ) : balanceData.client.package ? (
                     <span className="text-sm text-amber-600 font-medium">
-                      Needs KES {(balanceData.client.package.price - balanceData.client.creditBalance).toFixed(2)} more
+                      Needs {formatCurrency(balanceData.client.package.price - balanceData.client.creditBalance)} more
                     </span>
                   ) : null}
                 </div>

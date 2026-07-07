@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, X, Check, CheckCheck, Trash2 } from 'lucide-react';
 import { useNotifications } from '../context/NotificationContext';
+import { formatDate } from '@/utils';
 
 type NotificationTheme = 'admin' | 'super';
 
@@ -122,7 +123,7 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
     if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
     if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
     
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return formatDate(date, 'short');
   };
 
   // Theme-specific colors

@@ -139,7 +139,7 @@ export default function ManualPaymentModal({ isOpen, onClose, onSubmit }: { isOp
           </FormField>
           {/* Amount */}
           <FormField
-            label="Amount (KES)"
+            label="Amount (KSH)"
             required
             error={errors.amount}
             className="col-span-1"

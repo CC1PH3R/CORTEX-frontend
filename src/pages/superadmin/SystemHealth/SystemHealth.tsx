@@ -129,7 +129,7 @@ const SystemHealth = () => {
             variant="primary"
             onClick={() => fetchSystemData(true)}
             loading={refreshing}
-            icon={<RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />}
+            icon={<RefreshCw size={16} />}
           >
             {refreshing ? 'Refreshing...' : 'Refresh'}
           </Button>

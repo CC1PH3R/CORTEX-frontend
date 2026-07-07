@@ -167,9 +167,10 @@ export default function Transactions() {
             </Button>
             <Button
               onClick={handleReconcile}
-              disabled={reconciling || pendingCount === 0}
+              disabled={pendingCount === 0}
+              loading={reconciling}
+              icon={<RefreshCw size={18} />}
             >
-              <RefreshCw size={18} className={reconciling ? 'animate-spin' : ''} />
               {reconciling ? 'Reconciling...' : `Reconcile Now (${pendingCount})`}
             </Button>
           </div>

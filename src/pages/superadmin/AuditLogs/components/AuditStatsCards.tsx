@@ -1,4 +1,5 @@
 import { Activity, CheckCircle, XCircle, Building2 } from 'lucide-react';
+import { formatNumber } from '@/utils/formatters';
 import { StatCard } from '../../../../components/ui/Card';
 
 type AuditStats = { total: number; successful: number; failed: number; uniqueTenants: number };
@@ -17,7 +18,7 @@ const AuditStatsCards = ({ stats }: { stats: AuditStats }) => (
       <StatCard
         key={key}
         label={label}
-        value={typeof stats[key] === 'number' ? stats[key].toLocaleString() : stats[key]}
+        value={formatNumber(stats[key])}
         subLabel={subLabel}
         color={color}
         icon={<Icon size={24} />}

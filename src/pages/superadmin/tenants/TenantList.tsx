@@ -16,6 +16,7 @@ import EmptyState from '../../../components/ui/EmptyState';
 import PageHeader from '../../../components/ui/PageHeader';
 import { Input, Select } from '../../../components/ui/Form';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
+import { formatCurrency, formatNumber, formatDate } from '@/utils/formatters';
 import type { Tenant, TenantStatus } from '../../../types/models';
 
 const TENANT_STATUS_OPTIONS = [
@@ -217,8 +218,7 @@ const TenantList = () => {
         icon={<Building2 size={20} />}
         actions={
           <div className="flex items-center gap-3">
-            <Button variant="outline" loading={refreshing} onClick={handleRefresh}>
-              <RefreshCw size={18} className={refreshing ? 'animate-spin' : ''} />
+            <Button variant="outline" loading={refreshing} onClick={handleRefresh} icon={<RefreshCw size={18} />}>
               Refresh
             </Button>
             <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
@@ -304,15 +304,15 @@ const TenantList = () => {
                     <TableCell align="center">
                       <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} />
                     </TableCell>
-                    <TableCell align="center">{tenant._count?.users || 0}</TableCell>
-                    <TableCell align="center">{tenant._count?.clients || 0}</TableCell>
-                    <TableCell align="center">{tenant._count?.packages || 0}</TableCell>
+                    <TableCell align="center">{formatNumber(tenant._count?.users || 0)}</TableCell>
+                    <TableCell align="center">{formatNumber(tenant._count?.clients || 0)}</TableCell>
+                    <TableCell align="center">{formatNumber(tenant._count?.packages || 0)}</TableCell>
                     <TableCell align="right">
-                      <span className="font-medium">KES {tenant.pricePerClient.toLocaleString()}</span>
+                      <span className="font-medium">{formatCurrency(tenant.pricePerClient, 'KSH', 0)}</span>
                     </TableCell>
                     <TableCell align="center">
                       <span className="text-xs text-gray-500 dark:text-slate-400">
-                        {new Date(tenant.createdAt).toLocaleDateString()}
+                        {formatDate(tenant.createdAt, 'short')}
                       </span>
                     </TableCell>
                     <TableCell align="center">

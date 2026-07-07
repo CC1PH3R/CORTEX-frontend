@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Shield, FileText, Lock, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Shield, FileText, Lock, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { LoadingSpinner } from '@/components/ui';
 import legalService from '../../services/admin/legal.service';
 import toast from 'react-hot-toast';
 
@@ -182,7 +183,7 @@ const LegalAcceptanceModal = ({ onAccept }: LegalAcceptanceModalProps) => {
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <LoadingSpinner inline size="sm" />
                 Processing...
               </>
             ) : (
@@ -256,10 +257,10 @@ const TermsOfService = () => (
 
     <h2>7. Pricing & Billing</h2>
     <p>
-      A one-time setup fee of Ksh 3,000 is required to initiate service, covering configuration and onboarding.
+      A one-time setup fee of KSH 3,000 is required to initiate service, covering configuration and onboarding.
     </p>
     <p>       
-      Service fees are based on the number of active clients (Ksh 15 per client per month). 
+      Service fees are based on the number of active clients (KSH 15 per client per month). 
       Pricing may be adjusted with 30 days notice. You will be billed monthly in arrears.
     </p>
     <p>

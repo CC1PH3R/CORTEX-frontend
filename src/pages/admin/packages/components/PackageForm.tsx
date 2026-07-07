@@ -218,7 +218,7 @@ export default function PackageForm({ isOpen, pkg, onClose, onSuccess }: { isOpe
               </FormField>
 
               <FormField
-                label={<>Price (KSh) {isLocked && <Lock size={12} className="inline ml-1 text-amber-600" />}</>}
+                label={<>Price (KSH) {isLocked && <Lock size={12} className="inline ml-1 text-amber-600" />}</>}
                 required
                 helperText={isLocked ? 'Locked — has active subscriptions' : 'Monthly price'}
               >

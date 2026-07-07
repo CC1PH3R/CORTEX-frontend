@@ -1,4 +1,5 @@
 import { Eye } from 'lucide-react';
+import { formatCurrency, formatNumber } from '@/utils/formatters';
 import { Card, CardHeader, CardBody } from '../../../../components/ui/Card';
 import { Table, TableHeader, TableHeaderCell, TableBody, TableRow, TableCell } from '../../../../components/ui/Table';
 import { StatusBadge, Badge } from '../../../../components/ui/Badge';
@@ -66,10 +67,10 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                         customMapping={STATUS_BADGE_MAP}
                       />
                     </TableCell>
-                    <TableCell align="right">{tenant.activeClients.toLocaleString()}</TableCell>
-                    <TableCell align="right">KSH {tenant.pricePerClient.toLocaleString()}</TableCell>
+                    <TableCell align="right">{formatNumber(tenant.activeClients)}</TableCell>
+                    <TableCell align="right">{formatCurrency(tenant.pricePerClient, 'KSH', 0)}</TableCell>
                     <TableCell align="right">
-                      <p className="text-sm font-bold text-gray-900 dark:text-slate-100">KSH {tenant.monthlyAmount.toLocaleString()}</p>
+                      <p className="text-sm font-bold text-gray-900 dark:text-slate-100">{formatCurrency(tenant.monthlyAmount, 'KSH', 0)}</p>
                       <p className="text-xs text-gray-500 dark:text-slate-400">{tenant.activeClients} × {tenant.pricePerClient}</p>
                     </TableCell>
                     <TableCell align="center">
@@ -97,7 +98,7 @@ const TenantRevenueTable = ({ tenants, onViewDetails }: { tenants: RevenueTenant
                     Total Monthly Revenue
                   </TableCell>
                   <TableCell align="right" className="text-lg font-bold text-green-600">
-                    KSH {totalRevenue.toLocaleString()}
+                    {formatCurrency(totalRevenue, 'KSH', 0)}
                   </TableCell>
                   <TableCell />
                   <TableCell />

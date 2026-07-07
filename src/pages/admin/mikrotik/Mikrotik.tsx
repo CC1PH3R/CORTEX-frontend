@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { RefreshCw, Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
-import MikroTikService from '../../../services/admin/mikrotik.service';
+import { Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
+import MikroTikService from '@/services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
 import IntegrityPanel, { type IntegrityReport } from './components/IntegrityPanel';
-import useToast from '../../../hooks/useToast';
-import PageHeader from '../../../components/ui/PageHeader';
-import { Button } from '../../../components/ui/Button';
+import useToast from '@/hooks/useToast';
+import PageHeader from '@/components/ui/PageHeader';
+import { Button } from '@/components/ui/Button';
+import { formatDate } from '@/utils';
 
 type RouterHealth = {
   cpuLoad: string;
@@ -135,14 +136,13 @@ const MikroTikPage = () => {
             icon={<Router size={20} />}
             actions={
               <div className="flex gap-3">
-                <button
+                <Button
                   onClick={() => checkConnection(true)}
                   disabled={isLoading}
-                  className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition-all duration-200 font-semibold text-sm"
+                  loading={isLoading}
                 >
-                  <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
                   Refresh
-                </button>
+                </Button>
                 <button
                   onClick={testConnection}
                   disabled={isLoading}
@@ -171,7 +171,7 @@ const MikroTikPage = () => {
             </div>
             {health.lastUpdate && (
               <span className="text-xs text-gray-500 dark:text-slate-400">
-                Last updated: {new Date(health.lastUpdate).toLocaleString()}
+                Last updated: {formatDate(health.lastUpdate, 'full')}
               </span>
             )}
             {lastError && (
@@ -216,7 +216,7 @@ const MikroTikPage = () => {
             color="purple"
             icon={<Clock size={24} />}
             items={[
-              { label: 'Last Check', value: health.lastUpdate ? new Date(health.lastUpdate).toLocaleTimeString() : 'Never' },
+              { label: 'Last Check', value: health.lastUpdate ? formatDate(health.lastUpdate, 'time') : 'Never' },
               { label: 'Auto Refresh', value: '30 seconds' },
               { label: 'Timeout', value: '5 seconds' },
               { label: 'Port', value: import.meta.env.VITE_REACT_APP_MIKROTIK_PORT || '8728' }

@@ -1,3 +1,4 @@
+import { formatNumber, formatDate } from '@/utils/formatters';
 import { Card, CardHeader, CardBody, StatCard } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 import type { BadgeVariant } from '../../../../components/ui/Badge/Badge';
@@ -18,10 +19,6 @@ const QueueHealth = ({ data }: { data?: QueueHealthData }) => {
     if (health === 'healthy') return 'success' as BadgeVariant;
     if (health === 'warning') return 'warning' as BadgeVariant;
     return 'danger' as BadgeVariant;
-  };
-
-  const formatNumber = (num: number) => {
-    return new Intl.NumberFormat().format(num || 0);
   };
 
   const queues = data.queues || [];
@@ -128,7 +125,7 @@ const QueueHealth = ({ data }: { data?: QueueHealthData }) => {
 
         {data.timestamp && (
           <div className="mt-4 text-xs text-gray-500 dark:text-slate-400">
-            Last checked: {new Date(data.timestamp).toLocaleString()}
+            Last checked: {formatDate(data.timestamp, 'full')}
           </div>
         )}
       </CardBody>
