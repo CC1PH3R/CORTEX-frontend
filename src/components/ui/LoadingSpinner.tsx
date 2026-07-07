@@ -39,7 +39,7 @@ export default function LoadingSpinner({
 
   const spinnerIcon = (
     <Loader2
-      className={`animate-spin ${sizeStyles[size]} ${variantStyles[variant]}`}
+      className={`animate-spin ${sizeStyles[size]} ${variantStyles[variant]} ${className}`}
     />
   );
 

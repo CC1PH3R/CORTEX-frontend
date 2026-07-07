@@ -134,42 +134,34 @@ const LegalAcceptanceModal = ({ onAccept }: LegalAcceptanceModalProps) => {
 
       <ModalFooter className="flex-col items-stretch gap-0 p-6 bg-neutral-50 dark:bg-slate-900/50 border-neutral-200 dark:border-slate-700">
         <div className="space-y-3 mb-4 w-full">
-          <div className="flex items-start gap-3">
+          <div>
             <Checkbox
               checked={tosAccepted}
               onChange={(e) => setTosAccepted(e.target.checked)}
               disabled={!hasScrolledTos}
-              className="mt-1 shrink-0"
+              className="items-start"
+              label="I have read and agree to the Terms of Service"
             />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-neutral-900 dark:text-slate-100">
-                I have read and agree to the Terms of Service
+            {!hasScrolledTos && (
+              <p className="text-xs text-neutral-500 dark:text-slate-400 mt-1 ml-6">
+                Please scroll through the entire document first
               </p>
-              {!hasScrolledTos && (
-                <p className="text-xs text-neutral-500 dark:text-slate-400 mt-1">
-                  Please scroll through the entire document first
-                </p>
-              )}
-            </div>
+            )}
           </div>
 
-          <div className="flex items-start gap-3">
+          <div>
             <Checkbox
               checked={privacyAccepted}
               onChange={(e) => setPrivacyAccepted(e.target.checked)}
               disabled={!hasScrolledPrivacy}
-              className="mt-1 shrink-0"
+              className="items-start"
+              label="I have read and agree to the Privacy Policy"
             />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-neutral-900 dark:text-slate-100">
-                I have read and agree to the Privacy Policy
+            {!hasScrolledPrivacy && (
+              <p className="text-xs text-neutral-500 dark:text-slate-400 mt-1 ml-6">
+                Please scroll through the entire document first
               </p>
-              {!hasScrolledPrivacy && (
-                <p className="text-xs text-neutral-500 dark:text-slate-400 mt-1">
-                  Please scroll through the entire document first
-                </p>
-              )}
-            </div>
+            )}
           </div>
         </div>
 

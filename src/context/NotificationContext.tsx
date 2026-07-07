@@ -32,6 +32,8 @@ const URGENT_NOTIFICATION_TYPES = new Set([
 export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   const { user } = useAuth();
   const toast = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [urgentNotifications, setUrgentNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -48,7 +50,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
 
       if (showToastOnNew && newCount > previousUnreadCountRef.current) {
         const newNotifications = newCount - previousUnreadCountRef.current;
-        toast.notify(
+        toastRef.current.notify(
           `${newNotifications} new notification${newNotifications > 1 ? 's' : ''} require attention!`,
           { duration: 6000, icon: '🔔' }
         );
@@ -59,7 +61,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error('Failed to fetch unread count:', error);
     }
-  }, [user, toast]);
+  }, [user]);
 
   const fetchNotifications = useCallback(async (limit = 50, unreadOnly = false) => {
     if (!user) return;
@@ -71,12 +73,12 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       return response.data || [];
     } catch (error) {
       console.error('Failed to fetch notifications:', error);
-      toast.error('Failed to load notifications');
+      toastRef.current.error('Failed to load notifications');
       return [];
     } finally {
       setLoading(false);
     }
-  }, [user, toast]);
+  }, [user]);
 
   const fetchUrgentUnreadNotifications = useCallback(async () => {
     if (!user || user.role !== 'ADMIN') return;
@@ -101,9 +103,9 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       previousUnreadCountRef.current = Math.max(0, previousUnreadCountRef.current - 1);
     } catch (error) {
       console.error('Failed to mark notification as read:', error);
-      toast.error('Failed to mark notification as read');
+      toastRef.current.error('Failed to mark notification as read');
     }
-  }, [toast]);
+  }, []);
 
   const markAllAsRead = useCallback(async () => {
     try {
@@ -113,12 +115,12 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
       setUnreadCount(0);
       previousUnreadCountRef.current = 0;
 
-      toast.success('All notifications marked as read');
+      toastRef.current.success('All notifications marked as read');
     } catch (error) {
       console.error('Failed to mark all as read:', error);
-      toast.error('Failed to mark all as read');
+      toastRef.current.error('Failed to mark all as read');
     }
-  }, [toast]);
+  }, []);
 
   const deleteNotification = useCallback(async (notificationId: number) => {
     try {
@@ -132,12 +134,12 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
         previousUnreadCountRef.current = Math.max(0, previousUnreadCountRef.current - 1);
       }
 
-      toast.success('Notification deleted');
+      toastRef.current.success('Notification deleted');
     } catch (error) {
       console.error('Failed to delete notification:', error);
-      toast.error('Failed to delete notification');
+      toastRef.current.error('Failed to delete notification');
     }
-  }, [notifications, toast]);
+  }, [notifications]);
 
   const refresh = useCallback(async () => {
     await Promise.all([

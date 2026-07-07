@@ -123,7 +123,7 @@ const NotificationBell = ({ theme = 'admin' }: NotificationBellProps) => {
     if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
     if (seconds < 604800) return `${Math.floor(seconds / 86400)}d ago`;
     
-    return formatDate(date, 'short');
+    return formatDate(date, 'chart');
   };
 
   // Theme-specific colors

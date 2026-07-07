@@ -48,6 +48,8 @@ export default function usePackageSync(onSyncComplete: () => Promise<void> | voi
         syncModal.close();
         setPreviewProfiles([]);
         await onSyncComplete();
+      } else {
+        toast.error(result.message || 'Failed to sync profiles', { id: toastId });
       }
     } catch (err) {
       console.error('[Sync] Sync failed:', err);

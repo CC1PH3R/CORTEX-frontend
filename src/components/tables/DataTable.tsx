@@ -25,7 +25,7 @@ interface DataTableProps<T extends object> {
   searchFields?: string[];
   searchPlaceholder?: string;
   pageSize?: number;
-  emptyState?: ReactNode;
+  emptyState?: ReactNode | ((context: { searchTerm: string }) => ReactNode);
   onRowClick?: (row: T) => void;
   rowClassName?: string | ((row: T) => string);
   getRowKey?: (row: T, index: number) => string | number;
@@ -102,6 +102,9 @@ export default function DataTable<T extends object>({
     />
   );
 
+  const resolvedEmptyState =
+    typeof emptyState === 'function' ? emptyState({ searchTerm }) : emptyState || defaultEmptyState;
+
   return (
     <div className={`bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 overflow-hidden ${wrapperClassName}`}>
       {(searchable || toolbarContent) && (
@@ -164,7 +167,7 @@ export default function DataTable<T extends object>({
             <SkeletonTableRows rowCount={Math.min(pageSize, 10)} columnCount={columns.length} />
           ) : paginatedRows.length === 0 ? (
             <TableRow hoverable={false}>
-              <TableCell colSpan={columns.length}>{emptyState || defaultEmptyState}</TableCell>
+              <TableCell colSpan={columns.length}>{resolvedEmptyState}</TableCell>
             </TableRow>
           ) : (
             paginatedRows.map((row, rowIndex) => {

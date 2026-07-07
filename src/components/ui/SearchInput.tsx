@@ -31,8 +31,10 @@ export default function SearchInput({
 
   useEffect(() => {
     if (!isDebounced || debouncedValue === value) return;
+    // Ignore stale debounced values after clear or rapid edits.
+    if (debouncedValue !== inputValue) return;
     onChange?.({ target: { value: debouncedValue } });
-  }, [debouncedValue, isDebounced, onChange, value]);
+  }, [debouncedValue, inputValue, isDebounced, onChange, value]);
 
   const displayValue = isDebounced ? inputValue : value;
 
@@ -49,12 +51,8 @@ export default function SearchInput({
       setInputValue('');
     }
 
-    if (onClear) {
-      onClear();
-      return;
-    }
-
     onChange?.({ target: { value: '' } });
+    onClear?.();
   };
 
   return (

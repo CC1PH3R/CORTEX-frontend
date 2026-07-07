@@ -52,13 +52,17 @@ export default function ClientsTable({
           <option value="disabled">Disabled</option>
         </select>
       )}
-      emptyState={(
+      emptyState={({ searchTerm }) => (
         <EmptyState
           icon={<Users className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
           title="No clients found"
-          description={statusFilter !== 'all'
-            ? 'No clients match your selected status.'
-            : 'No clients found. Add a client to get started.'}
+          description={
+            searchTerm
+              ? 'No clients match your search.'
+              : statusFilter !== 'all'
+                ? 'No clients match your selected status.'
+                : 'No clients found. Add a client to get started.'
+          }
         />
       )}
       onRowClick={onOpenProfile}
