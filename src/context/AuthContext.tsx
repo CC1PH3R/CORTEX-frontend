@@ -2,7 +2,40 @@ import { createContext, useState, useEffect, useContext, type ReactNode } from '
 import axios from 'axios';
 import api, { initializeTokenRefresh } from '../api/axios';
 import legalService from '../services/admin/legal.service';
+import { Sentry } from '@/lib/sentry';
 import type { UserRole } from '../types';
+
+type SentryUserContext = {
+  id: number | string;
+  role?: UserRole | string;
+  tenantId?: number | null;
+  username?: string;
+};
+
+const setSentryUserContext = (userData: SentryUserContext): void => {
+  if (userData.id == null) return;
+
+  Sentry.setUser({
+    id: String(userData.id),
+    username: userData.username,
+  });
+
+  if (userData.role) {
+    Sentry.setTag('role', String(userData.role));
+  }
+
+  if (userData.tenantId != null) {
+    Sentry.setTag('tenant_id', String(userData.tenantId));
+  } else {
+    Sentry.setTag('tenant_id', 'none');
+  }
+};
+
+const clearSentryUserContext = (): void => {
+  Sentry.setUser(null);
+  Sentry.setTag('role', '');
+  Sentry.setTag('tenant_id', '');
+};
 
 interface AuthUser {
   id: number;
@@ -50,6 +83,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         api.defaults.headers.common['Authorization'] = `Bearer ${token}`;
         const userData = JSON.parse(localStorage.getItem('userData') || '{}');
         setUser({ ...userData, token });
+        setSentryUserContext(userData);
 
         // Initialize proactive token refresh
         initializeTokenRefresh(token);
@@ -74,6 +108,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     delete api.defaults.headers.common['Authorization'];
     setUser(null);
     setRequiresLegalAcceptance(false);
+    clearSentryUserContext();
   };
 
   /**
@@ -160,6 +195,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
       
       setUser({ ...userData, token: accessToken });
+      setSentryUserContext(userData);
 
       // Initialize proactive token refresh
       initializeTokenRefresh(accessToken);
