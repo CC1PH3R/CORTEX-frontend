@@ -1,6 +1,31 @@
 import * as Sentry from '@sentry/react';
+import axios from 'axios';
 
 const dsn = import.meta.env.VITE_SENTRY_DSN;
+
+/** Expected client / auth statuses — do not treat as product bugs. */
+const NOISY_HTTP_STATUSES = new Set([401, 403, 404, 422]);
+
+export function shouldCaptureClientError(error: unknown): boolean {
+  if (axios.isAxiosError(error)) {
+    const status = error.response?.status;
+    if (status != null && NOISY_HTTP_STATUSES.has(status)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function captureClientException(
+  error: unknown,
+  context?: {
+    tags?: Record<string, string>;
+    extra?: Record<string, unknown>;
+  },
+): void {
+  if (!shouldCaptureClientError(error)) return;
+  Sentry.captureException(error, context);
+}
 
 export function initSentry(): void {
   if (!dsn) {
@@ -17,7 +42,11 @@ export function initSentry(): void {
     release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
     integrations: [
       Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration(),
+      // Privacy-first replay: only on errors (see sample rates), mask UI text
+      Sentry.replayIntegration({
+        maskAllText: true,
+        blockAllMedia: true,
+      }),
     ],
     tracesSampleRate: import.meta.env.PROD ? 0.1 : 0,
     replaysSessionSampleRate: 0,
@@ -27,6 +56,8 @@ export function initSentry(): void {
       if (event.request?.headers) {
         delete event.request.headers['Authorization'];
         delete event.request.headers['authorization'];
+        delete event.request.headers['Cookie'];
+        delete event.request.headers['cookie'];
       }
       return event;
     },

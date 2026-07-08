@@ -1,5 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
-import { Sentry } from '@/lib/sentry';
+import { captureClientException } from '@/lib/sentry';
 
 // Extend Axios config to support custom `_skipAuthRetry` / `_retry` flags
 declare module 'axios' {
@@ -14,20 +14,10 @@ interface DecodedToken {
   [key: string]: unknown;
 }
 
-const shouldCaptureApiError = (status?: number): boolean => {
-  if (status === 401 || status === 403 || status === 404 || status === 422) {
-    return false;
-  }
-  return true;
-};
-
 const captureApiError = (error: unknown, source: string): void => {
   if (!axios.isAxiosError(error)) return;
 
-  const status = error.response?.status;
-  if (!shouldCaptureApiError(status)) return;
-
-  Sentry.captureException(error, {
+  captureClientException(error, {
     tags: {
       layer: 'api',
       source,
@@ -35,7 +25,7 @@ const captureApiError = (error: unknown, source: string): void => {
     extra: {
       url: error.config?.url,
       method: error.config?.method,
-      status,
+      status: error.response?.status,
     },
   });
 };
