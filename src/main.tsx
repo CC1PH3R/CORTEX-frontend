@@ -1,3 +1,7 @@
+import { initSentry, Sentry } from '@/lib/sentry'
+
+initSentry()
+
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -5,6 +9,7 @@ import './index.css'
 import App from './App'
 import axios from 'axios'
 import { queryClient } from '@/lib/queryClient'
+import ErrorFallback from '@/components/ErrorFallback'
 
 // Base URL for API requests 
 axios.defaults.baseURL = import.meta.env.VITE_API_URL;
@@ -30,8 +35,12 @@ axios.interceptors.response.use(
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
+    <Sentry.ErrorBoundary
+      fallback={({ resetError }) => <ErrorFallback resetError={resetError} />}
+    >
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </Sentry.ErrorBoundary>
   </StrictMode>,
 )

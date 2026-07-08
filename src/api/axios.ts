@@ -1,4 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
+import { captureClientException } from '@/lib/sentry';
 
 // Extend Axios config to support custom `_skipAuthRetry` / `_retry` flags
 declare module 'axios' {
@@ -12,6 +13,22 @@ interface DecodedToken {
   exp?: number;
   [key: string]: unknown;
 }
+
+const captureApiError = (error: unknown, source: string): void => {
+  if (!axios.isAxiosError(error)) return;
+
+  captureClientException(error, {
+    tags: {
+      layer: 'api',
+      source,
+    },
+    extra: {
+      url: error.config?.url,
+      method: error.config?.method,
+      status: error.response?.status,
+    },
+  });
+};
 
 const api = axios.create({
   baseURL: import.meta.env.DEV ? '/v1' : import.meta.env.VITE_API_URL,
@@ -115,6 +132,7 @@ const performTokenRefresh = async (): Promise<string | undefined> => {
   } catch (error: unknown) {
     const axiosErr = axios.isAxiosError(error) ? error : null;
     console.error('[Auth] ❌ Token refresh failed:', axiosErr?.response?.data || (error instanceof Error ? error.message : error));
+    captureApiError(error, 'auth_refresh');
 
     onTokenRefreshed(null);
 
@@ -223,10 +241,12 @@ api.interceptors.response.use(
         return api(originalRequest);
 
       } catch (refreshError) {
+        captureApiError(refreshError, 'auth_retry');
         return Promise.reject(refreshError);
       }
     }
 
+    captureApiError(error, 'response_interceptor');
     return Promise.reject(error);
   }
 );
