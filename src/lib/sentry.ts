@@ -14,6 +14,7 @@ export function initSentry(): void {
     dsn,
     environment: import.meta.env.MODE,
     enabled: import.meta.env.PROD,
+    release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
     integrations: [
       Sentry.browserTracingIntegration(),
       Sentry.replayIntegration(),
