@@ -1,9 +1,9 @@
 import api from '../../api/axios';
 
 const GraceService = {
-  grant: async (clientId: number, days: number, reason: string) => {
-    const response = await api.post('/grace/grant', 
-      { clientId, days, reason },
+  grant: async (clientId: number, days: number) => {
+    const response = await api.post('/grace/grant',
+      { clientId, days },
       { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }}
     );
     return response.data;
