@@ -115,7 +115,7 @@ export interface BulkSMSRequest {
 export interface GrantGraceRequest {
   clientId: number;
   days: number;
-  reason?: string;
+  reason: string;
 }
 
 // Tenant Operations (SuperAdmin)

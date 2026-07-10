@@ -14,8 +14,10 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
   
   // Form state
   const [days, setDays] = useState(3);
+  const [reason, setReason] = useState('');
   const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
   const [revokeReason, setRevokeReason] = useState('');
+  const [showGrantConfirm, setShowGrantConfirm] = useState(false);
 
   // Check grace status
   const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
@@ -40,24 +42,37 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
     }
   };
 
-  const handleGrantGrace = async (e: React.FormEvent) => {
+  const handleGrantGraceRequest = (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (days < 1 || days > 31) {
       toast.error('Days must be between 1 and 31');
       return;
     }
 
+    if (!reason || reason.trim().length < 10) {
+      toast.error('Please provide a meaningful reason (at least 10 characters)');
+      return;
+    }
+
+    setShowGrantConfirm(true);
+  };
+
+  const handleGrantGrace = async () => {
+    setShowGrantConfirm(false);
+
     try {
       setActionLoading(true);
-      await GraceService.grant(client.id, days);
-
+      await GraceService.grant(client.id, days, reason || '');
+      
       toast.success(`Grace period of ${days} day(s) granted successfully`);
-
+      
       setDays(3);
-
+      setReason('');
+      
       await fetchGraceHistory();
       if (onUpdate) await onUpdate();
+      
     } catch (error: unknown) {
       console.error('Failed to grant grace:', error);
       toast.error('Failed to grant grace period');
@@ -74,11 +89,9 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
       
       toast.success('Grace period revoked successfully');
       
-      // Close confirm dialog
       setShowRevokeConfirm(false);
       setRevokeReason('');
       
-      // Refresh data
       await fetchGraceHistory();
       if (onUpdate) await onUpdate();
       
@@ -133,8 +146,8 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
           <p className="text-sm text-gray-600 dark:text-slate-400 mb-4">
             Grant temporary access (1–31 days per grant).
           </p>
-
-          <form onSubmit={handleGrantGrace} className="space-y-4">
+          
+          <form onSubmit={handleGrantGraceRequest} className="space-y-4">
             <FormField label="Days (1-31)" required>
               <div className="flex items-center gap-3">
                 <input
@@ -163,6 +176,23 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
                   ))}
                 </div>
               </div>
+            </FormField>
+
+            <FormField
+              label="Reason"
+              required
+              helperText="Min. 10 characters"
+              error={reason && reason.length < 10 ? `Please provide at least 10 characters (${reason.length}/10)` : undefined}
+            >
+              <textarea
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Provide a clear, specific reason. e.g., 'Client's salary delayed by 2 weeks, good payment history' or 'Router issue causing billing delay'"
+                rows={3}
+                required
+                minLength={10}
+                className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-full px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+              />
             </FormField>
 
             <Button
@@ -229,6 +259,41 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
           </div>
         )}
       </div>
+
+      {/* Grant Grace Confirmation Dialog */}
+      <Modal isOpen={showGrantConfirm} onClose={() => setShowGrantConfirm(false)} size="sm" showCloseButton={false}>
+        <ModalBody>
+          <div className="mb-4">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">Confirm Grace Period</h3>
+            <p className="text-sm text-gray-600 dark:text-slate-400 mb-3">
+              You are about to grant <strong className="text-amber-600">{days} day(s)</strong> of grace period to this client.
+            </p>
+            <div className="p-3 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
+              <p className="text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Reason:</p>
+              <p className="text-sm text-gray-900 dark:text-slate-100 italic">&quot;{reason}&quot;</p>
+            </div>
+          </div>
+          
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              onClick={() => setShowGrantConfirm(false)}
+              disabled={actionLoading}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleGrantGrace}
+              disabled={actionLoading}
+              loading={actionLoading}
+              className="flex-1 bg-amber-600 hover:bg-amber-700 focus:ring-amber-500 text-white"
+            >
+              Confirm & Grant
+            </Button>
+          </div>
+        </ModalBody>
+      </Modal>
 
       {/* Revoke Confirmation Dialog */}
       <Modal isOpen={showRevokeConfirm} onClose={() => setShowRevokeConfirm(false)} size="sm" showCloseButton={false}>
