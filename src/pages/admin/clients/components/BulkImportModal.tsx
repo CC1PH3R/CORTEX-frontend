@@ -212,6 +212,10 @@ export default function BulkImportModal({
   );
 
   const availableToImport = routerClients.filter(c => !c.alreadyExists).length;
+  const alreadyImported = routerClients.length - availableToImport;
+
+  const stickyThClass =
+    'sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700';
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="lg" closeOnBackdrop={!importing}>
@@ -221,178 +225,159 @@ export default function BulkImportModal({
           <p className="text-sm text-gray-500 dark:text-slate-400 mt-1">
             Import clients from MikroTik router
           </p>
+          {!loadingRouterClients && routerClients.length > 0 && (
+            <div className="flex flex-wrap gap-2 mt-2">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300">
+                {routerClients.length} on router
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300">
+                {availableToImport} available
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300">
+                {alreadyImported} already imported
+              </span>
+            </div>
+          )}
         </div>
       </ModalHeader>
 
-      <ModalBody>
-        <div className="space-y-4">
-          {loadingRouterClients && (
-            <div className="py-12">
-              <LoadingSpinner text="Fetching clients from router..." variant="primary" />
+      <ModalBody className="flex flex-col min-h-0 overflow-hidden py-4">
+        {loadingRouterClients && (
+          <div className="py-12">
+            <LoadingSpinner text="Fetching clients from router..." variant="primary" />
+          </div>
+        )}
+
+        {!loadingRouterClients && routerClients.length > 0 && (
+          <div className="flex flex-col flex-1 min-h-0 gap-3">
+            <div className="flex gap-3 shrink-0">
+              <SearchInput
+                value={importSearchTerm}
+                onChange={(e) => setImportSearchTerm(e.target.value)}
+                placeholder="Search clients..."
+                debounceMs={0}
+                className="flex-1"
+              />
+              <Button
+                variant="outline"
+                onClick={handleSelectAll}
+                disabled={availableToImport === 0}
+                className="text-purple-600 border-purple-300 hover:bg-purple-50"
+              >
+                {selectedClients.size === availableToImport && availableToImport > 0
+                  ? 'Deselect All'
+                  : 'Select All'
+                }
+              </Button>
             </div>
-          )}
 
-          {!loadingRouterClients && routerClients.length > 0 && (
-            <>
-              <div className="p-4 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-700 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <Upload className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-purple-900 dark:text-purple-300">
-                      Found {routerClients.length} client{routerClients.length !== 1 ? 's' : ''} on router
-                    </p>
-                    <p className="text-xs text-purple-700 dark:text-purple-400 mt-1">
-                      {availableToImport} available to import • {routerClients.length - availableToImport} already in database
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-amber-900 dark:text-amber-300">
-                      All imported clients will be disabled
-                    </p>
-                    <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">
-                      Imported clients are disabled by default to ensure subscription integrity. 
-                      They will be automatically enabled when a payment is received and subscription is created.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex gap-3">
-                <SearchInput
-                  value={importSearchTerm}
-                  onChange={(e) => setImportSearchTerm(e.target.value)}
-                  placeholder="Search clients..."
-                  debounceMs={0}
-                  className="flex-1"
-                />
-                <Button
-                  variant="outline"
-                  onClick={handleSelectAll}
-                  disabled={availableToImport === 0}
-                  className="text-purple-600 border-purple-300 hover:bg-purple-50"
-                >
-                  {selectedClients.size === availableToImport && availableToImport > 0 
-                    ? 'Deselect All' 
-                    : 'Select All'
-                  }
-                </Button>
-              </div>
-
-              <div className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 border border-gray-200 dark:border-slate-700 rounded-lg overflow-hidden">
-                <div className="max-h-96 overflow-y-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700 sticky top-0">
-                      <tr>
-                        <th className="w-12 px-4 py-3"></th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-                          Account
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-                          Profile
-                        </th>
-                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider">
-                          Status
-                        </th>
+            <div className="flex-1 min-h-0 overflow-y-auto bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 border border-gray-200 dark:border-slate-700 rounded-lg">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className={`w-12 px-4 py-3 ${stickyThClass}`}></th>
+                    <th className={`px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider ${stickyThClass}`}>
+                      Account
+                    </th>
+                    <th className={`px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider ${stickyThClass}`}>
+                      Profile
+                    </th>
+                    <th className={`px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-slate-400 uppercase tracking-wider ${stickyThClass}`}>
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
+                  {filteredRouterClients.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500 dark:text-slate-400">
+                        No clients found matching your search
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRouterClients.map((client) => (
+                      <tr
+                        key={client.name}
+                        className={`hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
+                          client.alreadyExists ? 'opacity-50' : ''
+                        }`}
+                      >
+                        <td className="px-4 py-3">
+                          {!client.alreadyExists && (
+                            <input
+                              type="checkbox"
+                              checked={selectedClients.has(client.name)}
+                              onChange={() => handleSelectClient(client.name)}
+                              className="w-4 h-4 text-purple-600 border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-purple-500"
+                            />
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                            {client.name}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="text-sm text-gray-600 dark:text-slate-400">
+                            {client.profile || 'N/A'}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          {client.alreadyExists ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
+                              Already Imported
+                            </span>
+                          ) : client.disabled ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">
+                              <AlertCircle size={12} />
+                              Disabled
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
+                              <CheckCircle size={12} />
+                              Enabled
+                            </span>
+                          )}
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
-                      {filteredRouterClients.length === 0 ? (
-                        <tr>
-                          <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-500 dark:text-slate-400">
-                            No clients found matching your search
-                          </td>
-                        </tr>
-                      ) : (
-                        filteredRouterClients.map((client) => (
-                          <tr 
-                            key={client.name} 
-                            className={`hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
-                              client.alreadyExists ? 'opacity-50' : ''
-                            }`}
-                          >
-                            <td className="px-4 py-3">
-                              {!client.alreadyExists && (
-                                <input
-                                  type="checkbox"
-                                  checked={selectedClients.has(client.name)}
-                                  onChange={() => handleSelectClient(client.name)}
-                                  className="w-4 h-4 text-purple-600 border-gray-300 dark:border-slate-600 rounded focus:ring-2 focus:ring-purple-500"
-                                />
-                              )}
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                                {client.name}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="text-sm text-gray-600 dark:text-slate-400">
-                                {client.profile || 'N/A'}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              {client.alreadyExists ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
-                                  Already Imported
-                                </span>
-                              ) : client.disabled ? (
-                                <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">
-                                  <AlertCircle size={12} />
-                                  Disabled
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800">
-                                  <CheckCircle size={12} />
-                                  Enabled
-                                </span>
-                              )}
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </>
-          )}
-
-          {!loadingRouterClients && routerClients.length === 0 && hasFetched && (
-            <div className="flex flex-col items-center justify-center py-12 space-y-3">
-              <div className="w-16 h-16 bg-gray-100 dark:bg-slate-700 rounded-full flex items-center justify-center">
-                <Upload className="w-8 h-8 text-gray-400 dark:text-slate-500" />
-              </div>
-              <p className="text-sm text-gray-600 dark:text-slate-400">No clients found on router</p>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
-          )}
-        </div>
+          </div>
+        )}
+
+        {!loadingRouterClients && routerClients.length === 0 && hasFetched && (
+          <div className="flex flex-col items-center justify-center py-12 space-y-3">
+            <div className="w-16 h-16 bg-gray-100 dark:bg-slate-700 rounded-full flex items-center justify-center">
+              <Upload className="w-8 h-8 text-gray-400 dark:text-slate-500" />
+            </div>
+            <p className="text-sm text-gray-600 dark:text-slate-400">No clients found on router</p>
+          </div>
+        )}
       </ModalBody>
 
       {!loadingRouterClients && routerClients.length > 0 && (
         <ModalFooter className="justify-between">
-          <div className="text-sm text-gray-600 dark:text-slate-400">
-            {selectedClients.size} client{selectedClients.size !== 1 ? 's' : ''} selected
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
+            <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
+              {selectedClients.size} client{selectedClients.size !== 1 ? 's' : ''} selected
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+              <AlertCircle size={14} className="flex-shrink-0" />
+              Imported clients start disabled for integrity
+            </span>
           </div>
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={handleClose} disabled={importing}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleImportSelected}
-              disabled={importing || selectedClients.size === 0}
-              loading={importing}
-              className="bg-purple-600 hover:bg-purple-700 focus:ring-purple-500 text-white"
-            >
-              {!importing && <Upload size={18} />}
-              {importing ? 'Importing...' : 'Import Selected'}
-            </Button>
-          </div>
+          <Button
+            onClick={handleImportSelected}
+            disabled={importing || selectedClients.size === 0}
+            loading={importing}
+            className="bg-purple-600 hover:bg-purple-700 focus:ring-purple-500 text-white"
+          >
+            {!importing && <Upload size={18} />}
+            {importing ? 'Importing...' : 'Import Selected'}
+          </Button>
         </ModalFooter>
       )}
     </Modal>

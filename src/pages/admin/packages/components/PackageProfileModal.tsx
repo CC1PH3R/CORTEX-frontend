@@ -214,12 +214,12 @@ export default function PackageProfileModal({ isOpen, packageId, onClose, onDele
               <div className="border border-gray-200 dark:border-slate-700 rounded-lg overflow-hidden">
                 <div className="max-h-64 overflow-y-auto">
                   <table className="w-full">
-                    <thead className="bg-gray-50 dark:bg-slate-900/50 border-b border-gray-200 dark:border-slate-700 sticky top-0">
+                    <thead>
                       <tr>
-                        <TableHeaderCell>Account</TableHeaderCell>
-                        <TableHeaderCell>Username</TableHeaderCell>
-                        <TableHeaderCell>Phone</TableHeaderCell>
-                        <TableHeaderCell>Status</TableHeaderCell>
+                        <TableHeaderCell className="sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700">Account</TableHeaderCell>
+                        <TableHeaderCell className="sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700">Username</TableHeaderCell>
+                        <TableHeaderCell className="sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700">Phone</TableHeaderCell>
+                        <TableHeaderCell className="sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700">Status</TableHeaderCell>
                       </tr>
                     </thead>
                     <tbody className="bg-white dark:bg-slate-800 divide-y divide-gray-200 dark:divide-slate-700">
