@@ -22,14 +22,21 @@ function asEnvelope(
   return null;
 }
 
-function clientIdFromPayload(data: RealtimeEventEnvelope | Record<string, unknown>): number | undefined {
+function payloadNumber(
+  data: RealtimeEventEnvelope | Record<string, unknown>,
+  key: string
+): number | undefined {
   const envelope = asEnvelope(data);
   const payload = envelope?.payload ?? data;
   if (typeof payload !== 'object' || payload === null) {
     return undefined;
   }
-  const raw = (payload as Record<string, unknown>).clientId;
+  const raw = (payload as Record<string, unknown>)[key];
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
+}
+
+function clientIdFromPayload(data: RealtimeEventEnvelope | Record<string, unknown>): number | undefined {
+  return payloadNumber(data, 'clientId');
 }
 
 const PAYMENT_EVENTS = [
@@ -63,6 +70,13 @@ const ADMIN_DASHBOARD_EVENTS = [
   'client.deleted',
 ] as const;
 
+const PACKAGE_EVENTS = [
+  'package.created',
+  'package.updated',
+  'package.deleted',
+  'package.synced',
+] as const;
+
 const PLATFORM_EVENTS = [
   'tenant.created',
   'tenant.updated',
@@ -73,6 +87,22 @@ const PLATFORM_EVENTS = [
   'billing_cycle.marked_paid',
   'billing_cycle.finalized',
   'platform.analytics.invalidate',
+] as const;
+
+const TENANT_LIST_EVENTS = [
+  'tenant.created',
+  'tenant.updated',
+  'tenant.status_changed',
+  'tenant.tier_changed',
+  'tenant.deleted',
+  'tenant.credentials_updated',
+] as const;
+
+const ACCOUNT_EVENTS = [
+  'billing_cycle.finalized',
+  'billing_cycle.marked_paid',
+  'tenant.tier_changed',
+  'tenant.status_changed',
 ] as const;
 
 /**
@@ -90,6 +120,35 @@ export function useRealtimeQueryInvalidation(): void {
 
     const invalidatePlatform = () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.platform.all });
+    };
+
+    const invalidateTenants: RealtimeEventHandler = (_event, data) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.all });
+      const tenantId = payloadNumber(data, 'tenantId');
+      if (tenantId !== undefined) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.detail(tenantId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.credentials(tenantId) });
+      }
+    };
+
+    const invalidateAccount = () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.account.all });
+    };
+
+    const invalidatePackages = () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.packages.all });
+    };
+
+    const invalidateSms = () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sms.all });
+    };
+
+    const invalidateSmsCampaign: RealtimeEventHandler = (_event, data) => {
+      invalidateSms();
+      const campaignId = payloadNumber(data, 'campaignId');
+      if (campaignId !== undefined) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.sms.campaign(campaignId) });
+      }
     };
 
     const invalidateTransactions = () => {
@@ -134,8 +193,13 @@ export function useRealtimeQueryInvalidation(): void {
       ...PAYMENT_EVENTS.map((type) => subscribe(type, invalidateTransactions)),
       ...SUBSCRIPTION_EVENTS.map((type) => subscribe(type, invalidateSubscriptionsAndClients)),
       ...CLIENT_EVENTS.map((type) => subscribe(type, invalidateClients)),
+      ...PACKAGE_EVENTS.map((type) => subscribe(type, invalidatePackages)),
       subscribe('dashboard.invalidate', () => invalidateAdminDashboard()),
       ...PLATFORM_EVENTS.map((type) => subscribe(type, invalidatePlatform)),
+      ...TENANT_LIST_EVENTS.map((type) => subscribe(type, invalidateTenants)),
+      ...ACCOUNT_EVENTS.map((type) => subscribe(type, invalidateAccount)),
+      subscribe('sms.status_changed', invalidateSms),
+      subscribe('sms_campaign.progress', invalidateSmsCampaign),
       subscribe('integrity.report_updated', invalidateMikrotikIntegrity),
       subscribe('client.router_status_changed', invalidateMikrotikIntegrity),
     ];

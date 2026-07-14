@@ -1,39 +1,16 @@
-import { useState, useEffect } from 'react';
 import { MessageSquare, Send, CheckCircle, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import SMSService from '@/services/admin/sms.service';
 import SMSTable from './components/SMSTable';
 import { StatCard } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import useToast from '@/hooks/useToast';
 import PageHeader from '@/components/ui/PageHeader';
-
-type SMSRow = { id: number; recipient: string; message: string; status: string; createdAt: string };
+import { useSmsHistoryQuery } from '@/hooks/queries/useSms';
 
 export default function SMS() {
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<SMSRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const toast = useToast();
-
-  useEffect(() => {
-    fetchMessages();
-  }, []);
-
-  const fetchMessages = async () => {
-    try {
-      setLoading(true);
-      const response = await SMSService.getHistory();
-      const smsData = response?.data ?? response?.sms ?? response;
-      setMessages(Array.isArray(smsData) ? (smsData as SMSRow[]) : []);
-    } catch (error: unknown) {
-      console.error('Error fetching SMS history:', error);
-      toast.error('Failed to load SMS history');
-      setMessages([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const historyQuery = useSmsHistoryQuery();
+  const messages = historyQuery.data ?? [];
+  const loading = historyQuery.isLoading;
 
   const statusCounts = messages.reduce((acc: Record<string, number>, msg) => {
     acc[msg.status] = (acc[msg.status] || 0) + 1;
@@ -42,7 +19,6 @@ export default function SMS() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="SMS History"
         subtitle="View all sent SMS messages"
@@ -56,7 +32,6 @@ export default function SMS() {
         }
       />
 
-      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <StatCard
           label="Total Sent"
@@ -78,7 +53,6 @@ export default function SMS() {
         />
       </div>
 
-      {/* Table with search/filter/pagination built in */}
       <SMSTable messages={messages} loading={loading} />
     </div>
   );

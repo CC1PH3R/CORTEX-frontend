@@ -30,6 +30,24 @@ export const queryKeys = {
     health: ['mikrotik', 'health'] as const,
     integrity: ['mikrotik', 'integrity'] as const,
   },
+  sms: {
+    all: ['sms'] as const,
+    history: ['sms', 'history'] as const,
+    campaign: (id: number) => ['sms', 'campaign', id] as const,
+  },
+  account: {
+    all: ['account'] as const,
+    info: ['account', 'info'] as const,
+    currentBilling: ['account', 'currentBilling'] as const,
+    history: ['account', 'history'] as const,
+  },
+  tenants: {
+    all: ['tenants'] as const,
+    list: (filters: Record<string, string | number | null | undefined>) =>
+      ['tenants', 'list', filters] as const,
+    detail: (id: number) => ['tenants', id] as const,
+    credentials: (id: number) => ['tenants', id, 'credentials'] as const,
+  },
   platform: {
     all: ['platform'] as const,
     analytics: ['platform', 'analytics'] as const,

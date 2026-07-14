@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw, Server, Smartphone, MessageSquare } from 'lucide-react';
 
 import { tenantService } from '@/services/superadmin';
@@ -10,6 +11,8 @@ import Button from '@/components/ui/Button/Button';
 import { FormField, Input, Select } from '@/components/ui/Form';
 import TierPanel from './components/TierPanel';
 import type { MikrotikCredentials } from '@/types/models';
+import { useTenantCredentialsQuery, useTenantDetailQuery } from '@/hooks/queries/useTenants';
+import { queryKeys } from '@/hooks/queries/queryKeys';
 
 const MPESA_ENV_OPTIONS = [
   { value: 'https://sandbox.safaricom.co.ke', label: 'Sandbox (Testing)' },
@@ -21,11 +24,20 @@ const TenantSettings = () => {
   const { tenantId } = useParams() as { tenantId: string };
   const navigate = useNavigate();
   const toast = useToast();
+  const queryClient = useQueryClient();
+  const numericTenantId = parseInt(tenantId, 10);
 
-  const [loading, setLoading] = useState(true);
+  const tenantQuery = useTenantDetailQuery(numericTenantId);
+  const credentialsQuery = useTenantCredentialsQuery(numericTenantId);
+
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState<Record<string, boolean>>({});
-  const [tenant, setTenant] = useState<{ displayName?: string; name?: string; subscriptionTier?: string; pricePerClient?: number } | null>(null);
+  const tenant = (tenantQuery.data as {
+    displayName?: string;
+    name?: string;
+    subscriptionTier?: string;
+    pricePerClient?: number;
+  } | null) ?? null;
 
   const [showSecrets, setShowSecrets] = useState({
     mpesaConsumerKey: false,
@@ -55,51 +67,38 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
   });
 
   useEffect(() => {
-    loadTenantSettings();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenantId]);
-
-  // Load tenant and credentials
-  const loadTenantSettings = async () => {
-    setLoading(true);
-
-    try {
-      // Load tenant info
-      const tenantResult = await tenantService.getTenantById(parseInt(tenantId));
-      
-      if (!tenantResult.success) {
-        toast.error(tenantResult.error);
-        navigate('/superadmin/tenants');
-        return;
-      }
-
-      setTenant(tenantResult.data);
-
-      // Load credentials
-      const credResult = await tenantService.getTenantCredentials(parseInt(tenantId));
-      
-      if (credResult.success && credResult.data) {
-        setCredentialsData({
-          mikrotik: credResult.data.mikrotik || { routerId: '' },
-          mpesa: credResult.data.mpesa || {
-            env: 'https://sandbox.safaricom.co.ke',
-            consumerKey: '',
-            consumerSecret: '',
-            shortcode: ''
-          },
-          africastalking: credResult.data.africastalking || {
-            apiKey: '',
-            username: '',
-            senderId: ''
-          }
-        });
-      }
-    } catch (error: unknown) {
-      console.error('Load settings error:', error);
-      toast.error('Failed to load tenant settings');
-    } finally {
-      setLoading(false);
+    if (tenantQuery.isError) {
+      toast.error((tenantQuery.error as Error)?.message || 'Failed to load tenant');
+      navigate('/superadmin/tenants');
     }
+  }, [tenantQuery.isError, tenantQuery.error, navigate, toast]);
+
+  useEffect(() => {
+    const data = credentialsQuery.data as {
+      mikrotik?: { routerId: string };
+      mpesa?: { env: string; consumerKey: string; consumerSecret: string; shortcode: string };
+      africastalking?: { apiKey: string; username: string; senderId: string };
+    } | null | undefined;
+    if (!data) return;
+    setCredentialsData({
+      mikrotik: data.mikrotik || { routerId: '' },
+      mpesa: data.mpesa || {
+        env: 'https://sandbox.safaricom.co.ke',
+        consumerKey: '',
+        consumerSecret: '',
+        shortcode: ''
+      },
+      africastalking: data.africastalking || {
+        apiKey: '',
+        username: '',
+        senderId: ''
+      }
+    });
+  }, [credentialsQuery.data]);
+
+  const invalidateTenantSettings = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.detail(numericTenantId) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.credentials(numericTenantId) });
   };
 
   
@@ -155,6 +154,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
       if (result.success) {
         toast.success(`${integration} credentials saved successfully`);
         setTestResults({ ...testResults, [integration]: null });
+        invalidateTenantSettings();
       } else {
         toast.error(result.error);
       }
@@ -231,7 +231,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
   };
 
   // Loading state
-  if (loading) {
+  if (tenantQuery.isLoading || credentialsQuery.isLoading) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
         <LoadingSpinner size="lg" text="Loading settings..." />
@@ -256,11 +256,6 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             </p>
           </div>
         </div>
-
-        <Button variant="outline" onClick={loadTenantSettings}>
-          <RefreshCw size={18} />
-          Refresh
-        </Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -269,7 +264,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             tenantId={parseInt(tenantId)}
             currentTier={tenant?.subscriptionTier ?? 'basic'}
             currentPrice={tenant?.pricePerClient ?? 15}
-            onSaved={(tier, price) => setTenant(prev => prev ? { ...prev, subscriptionTier: tier, pricePerClient: price } : prev)}
+            onSaved={() => invalidateTenantSettings()}
           />
 
           {/* MikroTik Router Settings */}
