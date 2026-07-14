@@ -59,4 +59,12 @@ export const queryKeys = {
     queues: ['platform', 'queues'] as const,
     tenantBilling: (tenantId: number) => ['platform', 'tenantBilling', tenantId] as const,
   },
+  audit: {
+    all: ['audit'] as const,
+    platformLogs: (filters: Record<string, string | number | null | undefined>) =>
+      ['audit', 'platform', filters] as const,
+    activityLogs: (filters: Record<string, string | number | null | undefined>) =>
+      ['audit', 'activity', filters] as const,
+    activityStats: (days: number) => ['audit', 'activity', 'stats', days] as const,
+  },
 };

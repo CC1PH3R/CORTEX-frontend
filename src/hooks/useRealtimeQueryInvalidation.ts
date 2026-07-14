@@ -198,6 +198,10 @@ export function useRealtimeQueryInvalidation(): void {
       void queryClient.invalidateQueries({ queryKey: queryKeys.mikrotik.integrity });
     };
 
+    const invalidateAudit = () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.audit.all });
+    };
+
     const unsubs = [
       ...PAYMENT_EVENTS.map((type) => subscribe(type, invalidateTransactions)),
       ...SUBSCRIPTION_EVENTS.map((type) => subscribe(type, invalidateSubscriptionsAndClients)),
@@ -211,6 +215,7 @@ export function useRealtimeQueryInvalidation(): void {
       subscribe('sms_campaign.progress', invalidateSmsCampaign),
       subscribe('integrity.report_updated', invalidateMikrotikIntegrity),
       subscribe('client.router_status_changed', invalidateMikrotikIntegrity),
+      subscribe('audit.created', invalidateAudit),
     ];
 
     return () => {

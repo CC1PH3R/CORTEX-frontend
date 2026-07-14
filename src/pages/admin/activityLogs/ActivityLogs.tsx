@@ -1,9 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { ElementType } from 'react';
 import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin } from 'lucide-react';
-import AuditLogService from '@/services/admin/auditLog.service';
-import type { AuditLog } from '@/types/models';
-import type { ActivityLogStats } from '@/types/api';
 import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 import { StatCard } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -11,8 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Table';
 import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
-import useToast from '@/hooks/useToast';
 import { formatDate } from '@/utils/formatters';
+import { useActivityLogStatsQuery, useActivityLogsQuery } from '@/hooks/queries/useAuditLogs';
 
 type EventConfig = {
   icon: ElementType;
@@ -70,38 +67,17 @@ const getDeviceInfo = (ua: string) => {
 };
 
 export default function ActivityLogs() {
-  const [logs, setLogs]           = useState<AuditLog[]>([]);
-  const [stats, setStats]         = useState<ActivityLogStats | null>(null);
-  const [loading, setLoading]     = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages]   = useState(1);
-  const [filter, setFilter]       = useState('all');
-  const toast = useToast();
+  const [filter, setFilter] = useState('all');
   const itemsPerPage = 20;
 
-  useEffect(() => { fetchData(); }, [currentPage, filter]);
+  const logsQuery = useActivityLogsQuery(currentPage, itemsPerPage, filter);
+  const statsQuery = useActivityLogStatsQuery(30);
 
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const [logsRes, statsRes] = await Promise.all([
-        AuditLogService.getLogs({
-          page: String(currentPage),
-          limit: String(itemsPerPage),
-          success: filter === 'all' ? undefined : String(filter === 'success')
-        }),
-        AuditLogService.getStats(30)
-      ]);
-      setLogs(logsRes.data);
-      setTotalPages(logsRes.pagination.totalPages);
-      setStats(statsRes.data);
-    } catch (error: unknown) {
-      console.error('Error fetching activity logs:', error);
-      toast.error('Failed to load activity logs');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const logs = logsQuery.data?.data ?? [];
+  const totalPages = logsQuery.data?.pagination?.totalPages ?? 1;
+  const stats = statsQuery.data ?? null;
+  const loading = logsQuery.isLoading;
 
   const FILTERS = [
     { key: 'all',     label: 'All Activity' },

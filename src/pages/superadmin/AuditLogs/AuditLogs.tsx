@@ -1,71 +1,33 @@
-import { useState, useEffect } from 'react';
-import { auditService } from '@/services/superadmin';
-import useToast from '@/hooks/useToast';
+import { useState } from 'react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Pagination } from '@/components/ui/Table';
-import Button from '@/components/ui/Button/Button';
 import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
-import { RefreshCw, AlertCircle, Shield } from 'lucide-react';
-import type { AuditLog } from '@/types/models';
+import { AlertCircle, Shield } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
-
-type AuditLogWithRelations = AuditLog & {
-  user?: { username: string; email: string; id: number } | null;
-  tenant?: { displayName: string; id: number } | null;
-};
+import { usePlatformAuditLogsQuery } from '@/hooks/queries/useAuditLogs';
 
 const AuditLogs = () => {
-  const toast = useToast();
-  const [logs, setLogs] = useState<AuditLogWithRelations[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 50,
+  const [page, setPage] = useState(1);
+  const [limit] = useState(50);
+
+  const logsQuery = usePlatformAuditLogsQuery(page, limit);
+  const logs = logsQuery.data?.data ?? [];
+  const pagination = logsQuery.data?.pagination ?? {
+    page,
+    limit,
     total: 0,
-    pages: 0
-  });
-  
-  useEffect(() => {
-    loadAuditLogs();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagination.page, pagination.limit]);
-
-  const loadAuditLogs = async () => {
-    setLoading(true);
-    
-    const params = {
-      page: pagination.page,
-      limit: pagination.limit
-    };
-
-    const result = await auditService.getAuditLogs(params);
-    
-    if (result.success) {
-      setLogs((result.data as AuditLogWithRelations[]) || []);
-      setPagination(prev => ({
-        ...prev,
-        ...result.pagination
-      }));
-    } else {
-      toast.error(result.error || 'Failed to load audit logs');
-    }
-    setLoading(false);
+    pages: 0,
   };
-
-  const handleRefresh = () => {
-    loadAuditLogs();
-    toast.success('Audit logs refreshed');
-  };
+  const loading = logsQuery.isLoading;
 
   const handlePageChange = (newPage: number) => {
-    setPagination(prev => ({ ...prev, page: newPage }));
+    setPage(newPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Calculate quick stats from current logs
   const stats = {
     total: pagination.total,
     successful: logs.filter(log => log.success).length,
@@ -75,28 +37,15 @@ const AuditLogs = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Audit Logs"
         subtitle="Platform-wide activity tracking and security monitoring"
         color="emerald"
         icon={<Shield size={20} />}
-        actions={
-          <Button
-            variant="primary"
-            icon={<RefreshCw size={16} />}
-            onClick={handleRefresh}
-            loading={loading}
-          >
-            Refresh
-          </Button>
-        }
       />
 
-      {/* Stats Cards */}
       <AuditStatsCards stats={stats} />
 
-      {/* Audit Log Table */}
       {loading && logs.length === 0 ? (
         <div className="flex items-center justify-center py-12">
           <LoadingSpinner size="lg" text="Loading audit logs..." />
