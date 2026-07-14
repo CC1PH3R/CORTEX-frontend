@@ -1,19 +1,15 @@
 import { useState, useMemo } from 'react';
-import { RefreshCw, Calendar } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
 import SubscriptionTable from './components/SubscriptionTable';
-import { Button } from '@/components/ui/Button';
 import { StatCard } from '@/components/ui/Card';
 import { useSubscriptionsQuery } from '@/hooks/queries';
-import useToast from '@/hooks/useToast';
 
 export default function Subscriptions() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [dateRange, setDateRange] = useState('current_month');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-
-  const toast = useToast();
 
   const periodLabel = useMemo(() => {
     const map = {
@@ -59,14 +55,7 @@ export default function Subscriptions() {
     };
   }, [statusFilter, dateRange, customStartDate, customEndDate]);
 
-  const { data: subscriptions = [], isLoading: loading, isFetching, refetch } = useSubscriptionsQuery(dateFilters);
-
-  const handleRefresh = async () => {
-    const result = await refetch();
-    if (result.isSuccess) {
-      toast.success('Subscriptions refreshed');
-    }
-  };
+  const { data: subscriptions = [], isLoading: loading, refetch } = useSubscriptionsQuery(dateFilters);
 
   const handleRefreshFromTable = async () => {
     const result = await refetch();
@@ -80,11 +69,6 @@ export default function Subscriptions() {
         subtitle="View all active and expired subscriptions. Created automatically when payments are processed."
         color="emerald"
         icon={<Calendar size={20} />}
-        actions={(
-          <Button onClick={handleRefresh} loading={isFetching && !loading} icon={<RefreshCw size={16} />}>
-            Refresh
-          </Button>
-        )}
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">

@@ -13,4 +13,9 @@ export const queryKeys = {
   subscriptions: {
     list: (filters: Record<string, string | number | null | undefined>) => ['subscriptions', filters] as const,
   },
+  creditLedger: {
+    all: ['creditLedger'] as const,
+    withBalance: ['creditLedger', 'withBalance'] as const,
+    balance: (id: number) => ['creditLedger', 'balance', id] as const,
+  },
 };

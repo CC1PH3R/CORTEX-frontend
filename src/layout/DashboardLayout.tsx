@@ -2,10 +2,16 @@ import { Outlet } from 'react-router-dom';
 import { useLayout } from '../context/LayoutContext';
 import { useAuth } from '../context/AuthContext';
 import { EventStreamProvider } from '../context/EventStreamContext';
+import { useRealtimeQueryInvalidation } from '../hooks/useRealtimeQueryInvalidation';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import UrgentNotificationCenter from '../components/UrgentNotificationCenter';
 import UnpaidBillingBanner from '../components/UnpaidBillingBanner';
+
+function RealtimeQueryBridge() {
+  useRealtimeQueryInvalidation();
+  return null;
+}
 
 // Dashboard Layout with Theme Integration based on user role
 const DashboardLayout = () => {
@@ -17,6 +23,7 @@ const DashboardLayout = () => {
 
   return (
     <EventStreamProvider>
+      <RealtimeQueryBridge />
       <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
         <Navbar theme={theme} />
         <Sidebar theme={theme} />
