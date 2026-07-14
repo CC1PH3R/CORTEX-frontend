@@ -6,4 +6,5 @@ export { default as useSorting } from './useSorting';
 export { default as useSearch } from './useSearch';
 export { default as useForm } from './useForm';
 export { default as useToast } from './useToast';
+export { EventStreamProvider, useEventStream, useEventStreamStatus } from './useEventStream';
 export * from './queries';

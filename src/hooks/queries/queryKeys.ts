@@ -13,4 +13,50 @@ export const queryKeys = {
   subscriptions: {
     list: (filters: Record<string, string | number | null | undefined>) => ['subscriptions', filters] as const,
   },
+  creditLedger: {
+    all: ['creditLedger'] as const,
+    withBalance: ['creditLedger', 'withBalance'] as const,
+    balance: (id: number) => ['creditLedger', 'balance', id] as const,
+  },
+  dashboard: {
+    all: ['dashboard'] as const,
+    metrics: ['dashboard', 'metrics'] as const,
+    financials: ['dashboard', 'financials'] as const,
+    packageRevenue: ['dashboard', 'packageRevenue'] as const,
+    health: ['dashboard', 'health'] as const,
+  },
+  mikrotik: {
+    all: ['mikrotik'] as const,
+    health: ['mikrotik', 'health'] as const,
+    integrity: ['mikrotik', 'integrity'] as const,
+  },
+  sms: {
+    all: ['sms'] as const,
+    history: ['sms', 'history'] as const,
+    campaign: (id: number) => ['sms', 'campaign', id] as const,
+  },
+  account: {
+    all: ['account'] as const,
+    info: ['account', 'info'] as const,
+    currentBilling: ['account', 'currentBilling'] as const,
+    history: ['account', 'history'] as const,
+  },
+  tenants: {
+    all: ['tenants'] as const,
+    list: (filters: Record<string, string | number | null | undefined>) =>
+      ['tenants', 'list', filters] as const,
+    detail: (id: number) => ['tenants', id] as const,
+    credentials: (id: number) => ['tenants', id, 'credentials'] as const,
+  },
+  platform: {
+    all: ['platform'] as const,
+    analytics: ['platform', 'analytics'] as const,
+    billingOverview: ['platform', 'billingOverview'] as const,
+    revenueTrend: ['platform', 'revenueTrend'] as const,
+    systemHealth: ['platform', 'systemHealth'] as const,
+    systemJobs: ['platform', 'systemJobs'] as const,
+    systemDatabase: ['platform', 'systemDatabase'] as const,
+    queues: ['platform', 'queues'] as const,
+    tenantBilling: (tenantId: number) => ['platform', 'tenantBilling', tenantId] as const,
+  },
 };

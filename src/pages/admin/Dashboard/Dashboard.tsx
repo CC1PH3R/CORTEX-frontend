@@ -1,64 +1,34 @@
-import { useEffect, useState } from 'react';
 import { Users, UserPlus, RefreshCw, AlertCircle, Wifi, LayoutDashboard, Receipt } from 'lucide-react';
-import DashboardService from '@/services/admin/dashboard.service';
 import { StatCard, Card, CardHeader, CardBody } from '@/components/ui/Card';
-import Button from '@/components/ui/Button/Button';
-import useToast from '@/hooks/useToast';
 import PageHeader from '@/components/ui/PageHeader';
 import RevenueChart from './components/RevenueChart';
 import PackageRevenueChart from './components/PackageRevenueChart';
 import FinancialTable from './components/FinancialTable';
 import SystemHealthCard from './components/SystemHealthCard';
 import StatsSummary from './components/StatsSummary';
-import type { DashboardMetrics, DashboardFinancials, AdminSystemHealth, PackageRevenueItem } from '@/types/api';
+import {
+  useDashboardFinancialsQuery,
+  useDashboardHealthQuery,
+  useDashboardMetricsQuery,
+  useDashboardPackageRevenueQuery,
+} from '@/hooks/queries/useAdminDashboard';
 
 const Dashboard = () => {
-  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
-  const [financials, setFinancials] = useState<DashboardFinancials | null>(null);
-  const [systemHealth, setSystemHealth] = useState<AdminSystemHealth | null>(null);
-  const [packageRevenue, setPackageRevenue] = useState<PackageRevenueItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const toast = useToast();
+  const metricsQuery = useDashboardMetricsQuery();
+  const financialsQuery = useDashboardFinancialsQuery();
+  const healthQuery = useDashboardHealthQuery();
+  const packageQuery = useDashboardPackageRevenueQuery();
 
-  useEffect(() => {
-    fetchDashboardData(false).catch(() => {});
-  }, []);
+  const loading =
+    metricsQuery.isLoading ||
+    financialsQuery.isLoading ||
+    healthQuery.isLoading ||
+    packageQuery.isLoading;
 
-  const fetchDashboardData = async (isRefresh = false) => {
-    try {
-      if (!isRefresh) {
-        setLoading(true);
-      }
-      const [metricsData, financialsData, healthData, packageData] = await Promise.all([
-        DashboardService.getMetrics(),
-        DashboardService.getFinancials(),
-        DashboardService.getSystemHealth(),
-        DashboardService.getRevenueByPackage(),
-      ]);
-      setMetrics(metricsData);
-      setFinancials(financialsData);
-      setSystemHealth(healthData);
-      setPackageRevenue(packageData);
-    } catch (err: unknown) {
-      console.error('Failed to fetch dashboard data:', err);
-      if (!isRefresh) {
-        toast.error('Failed to load dashboard data');
-      }
-      throw err;
-    } finally {
-      if (!isRefresh) {
-        setLoading(false);
-      }
-    }
-  };
-
-  const handleRefresh = () => {
-    toast.promise(fetchDashboardData(true), {
-      loading: 'Refreshing dashboard...',
-      success: 'Dashboard refreshed',
-      error: 'Failed to refresh',
-    });
-  };
+  const metrics = metricsQuery.data ?? null;
+  const financials = financialsQuery.data ?? null;
+  const systemHealth = healthQuery.data ?? null;
+  const packageRevenue = packageQuery.data ?? [];
 
   return (
     <div className="space-y-6">
@@ -67,12 +37,6 @@ const Dashboard = () => {
         subtitle="Monitor your ISP business performance and system health"
         color="sky"
         icon={<LayoutDashboard size={20} />}
-        actions={
-          <Button variant="primary" onClick={handleRefresh}>
-            <RefreshCw size={18} />
-            Refresh
-          </Button>
-        }
       />
 
       {loading ? (

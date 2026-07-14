@@ -8,11 +8,14 @@ import useToast from '@/hooks/useToast';
 import { Button, FormField, LoadingSpinner, PageHeader } from '@/components/ui';
 import { formatCurrency } from '@/utils';
 import type { SMSTemplate } from '@/types/models';
+import { useSmsCampaignQuery } from '@/hooks/queries/useSms';
 
 type CampaignSummary = {
+  id: number;
   name: string;
   totalRecipients: number;
   estimatedCost: number;
+  status?: string;
 };
 
 type PreviewData = {
@@ -31,6 +34,7 @@ export default function BulkSMS() {
   const [currentStep, setCurrentStep] = useState(1);
   const [sending, setSending] = useState(false);
   const [campaignCreated, setCampaignCreated] = useState<CampaignSummary | null>(null);
+  const campaignQuery = useSmsCampaignQuery(campaignCreated?.id ?? null);
 
   // Step 1: Recipients
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -109,12 +113,7 @@ export default function BulkSMS() {
 
       toast.success(`Bulk SMS campaign queued! Sending to ${response.data.campaign.totalRecipients} recipients.`);
       setCampaignCreated(response.data.campaign as CampaignSummary);
-      
-      // Navigate to SMS history after a delay
-      setTimeout(() => {
-        navigate('/sms');
-      }, 3000);
-
+      setSending(false);
     } catch (error) {
       console.error('Error sending bulk SMS:', error);
       const apiError = error as { response?: { data?: { error?: string } } };
@@ -124,26 +123,53 @@ export default function BulkSMS() {
   };
 
   if (campaignCreated) {
+    const live = campaignQuery.data;
+    const status = live?.status ?? campaignCreated.status ?? 'PENDING';
+    const sentCount = live?.sentCount ?? 0;
+    const failedCount = live?.failedCount ?? 0;
+    const progress = live?.progress ?? Math.round(
+      ((sentCount + failedCount) / Math.max(campaignCreated.totalRecipients, 1)) * 100
+    );
+    const done = status === 'COMPLETED' || status === 'FAILED';
+
     return (
       <div className="flex items-center justify-center">
         <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-lg shadow-lg p-8 text-center">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle size={32} className="text-green-600 dark:text-green-400" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">Campaign Queued!</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-slate-100 mb-2">
+            {done ? (status === 'FAILED' ? 'Campaign Failed' : 'Campaign Complete') : 'Campaign In Progress'}
+          </h2>
           <p className="text-gray-600 dark:text-slate-400 mb-6">
-            Your bulk SMS campaign "{campaignCreated.name}" has been queued successfully.
-            {campaignCreated.totalRecipients} messages will be sent.
+            Your bulk SMS campaign &quot;{campaignCreated.name}&quot;{' '}
+            {done ? 'has finished.' : 'is sending now — progress updates live.'}
           </p>
-          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
-            <div className="flex items-center justify-between mb-2">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6 space-y-2">
+            <div className="flex items-center justify-between">
               <span className="text-sm text-gray-600 dark:text-slate-400">Recipients:</span>
               <span className="font-semibold text-gray-900 dark:text-slate-100">{campaignCreated.totalRecipients}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600 dark:text-slate-400">Estimated Cost:</span>
-              <span className="font-semibold text-gray-900 dark:text-slate-100">{formatCurrency(campaignCreated.estimatedCost, 'KSH')}</span>
+              <span className="text-sm text-gray-600 dark:text-slate-400">Sent:</span>
+              <span className="font-semibold text-green-700 dark:text-green-400">{sentCount}</span>
             </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600 dark:text-slate-400">Failed:</span>
+              <span className="font-semibold text-red-700 dark:text-red-400">{failedCount}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-gray-600 dark:text-slate-400">Progress:</span>
+              <span className="font-semibold text-gray-900 dark:text-slate-100">{progress}%</span>
+            </div>
+            {campaignCreated.estimatedCost != null && (
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600 dark:text-slate-400">Estimated Cost:</span>
+                <span className="font-semibold text-gray-900 dark:text-slate-100">
+                  {formatCurrency(campaignCreated.estimatedCost, 'KSH')}
+                </span>
+              </div>
+            )}
           </div>
           <Button
             variant="primary"

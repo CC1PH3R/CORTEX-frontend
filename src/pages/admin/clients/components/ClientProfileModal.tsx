@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { User, Package as PackageIcon, Wifi, Clock, DollarSign, Trash2 } from 'lucide-react';
 import { Button, ConfirmDialog, LoadingSpinner, Modal, ModalFooter, ModalHeader } from '@/components/ui';
 import ClientService from '@/services/admin/client.service';
@@ -14,6 +14,11 @@ const ClientProfileModal = ({ client: initialClient, onClose, onUpdate, onDelete
   const [loading, setLoading] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Keep modal in sync when React Query invalidates the open client detail
+  useEffect(() => {
+    setClient(initialClient);
+  }, [initialClient]);
 
   // Refresh client data
   const refreshClient = async () => {

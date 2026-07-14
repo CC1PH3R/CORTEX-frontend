@@ -1,112 +1,36 @@
-import { useState, useEffect } from 'react';
-import { RefreshCw, AlertCircle, Server } from 'lucide-react';
-import systemService from '@/services/superadmin/system.service';
-import useToast from '@/hooks/useToast';
+import { AlertCircle, Server } from 'lucide-react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Card, CardBody } from '@/components/ui/Card';
-import Button from '@/components/ui/Button/Button';
 import DatabaseStats from './components/DatabaseStats';
 import ServiceStatus from './components/ServiceStatus';
 import JobsStatus from './components/JobsStatus';
 import QueueHealth from './components/QueueHealth';
 import PageHeader from '@/components/ui/PageHeader';
-
-type HealthData = { status: string; uptime?: string; database?: { status: string; tenants: number; users: number; clients: number }; memory?: { heapUsed: string; heapTotal: string; rss: string }; timestamp: string };
-type JobsData = { status: string; paymentReconciliation?: { lastActivity: string; processedLast5Min: number }; subscriptionExpiry?: { lastActivity: string; processedLastHour: number } };
-type DatabaseData = { tables?: Record<string, number>; total: number };
-type QueueData = { queues: { name: string; description: string; health: string; stats: { total: number; active: number; waiting: number; delayed: number; failed: number; completed: number } }[]; redis: { connected: boolean; status: string }; summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number; healthStatus: string }; alerts?: { severity: string; queue: string; message: string }[]; timestamp?: string };
+import {
+  useSystemPageDatabaseQuery,
+  useSystemPageHealthQuery,
+  useSystemPageJobsQuery,
+  useSystemPageQueuesQuery,
+} from '@/hooks/queries/useOpsDashboard';
 
 const SystemHealth = () => {
-  const toast = useToast();
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [systemData, setSystemData] = useState<{
-    health: HealthData | null;
-    jobs: JobsData | null;
-    database: DatabaseData | null;
-    queues: QueueData | null;
-  }>({
-    health: null,
-    jobs: null,
-    database: null,
-    queues: null
-  });
-  const [error, setError] = useState<string | null>(null);
+  const healthQuery = useSystemPageHealthQuery();
+  const jobsQuery = useSystemPageJobsQuery();
+  const databaseQuery = useSystemPageDatabaseQuery();
+  const queuesQuery = useSystemPageQueuesQuery();
 
-  const fetchSystemData = async (isRefresh = false) => {
-    try {
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
-      }
-      setError(null);
+  const loading =
+    healthQuery.isLoading ||
+    jobsQuery.isLoading ||
+    databaseQuery.isLoading ||
+    queuesQuery.isLoading;
 
-      // Fetch all system data in parallel
-      const [healthResult, jobsResult, databaseResult, queuesResult] = await Promise.allSettled([
-        systemService.getSystemHealth(),
-        systemService.getJobsStatus(),
-        systemService.getDatabaseStats(),
-        systemService.getQueueHealth()
-      ]);
-
-      // Process results
-      const newData = {
-        health: healthResult.status === 'fulfilled' && healthResult.value.success 
-          ? healthResult.value.data 
-          : null,
-        jobs: jobsResult.status === 'fulfilled' && jobsResult.value.success 
-          ? jobsResult.value.data 
-          : null,
-        database: databaseResult.status === 'fulfilled' && databaseResult.value.success 
-          ? databaseResult.value.data 
-          : null,
-        queues: queuesResult.status === 'fulfilled' && queuesResult.value.success 
-          ? queuesResult.value.data 
-          : null
-      };
-
-      setSystemData(newData);
-
-      // Collect errors
-      const errors = [];
-      if (healthResult.status === 'rejected' || !healthResult.value.success) {
-        errors.push('Health check failed');
-      }
-      if (jobsResult.status === 'rejected' || !jobsResult.value.success) {
-        errors.push('Jobs status failed');
-      }
-      if (databaseResult.status === 'rejected' || !databaseResult.value.success) {
-        errors.push('Database stats failed');
-      }
-      if (queuesResult.status === 'rejected' || !queuesResult.value.success) {
-        errors.push('Queue health failed');
-      }
-
-      if (errors.length > 0) {
-        setError(`Some data failed to load: ${errors.join(', ')}`);
-      }
-      if (isRefresh && errors.length === 0) toast.success('System data refreshed');
-    } catch (err) {
-      setError('Failed to fetch system data');
-      console.error('System health error:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchSystemData();
-    
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(() => {
-      fetchSystemData(true);
-    }, 30000);
-
-    return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const errors: string[] = [];
+  if (healthQuery.isError) errors.push('Health check failed');
+  if (jobsQuery.isError) errors.push('Jobs status failed');
+  if (databaseQuery.isError) errors.push('Database stats failed');
+  if (queuesQuery.isError) errors.push('Queue health failed');
+  const error = errors.length > 0 ? `Some data failed to load: ${errors.join(', ')}` : null;
 
   if (loading) {
     return (
@@ -118,22 +42,11 @@ const SystemHealth = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="System Health"
-        subtitle="Monitor platform infrastructure and performance"
+        subtitle="Monitor platform infrastructure and performance · updates every 15s"
         color="red"
         icon={<Server size={20} />}
-        actions={
-          <Button
-            variant="primary"
-            onClick={() => fetchSystemData(true)}
-            loading={refreshing}
-            icon={<RefreshCw size={16} />}
-          >
-            {refreshing ? 'Refreshing...' : 'Refresh'}
-          </Button>
-        }
       />
 
       {error && (
@@ -150,17 +63,10 @@ const SystemHealth = () => {
         </Card>
       )}
 
-      {/* Service Status Cards */}
-      <ServiceStatus data={systemData.health ?? undefined} />
-
-      {/* Queue Health */}
-      <QueueHealth data={systemData.queues ?? undefined} />
-
-      {/* Background Jobs Status */}
-      <JobsStatus data={systemData.jobs ?? undefined} />
-
-      {/* Database Statistics */}
-      <DatabaseStats data={systemData.database ?? undefined} />
+      <ServiceStatus data={healthQuery.data ?? undefined} />
+      <QueueHealth data={queuesQuery.data ?? undefined} />
+      <JobsStatus data={jobsQuery.data ?? undefined} />
+      <DatabaseStats data={databaseQuery.data ?? undefined} />
     </div>
   );
 };

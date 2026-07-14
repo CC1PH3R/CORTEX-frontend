@@ -39,6 +39,31 @@ const api = axios.create({
 let isRefreshing = false;
 let refreshSubscribers: Array<(token: string | null) => void> = [];
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+/** Persistent listeners (e.g. SSE) notified on every access-token change */
+let accessTokenListeners: Array<(token: string | null) => void> = [];
+
+const notifyAccessTokenListeners = (token: string | null): void => {
+  for (const listener of accessTokenListeners) {
+    try {
+      listener(token);
+    } catch (error) {
+      console.error('[Auth] access token listener error:', error);
+    }
+  }
+};
+
+/**
+ * Subscribe to access-token updates (login refresh, proactive refresh, logout).
+ * Returns an unsubscribe function.
+ */
+export const subscribeAccessTokenChange = (
+  callback: (token: string | null) => void
+): (() => void) => {
+  accessTokenListeners.push(callback);
+  return () => {
+    accessTokenListeners = accessTokenListeners.filter((cb) => cb !== callback);
+  };
+};
 
 // Decode JWT to get expiry time
 const decodeToken = (token: string): DecodedToken | null => {
@@ -126,6 +151,7 @@ const performTokenRefresh = async (): Promise<string | undefined> => {
     scheduleTokenRefresh(accessToken);
 
     onTokenRefreshed(accessToken);
+    notifyAccessTokenListeners(accessToken);
 
     return accessToken;
 
@@ -135,6 +161,7 @@ const performTokenRefresh = async (): Promise<string | undefined> => {
     captureApiError(error, 'auth_refresh');
 
     onTokenRefreshed(null);
+    notifyAccessTokenListeners(null);
 
     forceLogout();
 
@@ -173,6 +200,7 @@ const forceLogout = (): void => {
   
   isRefreshing = false;
   refreshSubscribers = [];
+  notifyAccessTokenListeners(null);
   
   api.post('/auth/logout', {}, { 
     withCredentials: true,

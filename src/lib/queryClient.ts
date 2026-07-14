@@ -2,6 +2,12 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { captureClientException } from '@/lib/sentry';
 
+/**
+ * React Query defaults:
+ * - refetchOnWindowFocus: false — SSE + invalidate is the primary freshness path
+ * - staleTime 60s — push-covered domains tolerate slightly longer cache; ops gauges
+ *   still use their own refetchInterval (15s/60s)
+ */
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
@@ -26,7 +32,7 @@ export const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      staleTime: 30_000,
+      staleTime: 60_000,
       retry: 1,
       refetchOnWindowFocus: false,
     },

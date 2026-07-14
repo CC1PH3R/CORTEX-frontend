@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, Search, Filter, Plus, RefreshCw, Edit2, Settings } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Building2, Search, Filter, Plus, Edit2, Settings } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@/components/tables';
 
 import { tenantService } from '@/services/superadmin';
@@ -13,6 +14,8 @@ import { Input, Select } from '@/components/ui/Form';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { formatCurrency, formatNumber, formatDate } from '@/utils/formatters';
 import type { Tenant, TenantStatus } from '@/types/models';
+import { useTenantsQuery } from '@/hooks/queries/useTenants';
+import { queryKeys } from '@/hooks/queries/queryKeys';
 
 const TENANT_STATUS_OPTIONS = [
   { value: 'ALL', label: 'All Status' },
@@ -28,83 +31,60 @@ const TENANT_STATUS_MAP = {
 const TenantList = () => {
   const navigate = useNavigate();
   const toast = useToast();
+  const queryClient = useQueryClient();
 
-  // State
-  const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(20);
   const [searchTerm, setSearchTerm] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [pagination, setPagination] = useState({
-    page: 1,
-    limit: 20,
-    total: 0,
-    pages: 0
-  });
-  const [actionLoading, setActionLoading] = useState<Record<string, boolean>>({});
 
-  // Confirm dialog state
-  const [confirmDialog, setConfirmDialog] = useState<{ open: boolean; title: string; message: string; onConfirm: (() => void) | null; variant: 'danger' | 'warning' | 'info'; confirmLabel: string; loading: boolean }>({
-    open: false, title: '', message: '', variant: 'danger',
-    confirmLabel: 'Confirm', onConfirm: null, loading: false,
+  const tenantsQuery = useTenantsQuery({
+    page,
+    limit,
+    status: statusFilter,
+    search: appliedSearch,
+  });
+
+  const tenants = tenantsQuery.data?.data ?? [];
+  const pagination = tenantsQuery.data?.pagination ?? {
+    page,
+    limit,
+    total: 0,
+    pages: 0,
+  };
+
+  const invalidateTenants = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.all });
+  };
+
+  const [confirmDialog, setConfirmDialog] = useState<{
+    open: boolean;
+    title: string;
+    message: string;
+    onConfirm: (() => void) | null;
+    variant: 'danger' | 'warning' | 'info';
+    confirmLabel: string;
+    loading: boolean;
+  }>({
+    open: false,
+    title: '',
+    message: '',
+    variant: 'danger',
+    confirmLabel: 'Confirm',
+    onConfirm: null,
+    loading: false,
   });
   const closeConfirmDialog = () =>
     setConfirmDialog((prev) => ({ ...prev, open: false, loading: false }));
 
-  // Modal state
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
   const [openInEditMode, setOpenInEditMode] = useState(false);
 
-  useEffect(() => {
-    loadTenants();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pagination.page, statusFilter]);
-
-  // Load tenants with current filters
-  const loadTenants = async () => {
-    setLoading(true);
-
-    try {
-      const params: Record<string, string | number> = {
-        page: pagination.page,
-        limit: pagination.limit
-      };
-
-      if (statusFilter !== 'ALL') {
-        params.status = statusFilter;
-      }
-
-      if (searchTerm) {
-        params.search = searchTerm;
-      }
-
-      const result = await tenantService.getAllTenants(params);
-
-      if (result.success) {
-        setTenants(result.data.data);
-        setPagination(result.data.pagination);
-      } else {
-        toast.error(result.error);
-      }
-    } catch (error: unknown) {
-      console.error('Load tenants error:', error);
-      toast.error('Failed to load tenants');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRefresh = async () => {
-    setRefreshing(true);
-    await loadTenants();
-    setRefreshing(false);
-    toast.success('Tenant list refreshed');
-  };
-
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setPagination({ ...pagination, page: 1 });
-    loadTenants();
+    setPage(1);
+    setAppliedSearch(searchTerm);
   };
 
   const handleTenantClick = (tenant: Tenant) => {
@@ -120,10 +100,6 @@ const TenantList = () => {
   const handleCloseModal = () => {
     setSelectedTenant(null);
     setOpenInEditMode(false);
-  };
-
-  const handleModalUpdate = async () => {
-    loadTenants();
   };
 
   const handleStatusChange = (tenantId: number, tenantName: string, newStatus: TenantStatus) => {
@@ -143,12 +119,11 @@ const TenantList = () => {
 
   const doStatusChange = async (tenantId: number, newStatus: TenantStatus) => {
     setConfirmDialog((prev) => ({ ...prev, loading: true }));
-    setActionLoading(prev => ({ ...prev, [`status-${tenantId}`]: true }));
     try {
       const result = await tenantService.updateTenantStatus(tenantId, newStatus);
       if (result.success) {
         toast.success(result.message);
-        loadTenants();
+        invalidateTenants();
       } else {
         toast.error(result.error);
       }
@@ -156,7 +131,6 @@ const TenantList = () => {
       console.error('Status change error:', error);
       toast.error('Failed to update tenant status');
     } finally {
-      setActionLoading(prev => ({ ...prev, [`status-${tenantId}`]: false }));
       closeConfirmDialog();
     }
   };
@@ -175,12 +149,11 @@ const TenantList = () => {
 
   const doDelete = async (tenantId: number) => {
     setConfirmDialog((prev) => ({ ...prev, loading: true }));
-    setActionLoading(prev => ({ ...prev, [`delete-${tenantId}`]: true }));
     try {
       const result = await tenantService.deleteTenant(tenantId);
       if (result.success) {
         toast.success(result.message);
-        loadTenants();
+        invalidateTenants();
       } else {
         toast.error(result.error);
       }
@@ -188,14 +161,11 @@ const TenantList = () => {
       console.error('Delete tenant error:', error);
       toast.error('Failed to delete tenant');
     } finally {
-      setActionLoading(prev => ({ ...prev, [`delete-${tenantId}`]: false }));
       closeConfirmDialog();
     }
   };
 
-
-  // Loading state
-  if (loading && tenants.length === 0) {
+  if (tenantsQuery.isLoading && tenants.length === 0) {
     return (
       <div className="flex justify-center items-center min-h-[400px]">
         <LoadingSpinner size="lg" text="Loading tenants..." />
@@ -205,26 +175,19 @@ const TenantList = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Tenants"
         subtitle="Manage ISP tenants and their configurations"
         color="blue"
         icon={<Building2 size={20} />}
         actions={
-          <div className="flex items-center gap-3">
-            <Button variant="outline" loading={refreshing} onClick={handleRefresh} icon={<RefreshCw size={18} />}>
-              Refresh
-            </Button>
-            <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
-              <Plus size={18} />
-              Add Tenant
-            </Button>
-          </div>
+          <Button variant="primary" onClick={() => navigate('/superadmin/tenants/new')}>
+            <Plus size={18} />
+            Add Tenant
+          </Button>
         }
       />
 
-      {/* Filters */}
       <Card>
         <CardBody>
           <div className="flex flex-col md:flex-row gap-4">
@@ -246,7 +209,7 @@ const TenantList = () => {
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
-                  setPagination({ ...pagination, page: 1 });
+                  setPage(1);
                 }}
                 options={TENANT_STATUS_OPTIONS}
               />
@@ -255,14 +218,13 @@ const TenantList = () => {
         </CardBody>
       </Card>
 
-      {/* Tenants Table */}
       <Card>
         {tenants.length === 0 ? (
           <EmptyState
             icon={<Building2 className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
             title="No tenants found"
             description={
-              searchTerm || statusFilter !== 'ALL'
+              appliedSearch || statusFilter !== 'ALL'
                 ? 'Try adjusting your filters'
                 : 'Get started by adding your first tenant'
             }
@@ -287,23 +249,63 @@ const TenantList = () => {
                     </div>
                   ),
                 },
-                { key: 'status', label: 'Status', sortable: true, align: 'center', render: (tenant) => <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} /> },
-                { key: '_count.users', label: 'Users', sortable: true, align: 'center', render: (tenant) => formatNumber(tenant._count?.users || 0) },
-                { key: '_count.clients', label: 'Clients', sortable: true, align: 'center', render: (tenant) => formatNumber(tenant._count?.clients || 0) },
-                { key: '_count.packages', label: 'Packages', sortable: true, align: 'center', render: (tenant) => formatNumber(tenant._count?.packages || 0) },
-                { key: 'pricePerClient', label: 'Price/Client', sortable: true, align: 'right', render: (tenant) => <span className="font-medium">{formatCurrency(tenant.pricePerClient, 'KSH', 0)}</span> },
-                { key: 'createdAt', label: 'Created', sortable: true, align: 'center', render: (tenant) => <span className="text-xs text-gray-500 dark:text-slate-400">{formatDate(tenant.createdAt, 'short')}</span> },
+                {
+                  key: 'status',
+                  label: 'Status',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => (
+                    <StatusBadge status={tenant.status} customMapping={TENANT_STATUS_MAP} />
+                  ),
+                },
+                {
+                  key: '_count.users',
+                  label: 'Users',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => formatNumber(tenant._count?.users || 0),
+                },
+                {
+                  key: '_count.clients',
+                  label: 'Clients',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => formatNumber(tenant._count?.clients || 0),
+                },
+                {
+                  key: '_count.packages',
+                  label: 'Packages',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => formatNumber(tenant._count?.packages || 0),
+                },
+                {
+                  key: 'pricePerClient',
+                  label: 'Price/Client',
+                  sortable: true,
+                  align: 'right',
+                  render: (tenant) => (
+                    <span className="font-medium">{formatCurrency(tenant.pricePerClient, 'KSH', 0)}</span>
+                  ),
+                },
+                {
+                  key: 'createdAt',
+                  label: 'Created',
+                  sortable: true,
+                  align: 'center',
+                  render: (tenant) => (
+                    <span className="text-xs text-gray-500 dark:text-slate-400">
+                      {formatDate(tenant.createdAt, 'short')}
+                    </span>
+                  ),
+                },
                 {
                   key: 'actions',
                   label: 'Actions',
                   align: 'center',
                   render: (tenant) => (
                     <div className="flex items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
-                      <Button
-                        variant="primary"
-                        size="xs"
-                        onClick={() => handleEditTenant(tenant)}
-                      >
+                      <Button variant="primary" size="xs" onClick={() => handleEditTenant(tenant)}>
                         <Edit2 size={14} />
                         Edit
                       </Button>
@@ -334,7 +336,7 @@ const TenantList = () => {
                   totalPages={pagination.pages}
                   totalItems={pagination.total}
                   itemsPerPage={pagination.limit}
-                  onPageChange={(page) => setPagination({ ...pagination, page })}
+                  onPageChange={setPage}
                 />
               </div>
             )}
@@ -346,7 +348,9 @@ const TenantList = () => {
         <TenantDetailsModal
           tenant={selectedTenant}
           onClose={handleCloseModal}
-          onUpdate={handleModalUpdate}
+          onUpdate={async () => {
+            invalidateTenants();
+          }}
           onSuspend={(id, name, status) => handleStatusChange(id, name, status)}
           onDelete={(id, name) => handleDelete(id, name)}
           initialEditing={openInEditMode}

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   ShieldCheck, ShieldX,
   AlertTriangle, CheckCircle, Wifi, WifiOff,
@@ -13,41 +13,8 @@ import BulkImportModal from '../../clients/components/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { extractApiError } from '@/services/utils';
 import { accountsMatch, formatDate } from '@/utils';
-
-type IntegrityIssue = {
-  clientId?: number;
-  account: string;
-  dbStatus?: string;
-  routerState?: string;
-  package?: string;
-  subscription?: { status: string };
-};
-
-type PhantomIssue = {
-  account: string;
-  routerState?: string;
-};
-
-type IntegritySummary = {
-  integrityScore: number;
-  phantomAccounts: number;
-  revenueLeaks: number;
-  serviceDisruptions: number;
-  totalDbAccounts: number;
-  totalRouterAccounts: number;
-  syncPending: number;
-  automationRate: number;
-  notOnRouter: number;
-};
-
-export type IntegrityReport = {
-  checkedAt: string;
-  summary: IntegritySummary;
-  revenueLeaks: IntegrityIssue[];
-  serviceDisruptions: IntegrityIssue[];
-  notOnRouter: IntegrityIssue[];
-  phantomAccounts: PhantomIssue[];
-};
+import { useInvalidateMikrotik, useMikrotikIntegrityQuery } from '@/hooks/queries/useMikrotik';
+import type { IntegrityIssue, IntegrityReport, PhantomIssue } from '../types';
 
 function scoreColor(score: number) {
   if (score >= 95) return { bar: 'bg-green-500', text: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20', gradient: 'from-green-50 dark:from-slate-800', borderL: 'border-l-green-500' };
@@ -324,9 +291,11 @@ function PhantomAccountsCard({
   );
 }
 
-const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null }) => {
+const IntegrityPanel = () => {
   const toast = useToast();
-  const [report, setReport] = useState<IntegrityReport | null>(initialData ?? null);
+  const integrityQuery = useMikrotikIntegrityQuery();
+  const { setIntegrity } = useInvalidateMikrotik();
+  const report = integrityQuery.data ?? null;
   const [checking, setChecking] = useState(false);
   const [resolving, setResolving] = useState(false);
 
@@ -341,16 +310,12 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
   const [existingClients, setExistingClients] = useState<{ account: string }[]>([]);
   const [loadingClientsForImport, setLoadingClientsForImport] = useState(false);
 
-  useEffect(() => {
-    if (initialData) setReport(initialData);
-  }, [initialData]);
-
   const runCheck = useCallback(async (options?: { silent?: boolean }) => {
     setChecking(true);
     try {
       const res = await MikroTikService.checkIntegrity();
       if (res.success) {
-        setReport((res.data as IntegrityReport) || null);
+        await setIntegrity((res.data as IntegrityReport) || null);
         if (!options?.silent) toast.success('Integrity check complete');
       } else {
         toast.error(res.message || 'Check failed');
@@ -360,7 +325,7 @@ const IntegrityPanel = ({ initialData }: { initialData?: IntegrityReport | null 
     } finally {
       setChecking(false);
     }
-  }, [toast]);
+  }, [setIntegrity, toast]);
 
   const resolveClientId = useCallback(async (item: IntegrityIssue): Promise<number | null> => {
     if (item.clientId) return item.clientId;

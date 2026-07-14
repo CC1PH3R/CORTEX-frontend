@@ -1,61 +1,47 @@
-import { useState, useEffect } from 'react';
 import { queueService } from '@/services/superadmin';
-import useToast from '@/hooks/useToast';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
 import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import Button from '@/components/ui/Button/Button';
 import QueueHealthSummary from './components/QueueHealthSummary';
 import QueueStatsCard from './components/QueueStatsCard';
-import { RefreshCw, ExternalLink, AlertCircle, Activity } from 'lucide-react';
+import { ExternalLink, AlertCircle, Activity } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
+import { useJobQueuesHealthQuery } from '@/hooks/queries/useOpsDashboard';
+import { useState } from 'react';
 
-type QueueInfo = { name: string; description: string; stats: { waiting: number; active: number; completed: number; failed: number; total: number }; health: string };
+type QueueInfo = {
+  name: string;
+  description: string;
+  stats: { waiting: number; active: number; completed: number; failed: number; total: number };
+  health: string;
+};
+
 type QueueHealthData = {
   status: string;
   redis: { connected: boolean; host?: string; port?: number };
-  summary: { totalJobs: number; totalActive: number; totalWaiting: number; totalDelayed: number; totalFailed: number };
+  summary: {
+    totalJobs: number;
+    totalActive: number;
+    totalWaiting: number;
+    totalDelayed: number;
+    totalFailed: number;
+  };
   alerts?: { severity: string; queue: string; message: string }[];
   queues: QueueInfo[];
 };
 
 const JobQueues = () => {
-  const toast = useToast();
-  const [queueHealth, setQueueHealth] = useState<QueueHealthData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const queuesQuery = useJobQueuesHealthQuery();
   const [showDashboard, setShowDashboard] = useState(true);
 
-  useEffect(() => {
-    loadQueueHealth();
-    // Auto-refresh every 30 seconds
-    const interval = setInterval(loadQueueHealth, 30000);
-    return () => clearInterval(interval);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const loadQueueHealth = async () => {
-    setLoading(true);
-    const result = await queueService.getQueueHealth();
-    
-    if (result.success) {
-      setQueueHealth((result.data as QueueHealthData) || null);
-    } else {
-      toast.error(result.error || 'Failed to load queue health');
-    }
-    setLoading(false);
-  };
-
-  const handleRefresh = () => {
-    loadQueueHealth();
-    toast.success('Queue health refreshed');
-  };
+  const queueHealth = (queuesQuery.data as QueueHealthData | undefined) ?? null;
 
   const openDashboardInNewTab = () => {
-    const dashboardUrl = queueService.getDashboardUrl();
-    window.open(dashboardUrl, '_blank');
+    window.open(queueService.getDashboardUrl(), '_blank');
   };
 
-  if (loading && !queueHealth) {
+  if (queuesQuery.isLoading && !queueHealth) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <LoadingSpinner size="lg" text="Loading queue health..." />
@@ -76,49 +62,35 @@ const JobQueues = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Job Queues"
-        subtitle="Monitor background job processing with BullMQ"
+        subtitle="Monitor background job processing with BullMQ · updates every 15s"
         color="amber"
         icon={<Activity size={20} />}
         actions={
-          <div className="flex items-center gap-3">
-            <Button
-              variant="primary"
-              icon={<RefreshCw size={16} />}
-              onClick={handleRefresh}
-              loading={loading}
-            >
-              Refresh
-            </Button>
-            <Button
-              variant="outline"
-              icon={<ExternalLink size={16} />}
-              onClick={openDashboardInNewTab}
-            >
-              Open in New Tab
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            icon={<ExternalLink size={16} />}
+            onClick={openDashboardInNewTab}
+          >
+            Open in New Tab
+          </Button>
         }
       />
 
-      {/* Health Summary */}
-      <QueueHealthSummary 
+      <QueueHealthSummary
         status={status}
         redis={redis}
         summary={summary}
         alerts={alerts}
       />
 
-      {/* Queue Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {queues.map((queue) => (
           <QueueStatsCard key={queue.name} queue={queue} />
         ))}
       </div>
 
-      {/* Dashboard Toggle */}
       <Card>
         <CardHeader
           title="BullMQ Board Dashboard"
@@ -175,9 +147,9 @@ const JobQueues = () => {
       <Card className="bg-gray-50 dark:bg-slate-900/50 border-gray-200 dark:border-slate-700">
         <CardBody>
           <p className="text-sm text-gray-700 dark:text-slate-300">
-            <span className="font-medium">Note:</span> The dashboard auto-refreshes every 30 seconds.
+            <span className="font-medium">Note:</span> Queue stats auto-refresh every 15 seconds.
             Use the BullMQ Board interface below for detailed job inspection, retry, and cleanup operations.
-            For manual operations, click "Open in New Tab" to access the full dashboard.
+            For manual operations, click &quot;Open in New Tab&quot; to access the full dashboard.
           </p>
         </CardBody>
       </Card>

@@ -10,90 +10,54 @@ import { StatCard } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import useToast from '@/hooks/useToast';
 import useModal from '@/hooks/useModal';
-import type { Client, CreditLedger } from '@/types/models';
+import {
+  useClientsWithBalanceQuery,
+  useCreditBalanceQuery,
+  useInvalidateCreditLedger,
+} from '@/hooks/queries/useCreditLedger';
+import { useClientsQuery } from '@/hooks/queries';
 import { formatCurrency } from '@/utils';
-
-interface ClientWithBalance extends Client {
-  creditBalance: number;
-}
-
-interface BalanceData {
-  client: ClientWithBalance;
-  transactions: CreditLedger[];
-  hasSufficientBalance: boolean;
-}
 
 export default function CreditLedger() {
   const [searchParams] = useSearchParams();
   const clientIdFromUrl = searchParams.get('clientId');
 
-  const [clientsWithBalance, setClientsWithBalance] = useState<ClientWithBalance[]>([]);
   const [selectedClient, setSelectedClient] = useState<number | null>(null);
-  const [balanceData, setBalanceData] = useState<BalanceData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [allClients, setAllClients] = useState<Client[]>([]);
   const [activating, setActivating] = useState(false);
 
   const toast = useToast();
   const adjustmentModal = useModal();
+  const invalidateCreditLedger = useInvalidateCreditLedger();
 
-  useEffect(() => {
-    fetchClientsWithBalance();
-    fetchAllClients();
-  }, []);
+  const {
+    data: clientsWithBalance = [],
+    isLoading: listLoading,
+  } = useClientsWithBalanceQuery();
+
+  const { data: allClients = [] } = useClientsQuery();
+
+  const {
+    data: balanceData,
+    isLoading: balanceLoading,
+    isFetching: balanceFetching,
+  } = useCreditBalanceQuery(selectedClient);
 
   useEffect(() => {
     if (clientIdFromUrl && allClients.length > 0) {
-      const client = allClients.find(c => c.id === parseInt(clientIdFromUrl));
-      if (client) {
-        handleSelectClient(parseInt(clientIdFromUrl));
+      const id = parseInt(clientIdFromUrl, 10);
+      if (allClients.some((c) => c.id === id)) {
+        setSelectedClient(id);
       }
     }
   }, [clientIdFromUrl, allClients]);
 
-  const fetchClientsWithBalance = async () => {
-    try {
-      setLoading(true);
-      const response = await CreditLedgerService.getClientsWithBalance();
-      setClientsWithBalance(response.data || []);
-    } catch (error: unknown) {
-      console.error('Error fetching clients with balance:', error);
-      toast.error('Failed to load clients with balance');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchAllClients = async () => {
-    try {
-      const response = await CreditLedgerService.getClients();
-      setAllClients(response.data || []);
-    } catch (error: unknown) {
-      console.error('Error fetching all clients:', error);
-    }
-  };
-
-  const handleSelectClient = async (clientId: number) => {
-    try {
-      setLoading(true);
-      const response = await CreditLedgerService.getClientBalance(clientId, 50);
-      setBalanceData(response.data as BalanceData);
-      setSelectedClient(clientId);
-      toast.success('Balance loaded successfully');
-    } catch (error: unknown) {
-      console.error('Error fetching client balance:', error);
-      toast.error('Failed to load client balance');
-    } finally {
-      setLoading(false);
-    }
+  const handleSelectClient = (clientId: number) => {
+    setSelectedClient(clientId);
   };
 
   const handleAdjustmentSuccess = async () => {
     adjustmentModal.close();
-    if (selectedClient) {
-      await handleSelectClient(selectedClient);
-    }
-    await fetchClientsWithBalance();
+    await invalidateCreditLedger();
     toast.success('Balance adjusted successfully');
   };
 
@@ -101,21 +65,19 @@ export default function CreditLedger() {
     try {
       setActivating(true);
       const response = await CreditLedgerService.activateSubscription(clientId);
-      
+
       if (response.success) {
         toast.success(response.message || 'Subscription activated successfully!');
-        
-        // Refresh data
-        await fetchClientsWithBalance();
-        if (selectedClient === clientId) {
-          await handleSelectClient(clientId);
-        }
+        await invalidateCreditLedger();
       } else {
         toast.error(response.error || 'Failed to activate subscription');
       }
     } catch (error) {
       console.error('Error activating subscription:', error);
-      const errorMessage = (error as any)?.response?.data?.error || (error as Error)?.message || 'Failed to activate subscription';
+      const errorMessage =
+        (error as { response?: { data?: { error?: string } } })?.response?.data?.error ||
+        (error as Error)?.message ||
+        'Failed to activate subscription';
       toast.error(errorMessage);
     } finally {
       setActivating(false);
@@ -123,18 +85,19 @@ export default function CreditLedger() {
   };
 
   const calculateTotalBalance = () => {
-    return clientsWithBalance.reduce((sum: number, client: ClientWithBalance) => sum + (client.creditBalance || 0), 0);
+    return clientsWithBalance.reduce((sum, client) => sum + (client.creditBalance || 0), 0);
   };
 
   const countReadyForActivation = () => {
-    return clientsWithBalance.filter(client => 
-      client.package && client.creditBalance >= client.package.price
+    return clientsWithBalance.filter(
+      (client) => client.package && client.creditBalance >= client.package.price
     ).length;
   };
 
+  const detailLoading = selectedClient != null && (balanceLoading || balanceFetching) && !balanceData;
+
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Credit Ledger"
         subtitle="View and manage client credit balances and transaction history"
@@ -142,7 +105,6 @@ export default function CreditLedger() {
         icon={<Wallet size={20} />}
       />
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
         <StatCard
           label="Total Credit Balance"
@@ -164,9 +126,7 @@ export default function CreditLedger() {
         />
       </div>
 
-      {/* Client Selection and Balance Details */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Client List */}
         <div className="lg:col-span-1">
           <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700">
             <div className="p-4 border-b border-gray-200 dark:border-slate-700">
@@ -174,15 +134,20 @@ export default function CreditLedger() {
               <p className="text-sm text-gray-600 dark:text-slate-400 mt-1">Select a client to view details</p>
             </div>
             <div className="divide-y divide-gray-200 dark:divide-slate-700 max-h-[600px] overflow-y-auto">
-              {clientsWithBalance.length === 0 ? (
+              {listLoading ? (
+                <div className="p-8 text-center text-gray-500 dark:text-slate-400">
+                  <p>Loading…</p>
+                </div>
+              ) : clientsWithBalance.length === 0 ? (
                 <div className="p-8 text-center text-gray-500 dark:text-slate-400">
                   <Wallet className="mx-auto mb-2 text-gray-400 dark:text-slate-500" size={32} />
                   <p>No clients with balance</p>
                 </div>
               ) : (
-                clientsWithBalance.map((client: ClientWithBalance) => (
+                clientsWithBalance.map((client) => (
                   <button
                     key={client.id}
+                    type="button"
                     onClick={() => handleSelectClient(client.id)}
                     className={`w-full p-4 text-left hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
                       selectedClient === client.id ? 'bg-blue-50 dark:bg-blue-900/30 border-l-4 border-blue-600' : ''
@@ -190,23 +155,31 @@ export default function CreditLedger() {
                   >
                     <div className="flex justify-between items-start">
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-900 dark:text-slate-100 truncate">{client.username || client.account}</p>
+                        <p className="font-medium text-gray-900 dark:text-slate-100 truncate">
+                          {client.username || client.account}
+                        </p>
                         <p className="text-xs text-gray-500 dark:text-slate-400">{client.account}</p>
                         <p className="text-xs text-gray-500 dark:text-slate-400">{client.phone || 'No phone'}</p>
                         {client.package && (
-                          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">{client.package.profileName}</p>
+                          <p className="text-xs text-gray-400 dark:text-slate-500 mt-0.5">
+                            {client.package.profileName}
+                          </p>
                         )}
                       </div>
                       <div className="text-right shrink-0 ml-2">
-                        <p className={`text-sm font-bold ${
-                          client.package && client.creditBalance >= client.package.price
-                            ? 'text-green-600'
-                            : 'text-blue-600'
-                        }`}>
+                        <p
+                          className={`text-sm font-bold ${
+                            client.package && client.creditBalance >= client.package.price
+                              ? 'text-green-600'
+                              : 'text-blue-600'
+                          }`}
+                        >
                           {formatCurrency(client.creditBalance)}
                         </p>
                         {client.package && client.creditBalance >= client.package.price && (
-                          <Badge variant="success" className="mt-1 text-xs">Ready</Badge>
+                          <Badge variant="success" className="mt-1 text-xs">
+                            Ready
+                          </Badge>
                         )}
                       </div>
                     </div>
@@ -217,7 +190,6 @@ export default function CreditLedger() {
           </div>
         </div>
 
-        {/* Balance Details and Transactions */}
         <div className="lg:col-span-2">
           {!selectedClient ? (
             <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-12 text-center">
@@ -226,7 +198,6 @@ export default function CreditLedger() {
             </div>
           ) : balanceData ? (
             <div className="space-y-4">
-              {/* Client Balance Card */}
               <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-5">
                 <div className="flex justify-between items-start gap-4">
                   <div className="min-w-0">
@@ -236,8 +207,14 @@ export default function CreditLedger() {
                     <p className="text-sm text-gray-500 dark:text-slate-400">{balanceData.client.account}</p>
                     {balanceData.client.package && (
                       <p className="text-sm text-gray-500 dark:text-slate-400 mt-0.5">
-                        Package: <span className="font-medium text-gray-700 dark:text-slate-300">{balanceData.client.package.profileName}</span>
-                        <span className="text-gray-400 dark:text-slate-500"> · {formatCurrency(balanceData.client.package.price)}</span>
+                        Package:{' '}
+                        <span className="font-medium text-gray-700 dark:text-slate-300">
+                          {balanceData.client.package.profileName}
+                        </span>
+                        <span className="text-gray-400 dark:text-slate-500">
+                          {' '}
+                          · {formatCurrency(balanceData.client.package.price)}
+                        </span>
                       </p>
                     )}
                   </div>
@@ -249,7 +226,6 @@ export default function CreditLedger() {
                   </div>
                 </div>
 
-                {/* Action row */}
                 <div className="mt-4 flex flex-wrap items-center gap-2 pt-4 border-t border-gray-100 dark:border-slate-700/50">
                   <Button onClick={adjustmentModal.open}>
                     <Minus size={15} />
@@ -269,16 +245,16 @@ export default function CreditLedger() {
                     <span className="text-sm text-green-700 font-medium">✓ Sufficient balance for activation</span>
                   ) : balanceData.client.package ? (
                     <span className="text-sm text-amber-600 font-medium">
-                      Needs {formatCurrency(balanceData.client.package.price - balanceData.client.creditBalance)} more
+                      Needs{' '}
+                      {formatCurrency(balanceData.client.package.price - balanceData.client.creditBalance)} more
                     </span>
                   ) : null}
                 </div>
               </div>
 
-              {/* Transaction History */}
               <CreditLedgerTable transactions={balanceData.transactions} />
             </div>
-          ) : loading ? (
+          ) : detailLoading ? (
             <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-12 text-center">
               <p className="text-sm text-gray-500 dark:text-slate-400">Loading balance details...</p>
             </div>
@@ -286,7 +262,6 @@ export default function CreditLedger() {
         </div>
       </div>
 
-      {/* Balance Adjustment Modal */}
       {adjustmentModal.isOpen && selectedClient && (
         <BalanceAdjustmentModal
           clientId={selectedClient}
