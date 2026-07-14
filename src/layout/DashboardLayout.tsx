@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import { useLayout } from '../context/LayoutContext';
 import { useAuth } from '../context/AuthContext';
 import { EventStreamProvider } from '../context/EventStreamContext';
+import { NotificationRealtimeBridge } from '../context/NotificationRealtimeBridge';
 import { useRealtimeQueryInvalidation } from '../hooks/useRealtimeQueryInvalidation';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
@@ -24,11 +25,12 @@ const DashboardLayout = () => {
   return (
     <EventStreamProvider>
       <RealtimeQueryBridge />
+      <NotificationRealtimeBridge />
       <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
         <Navbar theme={theme} />
         <Sidebar theme={theme} />
-        
-        <main 
+
+        <main
           className={`pt-16 transition-all duration-300 ${
             sidebarCollapsed ? 'ml-16' : 'ml-64'
           }`}
