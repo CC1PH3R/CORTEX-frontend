@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { useLayout } from '../context/LayoutContext';
 import { useAuth } from '../context/AuthContext';
+import { EventStreamProvider } from '../context/EventStreamContext';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import UrgentNotificationCenter from '../components/UrgentNotificationCenter';
@@ -15,22 +16,24 @@ const DashboardLayout = () => {
   const theme = isSuperAdmin?.() ? 'super' : 'admin';
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
-      <Navbar theme={theme} />
-      <Sidebar theme={theme} />
-      
-      <main 
-        className={`pt-16 transition-all duration-300 ${
-          sidebarCollapsed ? 'ml-16' : 'ml-64'
-        }`}
-      >
-        <div className="p-6">
-          {isAdmin?.() && <UnpaidBillingBanner />}
-          <UrgentNotificationCenter />
-          <Outlet />
-        </div>
-      </main>
-    </div>
+    <EventStreamProvider>
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-900">
+        <Navbar theme={theme} />
+        <Sidebar theme={theme} />
+        
+        <main 
+          className={`pt-16 transition-all duration-300 ${
+            sidebarCollapsed ? 'ml-16' : 'ml-64'
+          }`}
+        >
+          <div className="p-6">
+            {isAdmin?.() && <UnpaidBillingBanner />}
+            <UrgentNotificationCenter />
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    </EventStreamProvider>
   );
 };
 

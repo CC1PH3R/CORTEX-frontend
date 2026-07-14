@@ -71,6 +71,9 @@ export default defineConfig(({ mode }) => {
         '/v1': {
           target: 'http://localhost:5000',
           changeOrigin: true,
+          // Long-lived SSE connections must not hit default proxy timeouts
+          timeout: 0,
+          proxyTimeout: 0,
         },
       },
     },
