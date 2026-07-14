@@ -11,3 +11,4 @@ export { useSystemPageHealthQuery, useSystemPageJobsQuery, useSystemPageDatabase
 export { useAccountInfoQuery, useAccountCurrentBillingQuery, useAccountBillingHistoryQuery } from './useAccount';
 export { useSmsHistoryQuery, useSmsCampaignQuery } from './useSms';
 export { useTenantsQuery, useTenantDetailQuery, useTenantCredentialsQuery } from './useTenants';
+export { usePlatformAuditLogsQuery, useActivityLogsQuery, useActivityLogStatsQuery } from './useAuditLogs';

@@ -33,5 +33,6 @@ export function useRealtimeReconnectInvalidation(): void {
     void queryClient.invalidateQueries({ queryKey: queryKeys.account.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.tenants.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.platform.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.audit.all });
   }, [status, queryClient]);
 }

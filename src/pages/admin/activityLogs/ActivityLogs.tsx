@@ -1,9 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { ElementType } from 'react';
-import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin } from 'lucide-react';
-import AuditLogService from '@/services/admin/auditLog.service';
-import type { AuditLog } from '@/types/models';
-import type { ActivityLogStats } from '@/types/api';
+import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin, AlertCircle } from 'lucide-react';
 import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 import { StatCard } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -11,8 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Pagination } from '@/components/ui/Table';
 import EmptyState from '@/components/ui/EmptyState';
 import PageHeader from '@/components/ui/PageHeader';
-import useToast from '@/hooks/useToast';
 import { formatDate } from '@/utils/formatters';
+import { useActivityLogStatsQuery, useActivityLogsQuery } from '@/hooks/queries/useAuditLogs';
 
 type EventConfig = {
   icon: ElementType;
@@ -70,38 +67,18 @@ const getDeviceInfo = (ua: string) => {
 };
 
 export default function ActivityLogs() {
-  const [logs, setLogs]           = useState<AuditLog[]>([]);
-  const [stats, setStats]         = useState<ActivityLogStats | null>(null);
-  const [loading, setLoading]     = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages]   = useState(1);
-  const [filter, setFilter]       = useState('all');
-  const toast = useToast();
+  const [filter, setFilter] = useState('all');
   const itemsPerPage = 20;
 
-  useEffect(() => { fetchData(); }, [currentPage, filter]);
+  const logsQuery = useActivityLogsQuery(currentPage, itemsPerPage, filter);
+  const statsQuery = useActivityLogStatsQuery(30);
 
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const [logsRes, statsRes] = await Promise.all([
-        AuditLogService.getLogs({
-          page: String(currentPage),
-          limit: String(itemsPerPage),
-          success: filter === 'all' ? undefined : String(filter === 'success')
-        }),
-        AuditLogService.getStats(30)
-      ]);
-      setLogs(logsRes.data);
-      setTotalPages(logsRes.pagination.totalPages);
-      setStats(statsRes.data);
-    } catch (error: unknown) {
-      console.error('Error fetching activity logs:', error);
-      toast.error('Failed to load activity logs');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const logs = logsQuery.data?.data ?? [];
+  const totalPages = logsQuery.data?.pagination?.totalPages ?? 1;
+  const stats = statsQuery.data ?? null;
+  const loading = logsQuery.isLoading;
+  const logsFailed = logsQuery.isError;
 
   const FILTERS = [
     { key: 'all',     label: 'All Activity' },
@@ -119,8 +96,8 @@ export default function ActivityLogs() {
         icon={<Shield size={20} />}
       />
 
-      {/* Stats */}
-      {stats && (
+      {/* Stats — only when the list is healthy so cards don't contradict an error feed */}
+      {stats && !logsFailed && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <StatCard
             label="Total Logins"
@@ -175,6 +152,17 @@ export default function ActivityLogs() {
               </div>
             ))}
           </div>
+        ) : logsFailed ? (
+          <EmptyState
+            icon={<AlertCircle className="w-16 h-16 text-red-400" />}
+            title="Failed to load activity"
+            description="Couldn't fetch security events. Try again."
+            action={
+              <Button variant="outline" size="sm" onClick={() => void logsQuery.refetch()}>
+                Try again
+              </Button>
+            }
+          />
         ) : logs.length === 0 ? (
           <EmptyState
             icon={<Shield className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
