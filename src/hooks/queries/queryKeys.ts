@@ -18,4 +18,19 @@ export const queryKeys = {
     withBalance: ['creditLedger', 'withBalance'] as const,
     balance: (id: number) => ['creditLedger', 'balance', id] as const,
   },
+  dashboard: {
+    all: ['dashboard'] as const,
+    metrics: ['dashboard', 'metrics'] as const,
+    financials: ['dashboard', 'financials'] as const,
+    packageRevenue: ['dashboard', 'packageRevenue'] as const,
+    health: ['dashboard', 'health'] as const,
+  },
+  platform: {
+    all: ['platform'] as const,
+    analytics: ['platform', 'analytics'] as const,
+    billingOverview: ['platform', 'billingOverview'] as const,
+    revenueTrend: ['platform', 'revenueTrend'] as const,
+    systemHealth: ['platform', 'systemHealth'] as const,
+    tenantBilling: (tenantId: number) => ['platform', 'tenantBilling', tenantId] as const,
+  },
 };

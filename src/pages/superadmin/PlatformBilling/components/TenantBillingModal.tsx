@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Calendar, TrendingUp, Users, CheckCircle } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@/components/tables';
 import { billingService } from '@/services/superadmin';
@@ -10,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
 import { formatCurrency, formatDate } from '@/utils/formatters';
 import Button from '@/components/ui/Button/Button';
+import { queryKeys } from '@/hooks/queries/queryKeys';
 
 type TenantBillingHistoryRow = {
   id: number;
@@ -31,6 +33,7 @@ type TenantBillingDetails = {
 
 const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; tenantName: string }; onClose: () => void }) => {
   const toast = useToast();
+  const queryClient = useQueryClient();
   const [detailedBilling, setDetailedBilling] = useState<TenantBillingDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [markingId, setMarkingId] = useState<number | null>(null);
@@ -58,6 +61,7 @@ const TenantBillingModal = ({ tenant, onClose }: { tenant: { tenantId: number; t
     if (result.success) {
       toast.success('Billing cycle marked as paid');
       await loadTenantBilling();
+      void queryClient.invalidateQueries({ queryKey: queryKeys.platform.all });
     } else {
       toast.error(result.error || 'Failed to mark cycle as paid');
     }

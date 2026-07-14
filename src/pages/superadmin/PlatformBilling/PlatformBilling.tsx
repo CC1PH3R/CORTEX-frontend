@@ -1,17 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { billingService } from '@/services/superadmin';
-import useToast from '@/hooks/useToast';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
-import Button from '@/components/ui/Button/Button';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import TenantRevenueTable from './components/TenantRevenueTable';
 import TenantBillingModal from './components/TenantBillingModal';
-import { RefreshCw, DollarSign, TrendingUp, Users, AlertCircle, AlertTriangle } from 'lucide-react';
-import type { BillingOverviewData, TenantBillingItem } from '@/types/api';
+import { DollarSign, TrendingUp, Users, AlertCircle, AlertTriangle } from 'lucide-react';
+import type { TenantBillingItem } from '@/types/api';
 import { formatCurrency, formatNumber } from '@/utils/formatters';
 import PageHeader from '@/components/ui/PageHeader';
+import { usePlatformBillingOverviewQuery } from '@/hooks/queries/usePlatformDashboard';
 
 type SummaryCard = {
   label: string;
@@ -22,28 +20,9 @@ type SummaryCard = {
 };
 
 const PlatformBilling = () => {
-  const toast = useToast();
-  const [billingData, setBillingData] = useState<BillingOverviewData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: billingData, isLoading: loading, isError } = usePlatformBillingOverviewQuery();
   const [selectedTenant, setSelectedTenant] = useState<TenantBillingItem | null>(null);
   const [showModal, setShowModal] = useState(false);
-
-  useEffect(() => {
-    loadBillingData();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const loadBillingData = async () => {
-    setLoading(true);
-    const result = await billingService.getBillingOverview();
-    
-    if (result.success) {
-      setBillingData(result.data);
-    } else {
-      toast.error(result.error || 'Failed to load billing data');
-    }
-    setLoading(false);
-  };
 
   const handleViewTenantBilling = (tenant: TenantBillingItem) => {
     setSelectedTenant(tenant);
@@ -63,7 +42,7 @@ const PlatformBilling = () => {
     );
   }
 
-  if (!billingData) {
+  if (isError || !billingData) {
     return (
       <EmptyState
         icon={<AlertCircle size={48} />}
@@ -74,9 +53,11 @@ const PlatformBilling = () => {
 
   const { summary, tenants } = billingData;
 
-  const totalUnpaidCycles = tenants.reduce((sum: number, t: { unpaidCycles?: number }) => sum + (t.unpaidCycles ?? 0), 0);
+  const totalUnpaidCycles = tenants.reduce(
+    (sum: number, t: { unpaidCycles?: number }) => sum + (t.unpaidCycles ?? 0),
+    0
+  );
 
-  // Calculate summary metrics
   const summaryCards: SummaryCard[] = [
     {
       label: 'Total Monthly Revenue',
@@ -117,43 +98,23 @@ const PlatformBilling = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Platform Billing"
         subtitle="Monthly revenue from all tenants"
         color="emerald"
         icon={<DollarSign size={20} />}
-        actions={
-          <Button
-            variant="outline"
-            icon={<RefreshCw size={16} />}
-            onClick={loadBillingData}
-            loading={loading}
-          >
-            Refresh Data
-          </Button>
-        }
       />
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
         {summaryCards.map((card, index) => (
           <BillingSummaryCard key={index} {...card} />
         ))}
       </div>
 
-      {/* Tenant Revenue Table */}
-      <TenantRevenueTable
-        tenants={tenants}
-        onViewDetails={handleViewTenantBilling}
-      />
+      <TenantRevenueTable tenants={tenants} onViewDetails={handleViewTenantBilling} />
 
-      {/* Tenant Billing Modal */}
       {showModal && selectedTenant && (
-        <TenantBillingModal
-          tenant={selectedTenant}
-          onClose={handleCloseModal}
-        />
+        <TenantBillingModal tenant={selectedTenant} onClose={handleCloseModal} />
       )}
     </div>
   );

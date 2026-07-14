@@ -1,18 +1,14 @@
-import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { analyticsService } from '@/services/superadmin';
-import useToast from '@/hooks/useToast';
-import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Card, CardHeader, CardBody } from '@/components/ui/Card';
-import Button from '@/components/ui/Button/Button';
 import AnalyticsSummaryCard from './components/AnalyticsSummaryCard';
 import TenantGrowthChart from './components/TenantGrowthChart';
 import MetricsGrid from './components/MetricsGrid';
-import { RefreshCw, TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
-import type { PlatformAnalyticsData } from '@/types/api';
+import { TrendingUp, Users, Building2, DollarSign, Activity, AlertCircle } from 'lucide-react';
 import { formatNumber, formatCurrency } from '@/utils/formatters';
 import PageHeader from '@/components/ui/PageHeader';
+import { usePlatformAnalyticsQuery } from '@/hooks/queries/usePlatformDashboard';
 
 type SummaryCard = {
   label: string;
@@ -23,26 +19,7 @@ type SummaryCard = {
 };
 
 const PlatformAnalytics = () => {
-  const toast = useToast();
-  const [analytics, setAnalytics] = useState<PlatformAnalyticsData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadAnalytics();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const loadAnalytics = async () => {
-    setLoading(true);
-    const result = await analyticsService.getPlatformAnalytics();
-    
-    if (result.success) {
-      setAnalytics(result.data);
-    } else {
-      toast.error(result.error || 'Failed to load analytics');
-    }
-    setLoading(false);
-  };
+  const { data: analytics, isLoading: loading, isError } = usePlatformAnalyticsQuery();
 
   if (loading) {
     return (
@@ -52,7 +29,7 @@ const PlatformAnalytics = () => {
     );
   }
 
-  if (!analytics) {
+  if (isError || !analytics) {
     return (
       <EmptyState
         icon={<AlertCircle size={48} />}
@@ -63,14 +40,13 @@ const PlatformAnalytics = () => {
 
   const { overview, growth } = analytics;
 
-  // Calculate additional metrics
-  const activeRate = overview.totalTenants > 0 
-    ? ((overview.activeTenants / overview.totalTenants) * 100).toFixed(1)
-    : 0;
+  const activeRate =
+    overview.totalTenants > 0
+      ? ((overview.activeTenants / overview.totalTenants) * 100).toFixed(1)
+      : 0;
 
-  const clientsPerTenant = overview.activeTenants > 0
-    ? Math.round(overview.activeClients / overview.activeTenants)
-    : 0;
+  const clientsPerTenant =
+    overview.activeTenants > 0 ? Math.round(overview.activeClients / overview.activeTenants) : 0;
 
   const summaryCards: SummaryCard[] = [
     {
@@ -105,42 +81,24 @@ const PlatformAnalytics = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <PageHeader
         title="Platform Analytics"
         subtitle="Performance metrics across all tenants"
         color="purple"
         icon={<TrendingUp size={20} />}
-        actions={
-          <Button
-            variant="outline"
-            icon={<RefreshCw size={16} />}
-            onClick={loadAnalytics}
-            loading={loading}
-          >
-            Refresh Data
-          </Button>
-        }
       />
 
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {summaryCards.map((card, index) => (
           <AnalyticsSummaryCard key={index} {...card} />
         ))}
       </div>
 
-      {/* Metrics Grid */}
       <MetricsGrid overview={overview} />
 
-      {/* Tenant Growth Chart */}
-      {growth && growth.length > 0 && (
-        <TenantGrowthChart data={growth} />
-      )}
+      {growth && growth.length > 0 && <TenantGrowthChart data={growth} />}
 
-      {/* Additional Insights */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Platform Health */}
         <Card>
           <CardHeader
             title="Platform Health"
@@ -153,7 +111,9 @@ const PlatformAnalytics = () => {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-green-600">{overview.activeTenants} Active</span>
                   <span className="text-xs text-gray-400 dark:text-slate-500">•</span>
-                  <span className="text-sm font-medium text-yellow-600">{overview.suspendedTenants} Suspended</span>
+                  <span className="text-sm font-medium text-yellow-600">
+                    {overview.suspendedTenants} Suspended
+                  </span>
                 </div>
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
@@ -162,17 +122,20 @@ const PlatformAnalytics = () => {
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Total Admin Users</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{overview.totalUsers}</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                  {overview.totalUsers}
+                </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Avg Clients per Tenant</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{clientsPerTenant}</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                  {clientsPerTenant}
+                </span>
               </div>
             </div>
           </CardBody>
         </Card>
 
-        {/* Revenue Insights */}
         <Card>
           <CardHeader
             title="Revenue Insights"
@@ -182,20 +145,30 @@ const PlatformAnalytics = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Monthly Revenue</span>
-                <span className="text-sm font-bold text-gray-900 dark:text-slate-100">{formatCurrency(overview.monthlyRevenue, 'KSH', 0)}</span>
+                <span className="text-sm font-bold text-gray-900 dark:text-slate-100">
+                  {formatCurrency(overview.monthlyRevenue, 'KSH', 0)}
+                </span>
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Total Payments Processed</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{formatNumber(overview.totalPayments)}</span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                  {formatNumber(overview.totalPayments)}
+                </span>
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-gray-100 dark:border-slate-700/50">
-                <span className="text-sm text-gray-600 dark:text-slate-400">Active Clients Generating Revenue</span>
-                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">{formatNumber(overview.activeClients)}</span>
+                <span className="text-sm text-gray-600 dark:text-slate-400">
+                  Active Clients Generating Revenue
+                </span>
+                <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                  {formatNumber(overview.activeClients)}
+                </span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600 dark:text-slate-400">Revenue per Active Client</span>
                 <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                  {overview.activeClients > 0 ? formatCurrency(Math.round(overview.monthlyRevenue / overview.activeClients), 'KSH', 0) : formatCurrency(0, 'KSH', 0)}
+                  {overview.activeClients > 0
+                    ? formatCurrency(Math.round(overview.monthlyRevenue / overview.activeClients), 'KSH', 0)
+                    : formatCurrency(0, 'KSH', 0)}
                 </span>
               </div>
             </div>
@@ -206,8 +179,9 @@ const PlatformAnalytics = () => {
       <Card className="bg-blue-50 border-blue-200">
         <CardBody>
           <p className="text-sm text-blue-800">
-            <span className="font-medium">Note:</span> Analytics data is updated in real-time.
-            Metrics include all tenants regardless of status. Use the refresh button to get the latest data.
+            <span className="font-medium">Note:</span> Analytics update automatically when tenants,
+            billing cycles, or platform metrics change. Metrics include all tenants regardless of
+            status.
           </p>
         </CardBody>
       </Card>
