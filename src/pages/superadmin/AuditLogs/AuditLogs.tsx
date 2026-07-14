@@ -3,6 +3,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import EmptyState from '@/components/ui/EmptyState';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Pagination } from '@/components/ui/Table';
+import Button from '@/components/ui/Button/Button';
 import AuditLogTable from './components/AuditLogTable';
 import AuditStatsCards from './components/AuditStatsCards';
 import { AlertCircle, Shield } from 'lucide-react';
@@ -22,6 +23,7 @@ const AuditLogs = () => {
     pages: 0,
   };
   const loading = logsQuery.isLoading;
+  const logsFailed = logsQuery.isError;
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -44,12 +46,23 @@ const AuditLogs = () => {
         icon={<Shield size={20} />}
       />
 
-      <AuditStatsCards stats={stats} />
+      {!logsFailed && <AuditStatsCards stats={stats} />}
 
       {loading && logs.length === 0 ? (
         <div className="flex items-center justify-center py-12">
           <LoadingSpinner size="lg" text="Loading audit logs..." />
         </div>
+      ) : logsFailed ? (
+        <EmptyState
+          icon={<AlertCircle size={48} />}
+          title="Failed to load audit logs"
+          description="Couldn't fetch platform activity. Try again."
+          action={
+            <Button variant="outline" size="sm" onClick={() => void logsQuery.refetch()}>
+              Try again
+            </Button>
+          }
+        />
       ) : logs.length === 0 ? (
         <EmptyState
           icon={<AlertCircle size={48} />}

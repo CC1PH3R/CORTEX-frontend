@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ElementType } from 'react';
-import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin } from 'lucide-react';
+import { Shield, CheckCircle, XCircle, LogOut, RefreshCw, Clock, Monitor, MapPin, AlertCircle } from 'lucide-react';
 import type { BadgeVariant } from '@/components/ui/Badge/Badge';
 import { StatCard } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -78,6 +78,7 @@ export default function ActivityLogs() {
   const totalPages = logsQuery.data?.pagination?.totalPages ?? 1;
   const stats = statsQuery.data ?? null;
   const loading = logsQuery.isLoading;
+  const logsFailed = logsQuery.isError;
 
   const FILTERS = [
     { key: 'all',     label: 'All Activity' },
@@ -95,8 +96,8 @@ export default function ActivityLogs() {
         icon={<Shield size={20} />}
       />
 
-      {/* Stats */}
-      {stats && (
+      {/* Stats — only when the list is healthy so cards don't contradict an error feed */}
+      {stats && !logsFailed && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <StatCard
             label="Total Logins"
@@ -151,6 +152,17 @@ export default function ActivityLogs() {
               </div>
             ))}
           </div>
+        ) : logsFailed ? (
+          <EmptyState
+            icon={<AlertCircle className="w-16 h-16 text-red-400" />}
+            title="Failed to load activity"
+            description="Couldn't fetch security events. Try again."
+            action={
+              <Button variant="outline" size="sm" onClick={() => void logsQuery.refetch()}>
+                Try again
+              </Button>
+            }
+          />
         ) : logs.length === 0 ? (
           <EmptyState
             icon={<Shield className="w-16 h-16 text-gray-400 dark:text-slate-500" />}
