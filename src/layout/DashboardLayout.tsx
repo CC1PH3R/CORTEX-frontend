@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { EventStreamProvider } from '../context/EventStreamContext';
 import { NotificationRealtimeBridge } from '../context/NotificationRealtimeBridge';
 import { useRealtimeQueryInvalidation } from '../hooks/useRealtimeQueryInvalidation';
+import { useRealtimeReconnectInvalidation } from '../hooks/useRealtimeReconnectInvalidation';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import UrgentNotificationCenter from '../components/UrgentNotificationCenter';
@@ -11,6 +12,7 @@ import UnpaidBillingBanner from '../components/UnpaidBillingBanner';
 
 function RealtimeQueryBridge() {
   useRealtimeQueryInvalidation();
+  useRealtimeReconnectInvalidation();
   return null;
 }
 
