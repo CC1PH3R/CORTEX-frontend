@@ -21,10 +21,14 @@ export type RealtimeEventHandler = (
 
 /**
  * Build the SSE URL for the realtime event stream.
+ * Pass `token` on first connect / access-token refresh; omit it afterward so
+ * the httpOnly `sseAuth` cookie authenticates (reduces JWT-in-URL exposure).
  * Dev uses the Vite proxy (`/v1/...`); production uses VITE_API_URL (includes `/v1`).
  */
-export function buildEventStreamUrl(token: string): string {
-  const path = `/events/stream?token=${encodeURIComponent(token)}`;
+export function buildEventStreamUrl(token: string | null): string {
+  const path = token
+    ? `/events/stream?token=${encodeURIComponent(token)}`
+    : `/events/stream`;
   if (import.meta.env.DEV) {
     return `/v1${path}`;
   }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Save, Eye, EyeOff, AlertCircle, TestTube, CheckCircle, XCircle, RefreshCw, Server, Smartphone, MessageSquare } from 'lucide-react';
@@ -66,6 +66,9 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
     africastalking: null
   });
 
+  /** Skip overwriting form state from live credential invalidation while editing. */
+  const credentialsDirtyRef = useRef(false);
+
   useEffect(() => {
     if (tenantQuery.isError) {
       toast.error((tenantQuery.error as Error)?.message || 'Failed to load tenant');
@@ -74,6 +77,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
   }, [tenantQuery.isError, tenantQuery.error, navigate, toast]);
 
   useEffect(() => {
+    if (credentialsDirtyRef.current) return;
     const data = credentialsQuery.data as {
       mikrotik?: { routerId: string };
       mpesa?: { env: string; consumerKey: string; consumerSecret: string; shortcode: string };
@@ -109,6 +113,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
 
    // Handle credential change
   const handleChange = (integration: string, field: string, value: string) => {
+    credentialsDirtyRef.current = true;
     setCredentialsData({
       ...credentialsData,
       [integration]: {
@@ -154,6 +159,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
       if (result.success) {
         toast.success(`${integration} credentials saved successfully`);
         setTestResults({ ...testResults, [integration]: null });
+        credentialsDirtyRef.current = false;
         invalidateTenantSettings();
       } else {
         toast.error(result.error);

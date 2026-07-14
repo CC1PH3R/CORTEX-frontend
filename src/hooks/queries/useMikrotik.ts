@@ -51,7 +51,11 @@ export function useInvalidateMikrotik() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.mikrotik.health }),
     invalidateIntegrity: () =>
       void queryClient.invalidateQueries({ queryKey: queryKeys.mikrotik.integrity }),
-    setIntegrity: (report: IntegrityReport | null) =>
-      queryClient.setQueryData(queryKeys.mikrotik.integrity, report),
+    setIntegrity: async (report: IntegrityReport | null) => {
+      // Cancel in-flight getLastIntegrity so a stale refetch cannot overwrite
+      // a fresh runCheck result.
+      await queryClient.cancelQueries({ queryKey: queryKeys.mikrotik.integrity });
+      queryClient.setQueryData(queryKeys.mikrotik.integrity, report);
+    },
   };
 }

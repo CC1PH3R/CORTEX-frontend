@@ -33,12 +33,14 @@ export function createEventStreamClient(options: {
   let attempt = 0;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let currentUrl: string | null = null;
+  /** After first successful auth, cookie can authenticate without ?token=. */
+  let cookieAuthReady = false;
 
   const clearReconnectTimer = () => {
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
-      reconnectTimer = null;
     }
+    reconnectTimer = null;
   };
 
   const closeSource = () => {
@@ -57,7 +59,7 @@ export function createEventStreamClient(options: {
     attempt += 1;
     options.onStatus('reconnecting');
     reconnectTimer = setTimeout(() => {
-      connect();
+      connect({ asReconnect: true, forceQueryToken: false });
     }, delay);
   };
 
@@ -75,19 +77,20 @@ export function createEventStreamClient(options: {
     options.onEvent(type, data);
   };
 
-  const connect = () => {
+  const connect = (opts?: { asReconnect?: boolean; forceQueryToken?: boolean }) => {
     if (stopped) {
       return;
     }
 
     const token = options.getToken();
-    if (!token) {
+    const useQueryToken = Boolean(opts?.forceQueryToken) || !cookieAuthReady;
+    if (useQueryToken && !token) {
       closeSource();
       options.onStatus('disconnected');
       return;
     }
 
-    const url = buildEventStreamUrl(token);
+    const url = buildEventStreamUrl(useQueryToken ? token : null);
     if (source && currentUrl === url && source.readyState === EventSource.OPEN) {
       return;
     }
@@ -95,10 +98,10 @@ export function createEventStreamClient(options: {
     closeSource();
     clearReconnectTimer();
     currentUrl = url;
-    options.onStatus(attempt === 0 ? 'connecting' : 'reconnecting');
+    options.onStatus(opts?.asReconnect || attempt > 0 ? 'reconnecting' : 'connecting');
 
     try {
-      source = new EventSource(url);
+      source = new EventSource(url, { withCredentials: true });
     } catch (error) {
       console.error('[EventStream] Failed to open EventSource:', error);
       scheduleReconnect();
@@ -109,6 +112,7 @@ export function createEventStreamClient(options: {
 
     source.onopen = () => {
       attempt = 0;
+      cookieAuthReady = true;
       options.onStatus('connected');
     };
 
@@ -126,20 +130,25 @@ export function createEventStreamClient(options: {
     start: () => {
       stopped = false;
       attempt = 0;
-      connect();
+      cookieAuthReady = false;
+      connect({ forceQueryToken: true });
     },
     stop: () => {
       stopped = true;
       clearReconnectTimer();
       closeSource();
       currentUrl = null;
+      cookieAuthReady = false;
       options.onStatus('disconnected');
     },
     reconnect: () => {
+      // Proactive token refresh: mark reconnecting so UI resync hooks fire,
+      // and pass ?token= so the sseAuth cookie is refreshed.
       stopped = false;
       attempt = 0;
       closeSource();
-      connect();
+      clearReconnectTimer();
+      connect({ asReconnect: true, forceQueryToken: true });
     },
   };
 }

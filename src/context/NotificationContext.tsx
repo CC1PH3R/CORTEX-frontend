@@ -13,7 +13,12 @@ interface NotificationContextValue {
   fetchNotifications: (limit?: number, unreadOnly?: boolean) => Promise<Notification[] | undefined>;
   fetchUnreadCount: (showToast?: boolean) => Promise<void>;
   /** Resync badge + urgent list (and open list if already loaded). Used by SSE bridge. */
-  resyncBell: (options?: { toastOnNew?: boolean; refreshList?: boolean }) => Promise<void>;
+  resyncBell: (options?: {
+    toastOnNew?: boolean;
+    refreshList?: boolean;
+    /** When SSE already pushed unreadCount, skip REST count overwrite. */
+    skipUnread?: boolean;
+  }) => Promise<void>;
   applyUnreadCount: (count: number, toastOnIncrease?: boolean) => void;
   markAsRead: (notificationId: number) => Promise<void>;
   markAllAsRead: () => Promise<void>;
@@ -97,8 +102,14 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [user]);
 
-  const resyncBell = useCallback(async (options?: { toastOnNew?: boolean; refreshList?: boolean }) => {
-    await fetchUnreadCount(options?.toastOnNew ?? false);
+  const resyncBell = useCallback(async (options?: {
+    toastOnNew?: boolean;
+    refreshList?: boolean;
+    skipUnread?: boolean;
+  }) => {
+    if (!options?.skipUnread) {
+      await fetchUnreadCount(options?.toastOnNew ?? false);
+    }
     await fetchUrgentUnreadNotifications();
     if (options?.refreshList || listLoadedRef.current) {
       await fetchNotifications();

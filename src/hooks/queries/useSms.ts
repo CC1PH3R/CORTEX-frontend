@@ -42,5 +42,11 @@ export function useSmsCampaignQuery(campaignId: number | null) {
       const data = (response?.data ?? response) as SmsCampaignProgress;
       return data;
     },
+    // Fallback while SSE is down or mid-campaign — stop once terminal.
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      if (status === 'COMPLETED' || status === 'FAILED') return false;
+      return 5_000;
+    },
   });
 }

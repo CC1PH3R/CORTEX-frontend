@@ -43,7 +43,7 @@ export function NotificationRealtimeBridge() {
       const count = unreadFromPayload(data);
       if (count !== undefined) {
         applyUnreadCount(count, true);
-        void resyncBell({ toastOnNew: false, refreshList: true });
+        void resyncBell({ skipUnread: true, refreshList: true });
       } else {
         void resyncBell({ toastOnNew: true, refreshList: true });
       }
@@ -53,8 +53,10 @@ export function NotificationRealtimeBridge() {
       const count = unreadFromPayload(data);
       if (count !== undefined) {
         applyUnreadCount(count, false);
+        void resyncBell({ skipUnread: true, refreshList: true });
+      } else {
+        void resyncBell({ toastOnNew: false, refreshList: true });
       }
-      void resyncBell({ toastOnNew: false, refreshList: true });
     };
 
     const unsubs = [
@@ -68,7 +70,7 @@ export function NotificationRealtimeBridge() {
     };
   }, [user, subscribe, resyncBell, applyUnreadCount]);
 
-  // Reconnect → resync so badge is never permanently stale after stream drop.
+  // Reconnect (including proactive token refresh) → resync bell.
   useEffect(() => {
     const prev = prevStatusRef.current;
     prevStatusRef.current = status;

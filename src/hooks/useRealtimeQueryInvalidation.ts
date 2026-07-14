@@ -144,10 +144,19 @@ export function useRealtimeQueryInvalidation(): void {
     };
 
     const invalidateSmsCampaign: RealtimeEventHandler = (_event, data) => {
-      invalidateSms();
       const campaignId = payloadNumber(data, 'campaignId');
       if (campaignId !== undefined) {
         void queryClient.invalidateQueries({ queryKey: queryKeys.sms.campaign(campaignId) });
+      }
+      const envelope = asEnvelope(data);
+      const payload = envelope?.payload ?? data;
+      const status =
+        typeof payload === 'object' && payload !== null
+          ? (payload as Record<string, unknown>).status
+          : undefined;
+      // Only refresh history when the campaign finishes (avoid per-batch storms).
+      if (status === 'COMPLETED' || status === 'FAILED') {
+        invalidateSms();
       }
     };
 

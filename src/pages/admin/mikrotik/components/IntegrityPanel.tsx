@@ -315,7 +315,7 @@ const IntegrityPanel = () => {
     try {
       const res = await MikroTikService.checkIntegrity();
       if (res.success) {
-        setIntegrity((res.data as IntegrityReport) || null);
+        await setIntegrity((res.data as IntegrityReport) || null);
         if (!options?.silent) toast.success('Integrity check complete');
       } else {
         toast.error(res.message || 'Check failed');
