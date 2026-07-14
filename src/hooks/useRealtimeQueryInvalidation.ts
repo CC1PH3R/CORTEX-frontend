@@ -126,12 +126,18 @@ export function useRealtimeQueryInvalidation(): void {
       }
     };
 
+    const invalidateMikrotikIntegrity = () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.mikrotik.integrity });
+    };
+
     const unsubs = [
       ...PAYMENT_EVENTS.map((type) => subscribe(type, invalidateTransactions)),
       ...SUBSCRIPTION_EVENTS.map((type) => subscribe(type, invalidateSubscriptionsAndClients)),
       ...CLIENT_EVENTS.map((type) => subscribe(type, invalidateClients)),
       subscribe('dashboard.invalidate', () => invalidateAdminDashboard()),
       ...PLATFORM_EVENTS.map((type) => subscribe(type, invalidatePlatform)),
+      subscribe('integrity.report_updated', invalidateMikrotikIntegrity),
+      subscribe('client.router_status_changed', invalidateMikrotikIntegrity),
     ];
 
     return () => {

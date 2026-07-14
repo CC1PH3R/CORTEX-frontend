@@ -25,12 +25,20 @@ export const queryKeys = {
     packageRevenue: ['dashboard', 'packageRevenue'] as const,
     health: ['dashboard', 'health'] as const,
   },
+  mikrotik: {
+    all: ['mikrotik'] as const,
+    health: ['mikrotik', 'health'] as const,
+    integrity: ['mikrotik', 'integrity'] as const,
+  },
   platform: {
     all: ['platform'] as const,
     analytics: ['platform', 'analytics'] as const,
     billingOverview: ['platform', 'billingOverview'] as const,
     revenueTrend: ['platform', 'revenueTrend'] as const,
     systemHealth: ['platform', 'systemHealth'] as const,
+    systemJobs: ['platform', 'systemJobs'] as const,
+    systemDatabase: ['platform', 'systemDatabase'] as const,
+    queues: ['platform', 'queues'] as const,
     tenantBilling: (tenantId: number) => ['platform', 'tenantBilling', tenantId] as const,
   },
 };
