@@ -19,6 +19,15 @@ export { buildEventStreamUrl } from './eventStreamTypes';
 const BASE_BACKOFF_MS = 1_000;
 const MAX_BACKOFF_MS = 30_000;
 
+export type EventStreamReconnectOptions = {
+  /**
+   * Soft reconnect refreshes the sseAuth cookie via `?token=` without flipping
+   * status through `reconnecting`. Used for proactive JWT refresh so RQ
+   * reconnect invalidation does not refetch the whole app.
+   */
+  soft?: boolean;
+};
+
 export function createEventStreamClient(options: {
   getToken: () => string | null;
   onStatus: (status: EventStreamStatus) => void;
@@ -26,7 +35,7 @@ export function createEventStreamClient(options: {
 }): {
   start: () => void;
   stop: () => void;
-  reconnect: () => void;
+  reconnect: (opts?: EventStreamReconnectOptions) => void;
 } {
   let source: EventSource | null = null;
   let stopped = false;
@@ -59,6 +68,7 @@ export function createEventStreamClient(options: {
     attempt += 1;
     options.onStatus('reconnecting');
     reconnectTimer = setTimeout(() => {
+      // cookieAuthReady is cleared on error so this uses ?token= when needed
       connect({ asReconnect: true, forceQueryToken: false });
     }, delay);
   };
@@ -77,7 +87,11 @@ export function createEventStreamClient(options: {
     options.onEvent(type, data);
   };
 
-  const connect = (opts?: { asReconnect?: boolean; forceQueryToken?: boolean }) => {
+  const connect = (opts?: {
+    asReconnect?: boolean;
+    forceQueryToken?: boolean;
+    soft?: boolean;
+  }) => {
     if (stopped) {
       return;
     }
@@ -98,7 +112,11 @@ export function createEventStreamClient(options: {
     closeSource();
     clearReconnectTimer();
     currentUrl = url;
-    options.onStatus(opts?.asReconnect || attempt > 0 ? 'reconnecting' : 'connecting');
+    // Soft auth refresh: keep prior status (usually connected) so reconnect
+    // invalidation hooks do not treat JWT refresh as a network drop.
+    if (!opts?.soft) {
+      options.onStatus(opts?.asReconnect || attempt > 0 ? 'reconnecting' : 'connecting');
+    }
 
     try {
       source = new EventSource(url, { withCredentials: true });
@@ -118,6 +136,8 @@ export function createEventStreamClient(options: {
 
     source.onerror = () => {
       closeSource();
+      // Force ?token= on the next backoff attempt — cookie may be missing/stale.
+      cookieAuthReady = false;
       if (stopped) {
         options.onStatus('disconnected');
         return;
@@ -141,14 +161,16 @@ export function createEventStreamClient(options: {
       cookieAuthReady = false;
       options.onStatus('disconnected');
     },
-    reconnect: () => {
-      // Proactive token refresh: mark reconnecting so UI resync hooks fire,
-      // and pass ?token= so the sseAuth cookie is refreshed.
+    reconnect: (opts?: EventStreamReconnectOptions) => {
       stopped = false;
       attempt = 0;
       closeSource();
       clearReconnectTimer();
-      connect({ asReconnect: true, forceQueryToken: true });
+      connect({
+        asReconnect: true,
+        forceQueryToken: true,
+        soft: opts?.soft === true,
+      });
     },
   };
 }

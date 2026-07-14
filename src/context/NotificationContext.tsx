@@ -152,14 +152,16 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     try {
       await NotificationService.deleteNotification(notificationId);
 
+      let shouldDecrementUnread = false;
       setNotifications(prev => {
         const notification = prev.find(n => n.id === notificationId);
-        if (notification && !notification.read) {
-          setUnreadCount(c => Math.max(0, c - 1));
-          previousUnreadCountRef.current = Math.max(0, previousUnreadCountRef.current - 1);
-        }
+        shouldDecrementUnread = Boolean(notification && !notification.read);
         return prev.filter(n => n.id !== notificationId);
       });
+      if (shouldDecrementUnread) {
+        setUnreadCount(c => Math.max(0, c - 1));
+        previousUnreadCountRef.current = Math.max(0, previousUnreadCountRef.current - 1);
+      }
       setUrgentNotifications(prev => prev.filter(n => n.id !== notificationId));
 
       toastRef.current.success('Notification deleted');

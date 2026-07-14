@@ -102,7 +102,8 @@ export function EventStreamProvider({ children }: { children: ReactNode }) {
         client.stop();
         return;
       }
-      client.reconnect();
+      // Soft: refresh sseAuth cookie without mass RQ invalidation.
+      client.reconnect({ soft: true });
     });
 
     return () => {

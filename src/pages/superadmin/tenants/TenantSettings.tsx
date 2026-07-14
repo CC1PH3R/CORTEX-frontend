@@ -70,6 +70,10 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
   const credentialsDirtyRef = useRef(false);
 
   useEffect(() => {
+    credentialsDirtyRef.current = false;
+  }, [tenantId]);
+
+  useEffect(() => {
     if (tenantQuery.isError) {
       toast.error((tenantQuery.error as Error)?.message || 'Failed to load tenant');
       navigate('/superadmin/tenants');
