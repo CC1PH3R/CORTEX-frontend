@@ -1,12 +1,21 @@
 import { useState, useEffect } from 'react';
-import { Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Clock, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { Button, FormField, LoadingSpinner, Modal, ModalBody } from '@/components/ui';
 import { useToast } from '@/hooks';
 import GraceService from '@/services/admin/grace.service';
-import type { GraceLog } from '@/types/models';
+import type { GraceLog, Subscription } from '@/types/models';
 import { formatDate } from '@/utils';
 
-const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: string | null; graceDaysGranted?: number | null; graceReason?: string | null }; onUpdate?: () => Promise<void> }) => {
+const GraceTab = ({ client, onUpdate }: {
+  client: {
+    id: number;
+    graceUntil?: string | null;
+    graceDaysGranted?: number | null;
+    graceReason?: string | null;
+    subscription?: Subscription[];
+  };
+  onUpdate?: () => Promise<void>;
+}) => {
   const toast = useToast();
   const [graceHistory, setGraceHistory] = useState<GraceLog[]>([]);
   const [loading, setLoading] = useState(false);
@@ -21,6 +30,7 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
 
   // Check grace status
   const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
+  const hasActiveSubscription = client.subscription?.some((sub) => sub.status === 'ACTIVE') ?? false;
   
   const canGrantGrace = !hasActiveGrace;
 
@@ -268,6 +278,21 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
             <p className="text-sm text-gray-600 dark:text-slate-400 mb-3">
               You are about to grant <strong className="text-amber-600">{days} day(s)</strong> of grace period to this client.
             </p>
+            {hasActiveSubscription && (
+              <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" size={18} />
+                  <div>
+                    <p className="text-sm font-medium text-amber-900 dark:text-amber-200">
+                      This client already has an active paid subscription.
+                    </p>
+                    <p className="text-xs text-amber-800 dark:text-amber-300 mt-1">
+                      Granting grace will extend their subscription end date by {days} day(s).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="p-3 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
               <p className="text-xs font-medium text-gray-700 dark:text-slate-300 mb-1">Reason:</p>
               <p className="text-sm text-gray-900 dark:text-slate-100 italic">&quot;{reason}&quot;</p>
@@ -300,7 +325,9 @@ const GraceTab = ({ client, onUpdate }: { client: { id: number; graceUntil?: str
         <ModalBody>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100 mb-2">Revoke Grace Period?</h3>
           <p className="text-sm text-gray-600 dark:text-slate-400 mb-4">
-            This will immediately revoke the active grace period. If the client has no active subscription, they will be disabled.
+            {hasActiveSubscription
+              ? `This will revoke the grace period and pull the subscription end date back by ${client.graceDaysGranted ?? 0} day(s).`
+              : 'This will immediately revoke the active grace period. The client will be disabled.'}
           </p>
           
           <FormField label="Reason" helperText="Optional" className="mb-4">

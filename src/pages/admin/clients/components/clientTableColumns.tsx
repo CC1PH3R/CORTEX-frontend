@@ -100,7 +100,12 @@ export function getClientTableColumns(
       key: 'graceUntil',
       label: 'Grace Status',
       className: 'whitespace-nowrap',
-      render: (client) => <GraceStatusBadge graceUntil={client.graceUntil} />,
+      render: (client) => (
+        <GraceStatusBadge
+          graceUntil={client.graceUntil}
+          graceDaysGranted={client.graceDaysGranted}
+        />
+      ),
     },
     {
       key: 'routerStatus',
