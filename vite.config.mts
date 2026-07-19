@@ -74,17 +74,6 @@ export default defineConfig(({ mode }) => {
           // Long-lived SSE connections must not hit default proxy timeouts
           timeout: 0,
           proxyTimeout: 0,
-          // Portal ping resolves tenant from Origin or X-Forwarded-Host.
-          // Same-origin /v1 fetch often omits Origin; changeOrigin rewrites Host —
-          // forward the browser Host so {slug}.localhost still resolves.
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxyReq, req) => {
-              const host = req.headers.host;
-              if (host) {
-                proxyReq.setHeader('X-Forwarded-Host', host);
-              }
-            });
-          },
         },
       },
     },

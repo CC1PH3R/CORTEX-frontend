@@ -12,10 +12,10 @@ type PingState =
   | { status: 'ok'; data: Phase1PingData }
   | { status: 'error'; message: string };
 
+/** Always absolute so browsers send Origin (required for public tenant resolve). */
 function apiBaseUrl(): string {
-  if (import.meta.env.DEV) return '/v1';
-  const base = import.meta.env.VITE_API_URL as string | undefined;
-  return (base ?? '').replace(/\/$/, '');
+  const base = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:5000/v1';
+  return base.replace(/\/$/, '');
 }
 
 interface HotspotPhase1ShellProps {
@@ -59,6 +59,14 @@ export default function HotspotPhase1Shell({
           return;
         }
 
+        if (body.data.subdomain !== subdomain) {
+          setPing({
+            status: 'error',
+            message: `Tenant mismatch (API returned ${body.data.subdomain})`,
+          });
+          return;
+        }
+
         setPing({ status: 'ok', data: body.data });
       } catch (err) {
         if (cancelled || (err instanceof DOMException && err.name === 'AbortError')) {
@@ -75,7 +83,7 @@ export default function HotspotPhase1Shell({
       cancelled = true;
       controller.abort();
     };
-  }, []);
+  }, [subdomain]);
 
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center px-6 py-12 bg-[var(--bg-page)] text-[var(--text-primary)]">
