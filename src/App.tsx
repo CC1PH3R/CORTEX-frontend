@@ -9,11 +9,13 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layout/DashboardLayout';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { extractPortalSubdomain } from './utils/portalHost';
 
 import Home from './pages/Home';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import HotspotPhase1Shell from './pages/customer/HotspotPhase1Shell';
 
 // Admin pages
 import Dashboard from './pages/admin/Dashboard/Dashboard';
@@ -39,103 +41,118 @@ import PlatformAnalytics from './pages/superadmin/PlatformAnalytics/PlatformAnal
 import JobQueues from './pages/superadmin/JobQueues/JobQueues';
 import AuditLogs from './pages/superadmin/AuditLogs/AuditLogs';
 
+function AdminApp(): React.JSX.Element {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <TierProvider>
+          <NotificationProvider>
+            <LayoutProvider>
+              <BrowserRouter>
+                <Routes>
+                  {/* Public routes */}
+                  <Route path="/" element={<Home />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+
+                  {/* Protected routes with dashboard layout */}
+                  <Route element={<ProtectedRoute />}>
+                    <Route element={<DashboardLayout />}>
+                      {/* Admin routes */}
+                      <Route path="/dashboard" element={<Dashboard />} />
+                      <Route path="/clients" element={<Clients />} />
+                      <Route path="/packages" element={<Packages />} />
+                      <Route path="/subscriptions" element={<Subscriptions />} />
+                      <Route path="/transactions" element={<Transactions />} />
+                      <Route path="/mikrotik" element={<Mikrotik />} />
+                      <Route path="/sms" element={<SMS />} />
+                      <Route path="/sms/bulk" element={<BulkSMS />} />
+                      <Route path="/credit-ledger" element={<CreditLedger />} />
+                      <Route path="/activity-logs" element={<ActivityLogs />} />
+                      <Route path="/account" element={<Account />} />
+
+                      {/* SuperAdmin routes (SUPER_ADMIN only) */}
+                      <Route element={<ProtectedRoute requireSuperAdmin />}>
+                        <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
+                        <Route path="/superadmin/tenants" element={<TenantList />} />
+                        <Route path="/superadmin/tenants/new" element={<TenantOnboarding />} />
+                        <Route
+                          path="/superadmin/tenants/:tenantId/settings"
+                          element={<TenantSettings />}
+                        />
+                        <Route path="/superadmin/system" element={<SystemHealth />} />
+                        <Route path="/superadmin/billing" element={<PlatformBilling />} />
+                        <Route path="/superadmin/analytics" element={<PlatformAnalytics />} />
+                        <Route path="/superadmin/queues" element={<JobQueues />} />
+                        <Route path="/superadmin/audit" element={<AuditLogs />} />
+                      </Route>
+                    </Route>
+                  </Route>
+
+                  {/* Redirect all other routes */}
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+
+                <Toaster
+                  position="top-right"
+                  containerStyle={{ top: 70 }}
+                  toastOptions={{
+                    duration: 4000,
+                    style: {
+                      background: 'var(--toast-bg)',
+                      color: 'var(--toast-text)',
+                      border: '1px solid var(--toast-border)',
+                      borderRadius: '8px',
+                      fontSize: '0.875rem',
+                      padding: '12px 16px',
+                      boxShadow:
+                        '0 10px 15px -3px rgba(0,0,0,0.12),0 4px 6px -2px rgba(0,0,0,0.07)',
+                    },
+                    success: {
+                      style: {
+                        background: 'var(--toast-success-bg)',
+                        color: 'var(--toast-success-text)',
+                        border: '1px solid var(--toast-success-border)',
+                      },
+                    },
+                    error: {
+                      style: {
+                        background: 'var(--toast-error-bg)',
+                        color: 'var(--toast-error-text)',
+                        border: '1px solid var(--toast-error-border)',
+                      },
+                    },
+                    loading: {
+                      style: {
+                        background: 'var(--toast-loading-bg)',
+                        color: 'var(--toast-loading-text)',
+                        border: '1px solid var(--toast-loading-border)',
+                      },
+                    },
+                  }}
+                />
+              </BrowserRouter>
+            </LayoutProvider>
+          </NotificationProvider>
+        </TierProvider>
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
+
 function App(): React.JSX.Element {
+  const portalSubdomain = extractPortalSubdomain(window.location.hostname);
+
   return (
     <>
       <Analytics />
       <SpeedInsights />
-      
-      <ThemeProvider>
-        <AuthProvider>
-          <TierProvider>
-          <NotificationProvider>
-            <LayoutProvider>
-            <BrowserRouter>
-              <Routes>
-                {/* Public routes */}
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-
-              {/* Protected routes with dashboard layout */}
-              <Route element={<ProtectedRoute />}>
-                <Route element={<DashboardLayout />}>
-                  {/* Admin routes */}
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/clients" element={<Clients />} />
-                  <Route path="/packages" element={<Packages />} />
-                  <Route path="/subscriptions" element={<Subscriptions />} />
-                  <Route path="/transactions" element={<Transactions />} />
-                  <Route path="/mikrotik" element={<Mikrotik />} />
-                  <Route path="/sms" element={<SMS />} />
-                  <Route path="/sms/bulk" element={<BulkSMS />} />
-                  <Route path="/credit-ledger" element={<CreditLedger />} />
-                  <Route path="/activity-logs" element={<ActivityLogs/>} />
-                  <Route path="/account" element={<Account />} />
-
-                  {/* SuperAdmin routes (SUPER_ADMIN only) */}
-                  <Route element={<ProtectedRoute requireSuperAdmin />}>
-                    <Route path="/superadmin/dashboard" element={<SuperAdminDashboard />} />
-                    <Route path="/superadmin/tenants" element={<TenantList />} />
-                    <Route path="/superadmin/tenants/new" element={<TenantOnboarding />} />
-                    <Route path="/superadmin/tenants/:tenantId/settings" element={<TenantSettings />} />
-                    <Route path="/superadmin/system" element={<SystemHealth />} />
-                    <Route path="/superadmin/billing" element={<PlatformBilling />} />
-                    <Route path="/superadmin/analytics" element={<PlatformAnalytics />} />
-                    <Route path="/superadmin/queues" element={<JobQueues />} />
-                    <Route path="/superadmin/audit" element={<AuditLogs />} />
-                  </Route>
-                </Route>
-              </Route>
-
-              {/* Redirect all other routes */}
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-
-            <Toaster
-              position="top-right"
-              containerStyle={{ top: 70 }}
-              toastOptions={{
-                duration: 4000,
-                style: {
-                  background: 'var(--toast-bg)',
-                  color: 'var(--toast-text)',
-                  border: '1px solid var(--toast-border)',
-                  borderRadius: '8px',
-                  fontSize: '0.875rem',
-                  padding: '12px 16px',
-                  boxShadow: '0 10px 15px -3px rgba(0,0,0,0.12),0 4px 6px -2px rgba(0,0,0,0.07)',
-                },
-                success: {
-                  style: {
-                    background: 'var(--toast-success-bg)',
-                    color: 'var(--toast-success-text)',
-                    border: '1px solid var(--toast-success-border)',
-                  },
-                },
-                error: {
-                  style: {
-                    background: 'var(--toast-error-bg)',
-                    color: 'var(--toast-error-text)',
-                    border: '1px solid var(--toast-error-border)',
-                  },
-                },
-                loading: {
-                  style: {
-                    background: 'var(--toast-loading-bg)',
-                    color: 'var(--toast-loading-text)',
-                    border: '1px solid var(--toast-loading-border)',
-                  },
-                },
-              }}
-            />
-          </BrowserRouter>
-        </LayoutProvider>
-      </NotificationProvider>
-      </TierProvider>
-      </AuthProvider>
-      </ThemeProvider>
+      {portalSubdomain ? (
+        <HotspotPhase1Shell subdomain={portalSubdomain} />
+      ) : (
+        <AdminApp />
+      )}
     </>
   );
 }
