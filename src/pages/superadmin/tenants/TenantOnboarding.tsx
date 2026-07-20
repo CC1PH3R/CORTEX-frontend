@@ -45,7 +45,8 @@ const TenantOnboarding = () => {
       env: 'https://sandbox.safaricom.co.ke',
       consumerKey: '',
       consumerSecret: '',
-      shortcode: ''
+      shortcode: '',
+      passkey: ''
     },
     africastalking: {
       apiKey: '',

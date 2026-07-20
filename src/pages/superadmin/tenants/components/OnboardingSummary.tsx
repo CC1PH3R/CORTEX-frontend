@@ -9,6 +9,12 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
   const hasCredentials = {
     mikrotik: !!credentialsData.mikrotik.routerId,
     mpesa: !!(credentialsData.mpesa.consumerKey && credentialsData.mpesa.consumerSecret),
+    mpesaStk: !!(
+      credentialsData.mpesa.consumerKey &&
+      credentialsData.mpesa.consumerSecret &&
+      credentialsData.mpesa.shortcode &&
+      credentialsData.mpesa.passkey
+    ),
     africastalking: !!(credentialsData.africastalking.apiKey && credentialsData.africastalking.username)
   };
 
@@ -138,8 +144,11 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
                 <p className="text-sm font-medium text-gray-800 dark:text-slate-200">M-Pesa Gateway</p>
                 {hasCredentials.mpesa && (
                   <p className="text-xs text-gray-500 dark:text-slate-400">
-                    {credentialsData.mpesa.env && credentialsData.mpesa.env.includes('sandbox') ? 'Sandbox' : 'Production'} - 
+                    {credentialsData.mpesa.env && credentialsData.mpesa.env.includes('sandbox') ? 'Sandbox' : 'Production'}
+                    {' · '}
                     Shortcode: {credentialsData.mpesa.shortcode || 'Not set'}
+                    {' · '}
+                    STK: {hasCredentials.mpesaStk ? 'passkey set' : 'passkey missing'}
                   </p>
                 )}
               </div>
