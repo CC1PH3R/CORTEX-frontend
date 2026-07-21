@@ -11,7 +11,7 @@ export default function ErrorFallback({ resetError }: ErrorFallbackProps) {
   };
 
   const handleGoHome = () => {
-    window.location.href = '/';
+    window.location.href = '/login';
   };
 
   return (
@@ -26,7 +26,7 @@ export default function ErrorFallback({ resetError }: ErrorFallbackProps) {
         </h1>
 
         <p className="text-sm text-gray-600 dark:text-slate-400 mb-8">
-          An unexpected error occurred. You can try again, or go back to the home page.
+          An unexpected error occurred. You can try again, or go back to the login page.
           The team has been notified automatically.
         </p>
 
@@ -41,7 +41,7 @@ export default function ErrorFallback({ resetError }: ErrorFallbackProps) {
             </Button>
           )}
           <Button variant="outline" onClick={handleGoHome}>
-            Go home
+            Go to login
           </Button>
         </div>
       </div>

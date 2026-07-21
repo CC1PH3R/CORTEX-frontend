@@ -11,7 +11,6 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { extractPortalSubdomain } from './utils/portalHost';
 
-import Home from './pages/Home';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
@@ -51,7 +50,7 @@ function AdminApp(): React.JSX.Element {
               <BrowserRouter>
                 <Routes>
                   {/* Public routes */}
-                  <Route path="/" element={<Home />} />
+                  <Route path="/" element={<Navigate to="/login" replace />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
@@ -91,7 +90,7 @@ function AdminApp(): React.JSX.Element {
                   </Route>
 
                   {/* Redirect all other routes */}
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<Navigate to="/login" replace />} />
                 </Routes>
 
                 <Toaster
