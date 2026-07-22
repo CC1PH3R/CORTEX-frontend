@@ -9,6 +9,7 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
   const hasCredentials = {
     mikrotik: !!credentialsData.mikrotik.routerId,
     mpesa: !!(credentialsData.mpesa.consumerKey && credentialsData.mpesa.consumerSecret),
+    // STK readiness is a sub-status of M-Pesa, not a fourth integration
     mpesaStk: !!(
       credentialsData.mpesa.consumerKey &&
       credentialsData.mpesa.consumerSecret &&
@@ -18,7 +19,11 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
     africastalking: !!(credentialsData.africastalking.apiKey && credentialsData.africastalking.username)
   };
 
-  const credentialsCount = Object.values(hasCredentials).filter(Boolean).length;
+  const credentialsCount = [
+    hasCredentials.mikrotik,
+    hasCredentials.mpesa,
+    hasCredentials.africastalking,
+  ].filter(Boolean).length;
 
   return (
     <div className="space-y-6">
