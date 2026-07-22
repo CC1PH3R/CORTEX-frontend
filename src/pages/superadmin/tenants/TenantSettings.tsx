@@ -42,6 +42,7 @@ const TenantSettings = () => {
   const [showSecrets, setShowSecrets] = useState({
     mpesaConsumerKey: false,
     mpesaConsumerSecret: false,
+    mpesaPasskey: false,
     atApiKey: false
   });
 
@@ -51,7 +52,8 @@ const TenantSettings = () => {
       env: 'https://sandbox.safaricom.co.ke',
       consumerKey: '',
       consumerSecret: '',
-      shortcode: ''
+      shortcode: '',
+      passkey: ''
     },
     africastalking: {
       apiKey: '',
@@ -84,17 +86,25 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
     if (credentialsDirtyRef.current) return;
     const data = credentialsQuery.data as {
       mikrotik?: { routerId: string };
-      mpesa?: { env: string; consumerKey: string; consumerSecret: string; shortcode: string };
+      mpesa?: {
+        env: string;
+        consumerKey: string;
+        consumerSecret: string;
+        shortcode: string;
+        passkey?: string;
+      };
       africastalking?: { apiKey: string; username: string; senderId: string };
+      stkReady?: boolean;
     } | null | undefined;
     if (!data) return;
     setCredentialsData({
       mikrotik: data.mikrotik || { routerId: '' },
-      mpesa: data.mpesa || {
-        env: 'https://sandbox.safaricom.co.ke',
-        consumerKey: '',
-        consumerSecret: '',
-        shortcode: ''
+      mpesa: {
+        env: data.mpesa?.env || 'https://sandbox.safaricom.co.ke',
+        consumerKey: data.mpesa?.consumerKey || '',
+        consumerSecret: data.mpesa?.consumerSecret || '',
+        shortcode: data.mpesa?.shortcode || '',
+        passkey: data.mpesa?.passkey || ''
       },
       africastalking: data.africastalking || {
         apiKey: '',
@@ -338,7 +348,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
         <Card className="lg:col-span-5 h-full">
           <CardHeader
             title="M-Pesa Payment Gateway"
-            subtitle="Configure M-Pesa integration"
+            subtitle="C2B (PPPoE) needs key/secret/shortcode. Hotspot STK also needs the Lipa Na M-Pesa passkey."
             icon={<Smartphone size={18} className="text-green-600 dark:text-green-400" />}
           actions={
             testResults.mpesa && (
@@ -420,6 +430,32 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
                 onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
                 placeholder="e.g., 174379"
               />
+            </FormField>
+
+            {/* Passkey (STK) */}
+            <FormField
+              label="Lipa Na M-Pesa Passkey"
+              helperText="Required for hotspot STK Push. Leave blank when saving to keep the current value."
+            >
+              <div className="relative">
+                <Input
+                  type={showSecrets.mpesaPasskey ? 'text' : 'password'}
+                  value={credentialsData.mpesa.passkey}
+                  onChange={(e) => handleChange('mpesa', 'passkey', e.target.value)}
+                  placeholder="Enter Lipa Na M-Pesa Online passkey"
+                  className="pr-10"
+                  autoComplete="new-password"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('mpesaPasskey')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.mpesaPasskey ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
             </FormField>
 
             <div className="flex flex-wrap gap-3">

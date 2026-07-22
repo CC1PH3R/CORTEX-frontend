@@ -304,6 +304,7 @@ export interface MpesaCredentials {
   consumerKey: string;
   consumerSecret: string;
   shortcode?: string;
+  passkey?: string;
 }
 
 export interface AfricasTalkingCredentials {

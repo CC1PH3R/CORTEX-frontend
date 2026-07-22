@@ -15,6 +15,7 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
   const [showSecrets, setShowSecrets] = useState({
     mpesaConsumerKey: false,
     mpesaConsumerSecret: false,
+    mpesaPasskey: false,
     atApiKey: false
   });
 
@@ -140,6 +141,31 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
                 onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
                 placeholder="e.g., 174379"
               />
+            </FormField>
+
+            <FormField
+              label="Lipa Na M-Pesa Passkey"
+              helperText="Optional for PPPoE C2B. Required later for hotspot STK Push."
+            >
+              <div className="relative">
+                <Input
+                  type={showSecrets.mpesaPasskey ? 'text' : 'password'}
+                  value={data.mpesa.passkey || ''}
+                  onChange={(e) => handleChange('mpesa', 'passkey', e.target.value)}
+                  placeholder="Enter Lipa Na M-Pesa Online passkey"
+                  className="pr-10"
+                  autoComplete="new-password"
+                />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => toggleSecret('mpesaPasskey')}
+                  className="absolute inset-y-0 right-0 px-3"
+                  aria-label="Toggle visibility"
+                >
+                  {showSecrets.mpesaPasskey ? <EyeOff size={18} /> : <Eye size={18} />}
+                </Button>
+              </div>
             </FormField>
         </div>
         </CardBody>
