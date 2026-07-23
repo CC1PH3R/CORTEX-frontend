@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react';
+import {
+  fetchHotspotTenant,
+  HotspotCustomerApiError,
+  type HotspotTenantBranding,
+} from '../../services/hotspotCustomer.service';
+import {
+  DEFAULT_PORTAL_PRIMARY,
+  sanitizePortalPrimaryColor,
+} from '../../utils/portalBrand';
+
+type TenantState =
+  | { status: 'loading' }
+  | { status: 'ok'; data: HotspotTenantBranding }
+  | { status: 'error'; message: string };
+
+interface HotspotPortalProps {
+  subdomain: string;
+}
+
+/**
+ * Phase 3 customer portal shell.
+ * M0: host bifurcate + branding API + CSS vars. Purchase / packages land in later milestones.
+ */
+export default function HotspotPortal({
+  subdomain,
+}: HotspotPortalProps): React.JSX.Element {
+  const [tenant, setTenant] = useState<TenantState>({ status: 'loading' });
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+
+    (async () => {
+      try {
+        const data = await fetchHotspotTenant(controller.signal);
+        if (cancelled) return;
+
+        if (data.subdomain !== subdomain) {
+          setTenant({
+            status: 'error',
+            message: `Tenant mismatch (API returned ${data.subdomain})`,
+          });
+          return;
+        }
+
+        setTenant({ status: 'ok', data });
+      } catch (err) {
+        if (cancelled || (err instanceof DOMException && err.name === 'AbortError')) {
+          return;
+        }
+        const message =
+          err instanceof HotspotCustomerApiError
+            ? err.message
+            : err instanceof Error
+              ? err.message
+              : 'Network error';
+        setTenant({ status: 'error', message });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [subdomain]);
+
+  const branding = tenant.status === 'ok' ? tenant.data : null;
+  const showBranding = branding?.portalShowBranding !== false;
+  const primaryColor = showBranding
+    ? sanitizePortalPrimaryColor(branding?.portalPrimaryColor)
+    : DEFAULT_PORTAL_PRIMARY;
+
+  const portalStyle = {
+    ['--portal-primary' as string]: primaryColor,
+  } as React.CSSProperties;
+
+  return (
+    <div
+      className="min-h-dvh flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]"
+      style={portalStyle}
+    >
+      <header className="w-full border-b border-black/5 dark:border-white/10">
+        <div className="mx-auto max-w-lg px-6 py-5 flex items-center gap-3">
+          {showBranding && branding?.portalLogoUrl ? (
+            <img
+              src={branding.portalLogoUrl}
+              alt=""
+              className="h-9 w-9 rounded-md object-contain bg-white/80"
+            />
+          ) : (
+            <span
+              className="h-9 w-9 rounded-md shrink-0"
+              style={{ backgroundColor: 'var(--portal-primary)' }}
+              aria-hidden
+            />
+          )}
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-wide opacity-60">Wi‑Fi access</p>
+            <h1 className="text-lg font-semibold truncate leading-tight">
+              {tenant.status === 'ok'
+                ? branding!.displayName
+                : tenant.status === 'loading'
+                  ? 'Loading…'
+                  : subdomain}
+            </h1>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 mx-auto w-full max-w-lg px-6 py-8 flex flex-col gap-6">
+        {tenant.status === 'loading' && (
+          <p className="text-sm opacity-70">Loading portal…</p>
+        )}
+
+        {tenant.status === 'error' && (
+          <div
+            className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm"
+            role="alert"
+          >
+            <p className="font-medium text-red-700 dark:text-red-400">
+              Portal unavailable
+            </p>
+            <p className="mt-1 opacity-80">{tenant.message}</p>
+          </div>
+        )}
+
+        {tenant.status === 'ok' && (
+          <>
+            {branding!.hotspotDescription ? (
+              <p className="text-sm opacity-80 leading-relaxed">
+                {branding!.hotspotDescription}
+              </p>
+            ) : (
+              <p className="text-sm opacity-70">
+                Choose a package to get online. Purchase flow ships in the next milestones.
+              </p>
+            )}
+
+            {/* M2: package grid mounts here */}
+            <section
+              aria-label="Packages"
+              className="rounded-xl border border-dashed border-black/15 dark:border-white/15 px-4 py-10 text-center text-sm opacity-60"
+            >
+              Packages will appear here
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer className="mx-auto w-full max-w-lg px-6 pb-8 text-center text-xs opacity-40">
+        Powered by Cortex
+      </footer>
+    </div>
+  );
+}

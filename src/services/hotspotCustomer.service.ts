@@ -1,0 +1,79 @@
+/**
+ * Public customer hotspot API client.
+ *
+ * Uses absolute VITE_API_URL (not the Vite /v1 proxy) so the browser always
+ * sends Origin — required for publicSubdomainMiddleware tenant resolution.
+ * credentials: 'omit' — portals must never receive admin refresh cookies.
+ */
+
+export interface HotspotTenantBranding {
+  subdomain: string;
+  displayName: string;
+  portalPrimaryColor: string;
+  portalLogoUrl: string | null;
+  portalShowBranding: boolean;
+  hotspotDescription: string | null;
+}
+
+export interface HotspotApiErrorBody {
+  success?: boolean;
+  error?: string;
+}
+
+export class HotspotCustomerApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'HotspotCustomerApiError';
+    this.status = status;
+  }
+}
+
+/** Always absolute so browsers send Origin (required for public tenant resolve). */
+export function customerApiBaseUrl(): string {
+  const base =
+    (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:5000/v1';
+  return base.replace(/\/$/, '');
+}
+
+async function customerFetch<T>(
+  path: string,
+  init: RequestInit = {},
+  signal?: AbortSignal
+): Promise<T> {
+  const url = `${customerApiBaseUrl()}${path.startsWith('/') ? path : `/${path}`}`;
+
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      Accept: 'application/json',
+      ...(init.headers || {}),
+    },
+    credentials: 'omit',
+    signal,
+  });
+
+  const body = (await res.json().catch(() => null)) as
+    | ({ success?: boolean; data?: T; error?: string } & HotspotApiErrorBody)
+    | null;
+
+  if (!res.ok || !body?.success || body.data === undefined) {
+    throw new HotspotCustomerApiError(
+      body?.error || `Request failed (${res.status})`,
+      res.status
+    );
+  }
+
+  return body.data;
+}
+
+/**
+ * GET /v1/customer/hotspot/tenant
+ * Branding for the Origin-resolved ACTIVE tenant.
+ */
+export async function fetchHotspotTenant(
+  signal?: AbortSignal
+): Promise<HotspotTenantBranding> {
+  return customerFetch<HotspotTenantBranding>('/customer/hotspot/tenant', { method: 'GET' }, signal);
+}
