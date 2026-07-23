@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   fetchHotspotTenant,
   HotspotCustomerApiError,
@@ -8,6 +8,8 @@ import {
   DEFAULT_PORTAL_PRIMARY,
   sanitizePortalPrimaryColor,
 } from '../../utils/portalBrand';
+import { parseCaptivePortalParams } from '../../utils/captivePortalParams';
+import CaptiveSessionRequired from './components/CaptiveSessionRequired';
 
 type TenantState =
   | { status: 'loading' }
@@ -20,12 +22,18 @@ interface HotspotPortalProps {
 
 /**
  * Phase 3 customer portal shell.
- * M0: host bifurcate + branding API + CSS vars. Purchase / packages land in later milestones.
+ * M0: branding API + CSS vars.
+ * M1: captive params + CaptiveSessionRequired + canPurchase gate.
  */
 export default function HotspotPortal({
   subdomain,
 }: HotspotPortalProps): React.JSX.Element {
   const [tenant, setTenant] = useState<TenantState>({ status: 'loading' });
+
+  const captive = useMemo(
+    () => parseCaptivePortalParams(window.location.search),
+    []
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -133,17 +141,27 @@ export default function HotspotPortal({
               </p>
             ) : (
               <p className="text-sm opacity-70">
-                Choose a package to get online. Purchase flow ships in the next milestones.
+                Choose a package to get online after connecting to this Wi‑Fi.
               </p>
             )}
 
-            {/* M2: package grid mounts here */}
-            <section
-              aria-label="Packages"
-              className="rounded-xl border border-dashed border-black/15 dark:border-white/15 px-4 py-10 text-center text-sm opacity-60"
-            >
-              Packages will appear here
-            </section>
+            {!captive.canPurchase && <CaptiveSessionRequired />}
+
+            {captive.canPurchase && (
+              <>
+                <p className="text-xs font-mono opacity-50 truncate" title={captive.mac ?? undefined}>
+                  Device {captive.mac}
+                </p>
+
+                {/* M2: package grid mounts here — gated on canPurchase */}
+                <section
+                  aria-label="Packages"
+                  className="rounded-xl border border-dashed border-black/15 dark:border-white/15 px-4 py-10 text-center text-sm opacity-60"
+                >
+                  Packages will appear here
+                </section>
+              </>
+            )}
           </>
         )}
       </main>
