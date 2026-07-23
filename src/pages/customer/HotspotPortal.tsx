@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   fetchHotspotTenant,
   HotspotCustomerApiError,
+  type HotspotPackage,
+  type HotspotPurchaseResult,
   type HotspotTenantBranding,
 } from '../../services/hotspotCustomer.service';
 import {
@@ -11,11 +13,15 @@ import {
 import { parseCaptivePortalParams } from '../../utils/captivePortalParams';
 import CaptiveSessionRequired from './components/CaptiveSessionRequired';
 import PackageGrid from './components/PackageGrid';
+import PurchaseModal from './components/PurchaseModal';
+import STKPushWaiting from './components/STKPushWaiting';
 
 type TenantState =
   | { status: 'loading' }
   | { status: 'ok'; data: HotspotTenantBranding }
   | { status: 'error'; message: string };
+
+type FlowStep = 'select' | 'waiting';
 
 interface HotspotPortalProps {
   subdomain: string;
@@ -23,14 +29,16 @@ interface HotspotPortalProps {
 
 /**
  * Phase 3 customer portal shell.
- * M0: branding API + CSS vars.
- * M1: captive params + CaptiveSessionRequired + canPurchase gate.
- * M2: package grid (GET packages).
+ * M0–M2: branding, captive gate, packages.
+ * M3: PurchaseModal → STK waiting handoff.
  */
 export default function HotspotPortal({
   subdomain,
 }: HotspotPortalProps): React.JSX.Element {
   const [tenant, setTenant] = useState<TenantState>({ status: 'loading' });
+  const [step, setStep] = useState<FlowStep>('select');
+  const [selectedPackage, setSelectedPackage] = useState<HotspotPackage | null>(null);
+  const [purchase, setPurchase] = useState<HotspotPurchaseResult | null>(null);
 
   const captive = useMemo(
     () => parseCaptivePortalParams(window.location.search),
@@ -85,6 +93,17 @@ export default function HotspotPortal({
     ['--portal-primary' as string]: primaryColor,
   } as React.CSSProperties;
 
+  const handlePurchaseSuccess = (result: HotspotPurchaseResult) => {
+    setPurchase(result);
+    setSelectedPackage(null);
+    setStep('waiting');
+  };
+
+  const handleWaitingCancel = () => {
+    setPurchase(null);
+    setStep('select');
+  };
+
   return (
     <div
       className="min-h-dvh flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]"
@@ -137,28 +156,39 @@ export default function HotspotPortal({
 
         {tenant.status === 'ok' && (
           <>
-            {branding!.hotspotDescription ? (
-              <p className="text-sm opacity-80 leading-relaxed">
-                {branding!.hotspotDescription}
-              </p>
-            ) : (
-              <p className="text-sm opacity-70">
-                Choose a package to get online after connecting to this Wi‑Fi.
-              </p>
+            {step === 'select' && (
+              <>
+                {branding!.hotspotDescription ? (
+                  <p className="text-sm opacity-80 leading-relaxed">
+                    {branding!.hotspotDescription}
+                  </p>
+                ) : (
+                  <p className="text-sm opacity-70">
+                    Choose a package to get online after connecting to this Wi‑Fi.
+                  </p>
+                )}
+
+                {!captive.canPurchase && <CaptiveSessionRequired />}
+
+                {captive.canPurchase && (
+                  <>
+                    <p
+                      className="text-xs font-mono opacity-50 truncate"
+                      title={captive.mac ?? undefined}
+                    >
+                      Device {captive.mac}
+                    </p>
+                    <PackageGrid
+                      selectedPackageId={selectedPackage?.id ?? null}
+                      onSelectPackage={setSelectedPackage}
+                    />
+                  </>
+                )}
+              </>
             )}
 
-            {!captive.canPurchase && <CaptiveSessionRequired />}
-
-            {captive.canPurchase && (
-              <>
-                <p
-                  className="text-xs font-mono opacity-50 truncate"
-                  title={captive.mac ?? undefined}
-                >
-                  Device {captive.mac}
-                </p>
-                <PackageGrid />
-              </>
+            {step === 'waiting' && purchase && (
+              <STKPushWaiting purchase={purchase} onCancel={handleWaitingCancel} />
             )}
           </>
         )}
@@ -167,6 +197,14 @@ export default function HotspotPortal({
       <footer className="mx-auto w-full max-w-lg px-6 pb-8 text-center text-xs opacity-40">
         Powered by Cortex
       </footer>
+
+      <PurchaseModal
+        isOpen={Boolean(selectedPackage) && captive.canPurchase}
+        pkg={selectedPackage}
+        macAddress={captive.mac}
+        onClose={() => setSelectedPackage(null)}
+        onSuccess={handlePurchaseSuccess}
+      />
     </div>
   );
 }

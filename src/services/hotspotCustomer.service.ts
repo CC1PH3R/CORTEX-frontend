@@ -105,3 +105,78 @@ export async function fetchHotspotPackages(
   );
   return Array.isArray(data.packages) ? data.packages : [];
 }
+
+/** Successful POST /customer/hotspot/purchase payload. */
+export interface HotspotPurchaseResult {
+  purchaseId: number;
+  status: 'PENDING' | 'CONNECTING' | 'SUCCESS' | 'FAILED';
+  checkoutRequestId: string | null;
+  amount: number;
+  currency: string;
+  phoneNumber: string;
+  macAddress: string;
+  customerMessage?: string;
+}
+
+export interface CreateHotspotPurchaseInput {
+  packageId: number;
+  phoneNumber: string;
+  macAddress: string;
+}
+
+/**
+ * Map API failures to short customer-facing copy.
+ * Prefer status-based messaging for 429/503; keep server text when useful.
+ */
+export function mapHotspotPurchaseError(err: unknown): string {
+  if (!(err instanceof HotspotCustomerApiError)) {
+    return err instanceof Error ? err.message : 'Purchase failed. Please try again.';
+  }
+
+  switch (err.status) {
+    case 400:
+      return err.message || 'Check your phone number and try again.';
+    case 404:
+      return 'That package is no longer available. Pick another plan.';
+    case 429:
+      return (
+        err.message ||
+        'Too many attempts. Please wait a moment and try again.'
+      );
+    case 503:
+      return (
+        err.message ||
+        'Payments aren’t set up for this network yet. Try again later.'
+      );
+    case 502:
+      return (
+        err.message ||
+        'Couldn’t start the payment prompt. If M-Pesa charged you, wait before retrying.'
+      );
+    default:
+      return err.message || `Purchase failed (${err.status}). Please try again.`;
+  }
+}
+
+/**
+ * POST /v1/customer/hotspot/purchase
+ * DB-first STK — requires captive macAddress.
+ */
+export async function createHotspotPurchase(
+  input: CreateHotspotPurchaseInput,
+  signal?: AbortSignal
+): Promise<HotspotPurchaseResult> {
+  return customerFetch<HotspotPurchaseResult>(
+    '/customer/hotspot/purchase',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        packageId: input.packageId,
+        phoneNumber: input.phoneNumber,
+        macAddress: input.macAddress,
+      }),
+    },
+    signal
+  );
+}
