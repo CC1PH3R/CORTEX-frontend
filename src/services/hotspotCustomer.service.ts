@@ -180,3 +180,53 @@ export async function createHotspotPurchase(
     signal
   );
 }
+
+/** DB-mapped poll status from GET /customer/hotspot/status (never calls Daraja). */
+export type HotspotPollStatus = 'PENDING' | 'CONNECTING' | 'SUCCESS' | 'FAILED';
+
+export interface HotspotPurchaseStatus {
+  purchaseId: number;
+  status: HotspotPollStatus;
+  dbStatus: string;
+  amount: number;
+  currency: string;
+  phoneNumber: string;
+  macAddress: string;
+  expiresAt: string | null;
+  activatedAt: string | null;
+  packageName: string;
+  duration: string;
+  /** Present when status === SUCCESS */
+  mac?: string;
+}
+
+export interface FetchHotspotPurchaseStatusInput {
+  purchaseId?: number;
+  checkoutRequestId?: string;
+}
+
+/**
+ * GET /v1/customer/hotspot/status
+ * Postgres-only — browser must never call Daraja.
+ */
+export async function fetchHotspotPurchaseStatus(
+  input: FetchHotspotPurchaseStatusInput,
+  signal?: AbortSignal
+): Promise<HotspotPurchaseStatus> {
+  const params = new URLSearchParams();
+  if (input.purchaseId != null) {
+    params.set('purchaseId', String(input.purchaseId));
+  }
+  if (input.checkoutRequestId) {
+    params.set('checkoutRequestId', input.checkoutRequestId);
+  }
+  const qs = params.toString();
+  if (!qs) {
+    throw new HotspotCustomerApiError('purchaseId or checkoutRequestId is required', 400);
+  }
+  return customerFetch<HotspotPurchaseStatus>(
+    `/customer/hotspot/status?${qs}`,
+    { method: 'GET' },
+    signal
+  );
+}

@@ -29,8 +29,8 @@ interface HotspotPortalProps {
 
 /**
  * Phase 3 customer portal shell.
- * M0–M2: branding, captive gate, packages.
- * M3: PurchaseModal → STK waiting handoff.
+ * M0–M3: branding, captive gate, packages, purchase modal.
+ * M4: STK waiting + DB status poll.
  */
 export default function HotspotPortal({
   subdomain,
@@ -99,7 +99,7 @@ export default function HotspotPortal({
     setStep('waiting');
   };
 
-  const handleWaitingCancel = () => {
+  const handleWaitingRetry = () => {
     setPurchase(null);
     setStep('select');
   };
@@ -188,7 +188,10 @@ export default function HotspotPortal({
             )}
 
             {step === 'waiting' && purchase && (
-              <STKPushWaiting purchase={purchase} onCancel={handleWaitingCancel} />
+              <STKPushWaiting
+                purchase={purchase}
+                onRetry={handleWaitingRetry}
+              />
             )}
           </>
         )}
