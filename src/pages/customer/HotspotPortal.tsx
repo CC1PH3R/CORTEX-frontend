@@ -10,6 +10,7 @@ import {
 } from '../../utils/portalBrand';
 import { parseCaptivePortalParams } from '../../utils/captivePortalParams';
 import CaptiveSessionRequired from './components/CaptiveSessionRequired';
+import PackageGrid from './components/PackageGrid';
 
 type TenantState =
   | { status: 'loading' }
@@ -24,6 +25,7 @@ interface HotspotPortalProps {
  * Phase 3 customer portal shell.
  * M0: branding API + CSS vars.
  * M1: captive params + CaptiveSessionRequired + canPurchase gate.
+ * M2: package grid (GET packages).
  */
 export default function HotspotPortal({
   subdomain,
@@ -149,17 +151,13 @@ export default function HotspotPortal({
 
             {captive.canPurchase && (
               <>
-                <p className="text-xs font-mono opacity-50 truncate" title={captive.mac ?? undefined}>
+                <p
+                  className="text-xs font-mono opacity-50 truncate"
+                  title={captive.mac ?? undefined}
+                >
                   Device {captive.mac}
                 </p>
-
-                {/* M2: package grid mounts here — gated on canPurchase */}
-                <section
-                  aria-label="Packages"
-                  className="rounded-xl border border-dashed border-black/15 dark:border-white/15 px-4 py-10 text-center text-sm opacity-60"
-                >
-                  Packages will appear here
-                </section>
+                <PackageGrid />
               </>
             )}
           </>

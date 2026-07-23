@@ -11,9 +11,10 @@ export default function CaptiveSessionRequired(): React.JSX.Element {
     >
       <p className="font-semibold text-amber-900 dark:text-amber-200">
         Captive session required
-      </p>  
+      </p>
       <p className="mt-1.5 leading-relaxed opacity-90 text-[var(--text-primary)]">
-        This network requires a captive session to access the internet. Please connect to this network’s Wi‑Fi first.
+        This network requires a captive session to access the internet. Please
+        connect to this network’s Wi‑Fi first.
       </p>
     </div>
   );

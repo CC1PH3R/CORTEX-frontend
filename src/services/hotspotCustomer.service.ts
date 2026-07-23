@@ -15,6 +15,19 @@ export interface HotspotTenantBranding {
   hotspotDescription: string | null;
 }
 
+/** Active sellable package from GET /customer/hotspot/packages. */
+export interface HotspotPackage {
+  id: number;
+  name: string;
+  description: string | null;
+  duration: number;
+  durationUnit: string;
+  durationLabel: string;
+  speed: string;
+  price: number;
+  currency: string;
+}
+
 export interface HotspotApiErrorBody {
   success?: boolean;
   error?: string;
@@ -76,4 +89,19 @@ export async function fetchHotspotTenant(
   signal?: AbortSignal
 ): Promise<HotspotTenantBranding> {
   return customerFetch<HotspotTenantBranding>('/customer/hotspot/tenant', { method: 'GET' }, signal);
+}
+
+/**
+ * GET /v1/customer/hotspot/packages
+ * Active packages for the Origin-resolved tenant (price ascending).
+ */
+export async function fetchHotspotPackages(
+  signal?: AbortSignal
+): Promise<HotspotPackage[]> {
+  const data = await customerFetch<{ packages: HotspotPackage[] }>(
+    '/customer/hotspot/packages',
+    { method: 'GET' },
+    signal
+  );
+  return Array.isArray(data.packages) ? data.packages : [];
 }
