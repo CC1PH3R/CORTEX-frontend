@@ -78,7 +78,7 @@ export default function PackageGrid({
           <p className="mt-1 opacity-80">{state.message}</p>
           <button
             type="button"
-            className="mt-3 text-sm font-medium underline underline-offset-2 opacity-90 hover:opacity-100"
+            className="mt-3 min-h-11 px-3 text-sm font-medium underline underline-offset-2 opacity-90 hover:opacity-100 touch-manipulation"
             onClick={() => void load()}
           >
             Try again

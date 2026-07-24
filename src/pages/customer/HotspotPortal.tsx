@@ -17,6 +17,7 @@ import ConnectingScreen from './components/ConnectingScreen';
 import PackageGrid from './components/PackageGrid';
 import PurchaseModal from './components/PurchaseModal';
 import STKPushWaiting from './components/STKPushWaiting';
+import TenantBranding from './components/TenantBranding';
 
 type TenantState =
   | { status: 'loading' }
@@ -30,9 +31,7 @@ interface HotspotPortalProps {
 }
 
 /**
- * Phase 3 customer portal shell.
- * M0–M4: branding, captive gate, packages, purchase, STK poll.
- * M5: MAC auto-login via captive link-login-only.
+ * New customer portal — captive purchase → STK poll → MAC auto-login.
  */
 export default function HotspotPortal({
   subdomain,
@@ -96,6 +95,8 @@ export default function HotspotPortal({
     ['--portal-primary' as string]: primaryColor,
   } as React.CSSProperties;
 
+  const purchaseLocked = step !== 'select';
+
   const handlePurchaseSuccess = (result: HotspotPurchaseResult) => {
     setPurchase(result);
     setSelectedPackage(null);
@@ -116,51 +117,29 @@ export default function HotspotPortal({
 
   return (
     <div
-      className="min-h-dvh flex flex-col bg-[var(--bg-page)] text-[var(--text-primary)]"
+      className="min-h-dvh flex flex-col overflow-x-hidden bg-[var(--bg-page)] text-[var(--text-primary)]"
       style={portalStyle}
     >
-      <header className="w-full border-b border-black/5 dark:border-white/10">
-        <div className="mx-auto max-w-lg px-6 py-5 flex items-center gap-3">
-          {showBranding && branding?.portalLogoUrl ? (
-            <img
-              src={branding.portalLogoUrl}
-              alt=""
-              className="h-9 w-9 rounded-md object-contain bg-white/80"
-            />
-          ) : (
-            <span
-              className="h-9 w-9 rounded-md shrink-0"
-              style={{ backgroundColor: 'var(--portal-primary)' }}
-              aria-hidden
-            />
-          )}
-          <div className="min-w-0">
-            <p className="text-xs uppercase tracking-wide opacity-60">Wi‑Fi access</p>
-            <h1 className="text-lg font-semibold truncate leading-tight">
-              {tenant.status === 'ok'
-                ? branding!.displayName
-                : tenant.status === 'loading'
-                  ? 'Loading…'
-                  : subdomain}
-            </h1>
-          </div>
-        </div>
-      </header>
+      <TenantBranding
+        branding={branding}
+        subdomain={subdomain}
+        loading={tenant.status === 'loading'}
+      />
 
-      <main className="flex-1 mx-auto w-full max-w-lg px-6 py-8 flex flex-col gap-6">
+      <main className="flex-1 mx-auto w-full max-w-lg px-5 sm:px-6 pb-[max(2rem,env(safe-area-inset-bottom))] flex flex-col gap-5">
         {tenant.status === 'loading' && (
-          <p className="text-sm opacity-70">Loading portal…</p>
+          <p className="text-sm opacity-70 text-center">Loading portal…</p>
         )}
 
         {tenant.status === 'error' && (
           <div
-            className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3 text-sm"
+            className="rounded-xl border border-red-500/30 bg-red-500/5 px-4 py-4 text-sm"
             role="alert"
           >
             <p className="font-medium text-red-700 dark:text-red-400">
               Portal unavailable
             </p>
-            <p className="mt-1 opacity-80">{tenant.message}</p>
+            <p className="mt-1.5 opacity-80 leading-relaxed">{tenant.message}</p>
           </div>
         )}
 
@@ -169,30 +148,24 @@ export default function HotspotPortal({
             {step === 'select' && (
               <>
                 {branding!.hotspotDescription ? (
-                  <p className="text-sm opacity-80 leading-relaxed">
+                  <p className="text-sm opacity-80 leading-relaxed text-center sm:text-left">
                     {branding!.hotspotDescription}
                   </p>
                 ) : (
-                  <p className="text-sm opacity-70">
-                    Choose a package to get online after connecting to this Wi‑Fi.
+                  <p className="text-sm opacity-70 text-center sm:text-left">
+                    Choose a package to get online.
                   </p>
                 )}
 
                 {!captive.canPurchase && <CaptiveSessionRequired />}
 
                 {captive.canPurchase && (
-                  <>
-                    <p
-                      className="text-xs font-mono opacity-50 truncate"
-                      title={captive.mac ?? undefined}
-                    >
-                      Device {captive.mac}
-                    </p>
-                    <PackageGrid
-                      selectedPackageId={selectedPackage?.id ?? null}
-                      onSelectPackage={setSelectedPackage}
-                    />
-                  </>
+                  <PackageGrid
+                    selectedPackageId={selectedPackage?.id ?? null}
+                    onSelectPackage={
+                      purchaseLocked ? undefined : setSelectedPackage
+                    }
+                  />
                 )}
               </>
             )}
@@ -217,12 +190,14 @@ export default function HotspotPortal({
         )}
       </main>
 
-      <footer className="mx-auto w-full max-w-lg px-6 pb-8 text-center text-xs opacity-40">
+      <footer className="mx-auto w-full max-w-lg px-5 sm:px-6 pb-6 text-center text-xs opacity-40">
         Powered by Cortex
       </footer>
 
       <PurchaseModal
-        isOpen={Boolean(selectedPackage) && captive.canPurchase}
+        isOpen={
+          Boolean(selectedPackage) && captive.canPurchase && step === 'select'
+        }
         pkg={selectedPackage}
         macAddress={captive.mac}
         onClose={() => setSelectedPackage(null)}

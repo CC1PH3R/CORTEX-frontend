@@ -30,7 +30,9 @@ export default function PackageCard({
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold text-base leading-snug truncate">{pkg.name}</h3>
+          <h3 className="font-semibold text-base sm:text-lg leading-snug break-words">
+            {pkg.name}
+          </h3>
           {pkg.description ? (
             <p className="mt-1 text-xs opacity-70 line-clamp-2">{pkg.description}</p>
           ) : null}
@@ -57,13 +59,13 @@ export default function PackageCard({
   );
 
   const className = [
-    'w-full text-left rounded-xl border px-4 py-4 transition-colors',
+    'w-full text-left rounded-2xl border px-4 py-5 sm:px-5 min-h-[5.5rem] transition-colors touch-manipulation',
     'bg-[var(--bg-page)]',
     selected
       ? 'border-[var(--portal-primary)] ring-2 ring-[var(--portal-primary)]/25'
       : 'border-black/10 dark:border-white/15',
     interactive
-      ? 'hover:border-[var(--portal-primary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-primary)]/40 cursor-pointer'
+      ? 'hover:border-[var(--portal-primary)]/60 active:bg-black/[0.02] dark:active:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--portal-primary)]/40 cursor-pointer'
       : '',
   ]
     .filter(Boolean)

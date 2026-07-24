@@ -42,6 +42,7 @@ export default function PurchaseModal({
 }: PurchaseModalProps): React.JSX.Element {
   const phoneId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const submittingRef = useRef(false);
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function PurchaseModal({
     setPhone('');
     setError(null);
     setSubmitting(false);
+    submittingRef.current = false;
     const t = window.setTimeout(() => inputRef.current?.focus(), 50);
     return () => window.clearTimeout(t);
   }, [isOpen, pkg?.id]);
@@ -61,6 +63,8 @@ export default function PurchaseModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (submittingRef.current) return;
 
     if (!pkg) {
       setError('No package selected.');
@@ -75,6 +79,7 @@ export default function PurchaseModal({
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
     try {
       const result = await createHotspotPurchase({
@@ -85,7 +90,7 @@ export default function PurchaseModal({
       onSuccess(result);
     } catch (err) {
       setError(mapHotspotPurchaseError(err));
-    } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -133,7 +138,7 @@ export default function PurchaseModal({
                 setPhone(e.target.value);
                 if (error) setError(null);
               }}
-              className="w-full rounded-lg border border-black/15 dark:border-white/20 bg-transparent px-3 py-2.5 text-base outline-none focus:ring-2 focus:ring-[var(--portal-primary)]/40 focus:border-[var(--portal-primary)] disabled:opacity-50"
+              className="w-full rounded-xl border border-black/15 dark:border-white/20 bg-transparent px-3 py-3.5 text-base outline-none focus:ring-2 focus:ring-[var(--portal-primary)]/40 focus:border-[var(--portal-primary)] disabled:opacity-50 touch-manipulation"
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${phoneId}-error` : undefined}
             />
@@ -157,14 +162,14 @@ export default function PurchaseModal({
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="flex-1 rounded-lg border border-black/15 dark:border-white/20 px-4 py-2.5 text-sm font-medium disabled:opacity-50"
+              className="flex-1 min-h-12 rounded-xl border border-black/15 dark:border-white/20 px-4 py-3 text-sm font-medium disabled:opacity-50 touch-manipulation"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!canSubmit}
-              className="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="flex-1 min-h-12 rounded-xl px-4 py-3 text-sm font-semibold text-white disabled:opacity-50 touch-manipulation"
               style={{ backgroundColor: 'var(--portal-primary)' }}
             >
               {submitting ? 'Sending…' : `Pay ${formatPrice(pkg.price, pkg.currency)}`}
