@@ -4,6 +4,7 @@ import {
   HotspotCustomerApiError,
   type HotspotPackage,
   type HotspotPurchaseResult,
+  type HotspotPurchaseStatus,
   type HotspotTenantBranding,
 } from '../../services/hotspotCustomer.service';
 import {
@@ -12,6 +13,7 @@ import {
 } from '../../utils/portalBrand';
 import { parseCaptivePortalParams } from '../../utils/captivePortalParams';
 import CaptiveSessionRequired from './components/CaptiveSessionRequired';
+import ConnectingScreen from './components/ConnectingScreen';
 import PackageGrid from './components/PackageGrid';
 import PurchaseModal from './components/PurchaseModal';
 import STKPushWaiting from './components/STKPushWaiting';
@@ -21,7 +23,7 @@ type TenantState =
   | { status: 'ok'; data: HotspotTenantBranding }
   | { status: 'error'; message: string };
 
-type FlowStep = 'select' | 'waiting';
+type FlowStep = 'select' | 'waiting' | 'connecting';
 
 interface HotspotPortalProps {
   subdomain: string;
@@ -29,8 +31,8 @@ interface HotspotPortalProps {
 
 /**
  * Phase 3 customer portal shell.
- * M0–M3: branding, captive gate, packages, purchase modal.
- * M4: STK waiting + DB status poll.
+ * M0–M4: branding, captive gate, packages, purchase, STK poll.
+ * M5: MAC auto-login via captive link-login-only.
  */
 export default function HotspotPortal({
   subdomain,
@@ -39,6 +41,7 @@ export default function HotspotPortal({
   const [step, setStep] = useState<FlowStep>('select');
   const [selectedPackage, setSelectedPackage] = useState<HotspotPackage | null>(null);
   const [purchase, setPurchase] = useState<HotspotPurchaseResult | null>(null);
+  const [paidStatus, setPaidStatus] = useState<HotspotPurchaseStatus | null>(null);
 
   const captive = useMemo(
     () => parseCaptivePortalParams(window.location.search),
@@ -96,12 +99,19 @@ export default function HotspotPortal({
   const handlePurchaseSuccess = (result: HotspotPurchaseResult) => {
     setPurchase(result);
     setSelectedPackage(null);
+    setPaidStatus(null);
     setStep('waiting');
   };
 
   const handleWaitingRetry = () => {
     setPurchase(null);
+    setPaidStatus(null);
     setStep('select');
+  };
+
+  const handlePollSuccess = (status: HotspotPurchaseStatus) => {
+    setPaidStatus(status);
+    setStep('connecting');
   };
 
   return (
@@ -191,6 +201,16 @@ export default function HotspotPortal({
               <STKPushWaiting
                 purchase={purchase}
                 onRetry={handleWaitingRetry}
+                onSuccess={handlePollSuccess}
+              />
+            )}
+
+            {step === 'connecting' && paidStatus && (
+              <ConnectingScreen
+                status={paidStatus}
+                linkLoginOnly={captive.linkLoginOnly}
+                mac={captive.mac}
+                linkOrig={captive.linkOrig}
               />
             )}
           </>
