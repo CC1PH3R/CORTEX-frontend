@@ -14,7 +14,7 @@ import { extractPortalSubdomain } from './utils/portalHost';
 import Login from './pages/Login';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
-import HotspotPhase1Shell from './pages/customer/HotspotPhase1Shell';
+import HotspotPortal from './pages/customer/HotspotPortal';
 
 // Admin pages
 import Dashboard from './pages/admin/Dashboard/Dashboard';
@@ -148,7 +148,7 @@ function App(): React.JSX.Element {
       <Analytics />
       <SpeedInsights />
       {portalSubdomain ? (
-        <HotspotPhase1Shell subdomain={portalSubdomain} />
+        <HotspotPortal subdomain={portalSubdomain} />
       ) : (
         <AdminApp />
       )}
