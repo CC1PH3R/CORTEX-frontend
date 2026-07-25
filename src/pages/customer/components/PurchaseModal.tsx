@@ -6,7 +6,7 @@ import {
   type HotspotPackage,
   type HotspotPurchaseResult,
 } from '../../../services/hotspotCustomer.service';
-import { isValidKenyanMsisdn } from '../../../utils/phoneKe';
+import { formatKenyanMsisdn, isValidKenyanMsisdn } from '../../../utils/phoneKe';
 
 interface PurchaseModalProps {
   isOpen: boolean;
@@ -15,6 +15,8 @@ interface PurchaseModalProps {
   onClose: () => void;
   onSuccess: (result: HotspotPurchaseResult) => void;
 }
+
+const LOCAL_MSISDN_MAX = 10;
 
 function formatPrice(price: number, currency: string): string {
   const code = (currency || 'KES').toUpperCase();
@@ -60,6 +62,12 @@ export default function PurchaseModal({
   const canSubmit =
     Boolean(pkg && macAddress && isValidKenyanMsisdn(phone) && !submitting);
 
+  const handlePhoneChange = (raw: string) => {
+    const digits = raw.replace(/\D/g, '').slice(0, LOCAL_MSISDN_MAX);
+    setPhone(digits);
+    if (error) setError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -74,8 +82,10 @@ export default function PurchaseModal({
       setError('Connect via this network’s Wi‑Fi first — device ID is missing.');
       return;
     }
-    if (!isValidKenyanMsisdn(phone)) {
-      setError('Enter a valid Kenyan number (e.g. 0712 345 678 or 0112 345 678).');
+
+    const normalized = formatKenyanMsisdn(phone);
+    if (!normalized) {
+      setError('Enter a valid 10-digit M-Pesa number (e.g. 07xxxxxxxx).');
       return;
     }
 
@@ -84,7 +94,7 @@ export default function PurchaseModal({
     try {
       const result = await createHotspotPurchase({
         packageId: pkg.id,
-        phoneNumber: phone.trim(),
+        phoneNumber: normalized,
         macAddress,
       });
       onSuccess(result);
@@ -129,21 +139,20 @@ export default function PurchaseModal({
               ref={inputRef}
               id={phoneId}
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               autoComplete="tel"
-              placeholder="0712 345 678 or 0112 345 678"
+              placeholder="07xxxxxxxx"
+              maxLength={LOCAL_MSISDN_MAX}
               value={phone}
               disabled={submitting || !macAddress}
-              onChange={(e) => {
-                setPhone(e.target.value);
-                if (error) setError(null);
-              }}
-              className="w-full rounded-xl border border-black/15 dark:border-white/20 bg-transparent px-3 py-3.5 text-base outline-none focus:ring-2 focus:ring-[var(--portal-primary)]/40 focus:border-[var(--portal-primary)] disabled:opacity-50 touch-manipulation"
+              onChange={(e) => handlePhoneChange(e.target.value)}
+              className="w-full rounded-xl border border-black/15 dark:border-white/20 bg-black/[0.04] dark:bg-white/[0.06] px-3 py-3.5 text-base tabular-nums outline-none placeholder:text-black/30 dark:placeholder:text-white/30 focus:ring-2 focus:ring-[var(--portal-primary)]/40 focus:border-[var(--portal-primary)] disabled:opacity-50 touch-manipulation"
               aria-invalid={Boolean(error)}
-              aria-describedby={error ? `${phoneId}-error` : undefined}
+              aria-describedby={error ? `${phoneId}-error` : `${phoneId}-hint`}
             />
-            <p className="mt-1.5 text-xs opacity-55">
-              You’ll get an STK prompt on this number — enter your M-Pesa PIN to pay.
+            <p id={`${phoneId}-hint`} className="mt-1.5 text-xs opacity-55">
+              10 digits · 07xxxxxxxx or 01xxxxxxxx. You’ll get an STK prompt — enter
+              your M-Pesa PIN to pay.
             </p>
           </div>
 

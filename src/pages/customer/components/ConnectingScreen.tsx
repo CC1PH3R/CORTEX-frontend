@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { HotspotPurchaseStatus } from '../../../services/hotspotCustomer.service';
+import { normalizeMacAddress } from '../../../utils/captivePortalParams';
 import {
   autoLoginToMikrotik,
   isHttpsToHttpLogin,
@@ -26,7 +27,11 @@ export default function ConnectingScreen({
   linkOrig,
 }: ConnectingScreenProps): React.JSX.Element {
   const attempted = useRef(false);
-  const deviceMac = (status.mac || status.macAddress || mac || '').trim().toUpperCase();
+  const deviceMac = useMemo(
+    () =>
+      normalizeMacAddress(status.mac || status.macAddress || mac) || null,
+    [status.mac, status.macAddress, mac]
+  );
   const canSubmit = Boolean(linkLoginOnly && deviceMac);
   const mixedContent = isHttpsToHttpLogin(linkLoginOnly);
 
@@ -118,7 +123,7 @@ export default function ConnectingScreen({
             automatically the next time it associates with this Wi‑Fi.
           </p>
         )}
-        <p className="font-mono opacity-50 truncate" title={deviceMac}>
+        <p className="font-mono opacity-50 truncate" title={deviceMac ?? undefined}>
           Device {deviceMac}
         </p>
       </div>

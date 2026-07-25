@@ -10,22 +10,39 @@ import { displayKenyanMsisdn } from '../../../utils/phoneKe';
 const POLL_INTERVAL_MS = 2000;
 const POLL_MAX_MS = 120_000;
 
-type UiPhase = HotspotPollStatus | 'TIMEOUT';
+type UiPhase = HotspotPollStatus | 'TIMEOUT' | 'UNREACHABLE';
 
 interface STKPushWaitingProps {
   purchase: HotspotPurchaseResult;
   /** Stop poll and return to package select. */
   onRetry: () => void;
   /**
-   * Fired once when poll reports SUCCESS (M5 auto-login handoff).
+   * Fired once when status is SUCCESS (M5 auto-login handoff).
    * Polling stops before this runs.
    */
   onSuccess?: (status: HotspotPurchaseStatus) => void;
 }
 
+function statusFromPurchase(purchase: HotspotPurchaseResult): HotspotPurchaseStatus {
+  return {
+    purchaseId: purchase.purchaseId,
+    status: 'SUCCESS',
+    dbStatus: 'ACTIVE',
+    amount: purchase.amount,
+    currency: purchase.currency,
+    phoneNumber: purchase.phoneNumber,
+    macAddress: purchase.macAddress,
+    expiresAt: null,
+    activatedAt: null,
+    packageName: '',
+    duration: '',
+    mac: purchase.macAddress,
+  };
+}
+
 /**
  * Post-purchase waiting + DB status poll.
- * PENDING → CONNECTING → SUCCESS | FAILED | TIMEOUT.
+ * PENDING → CONNECTING → SUCCESS | FAILED | TIMEOUT | UNREACHABLE.
  * Never calls Daraja from the browser.
  */
 export default function STKPushWaiting({
@@ -48,6 +65,7 @@ export default function STKPushWaiting({
     let cancelled = false;
     const startedAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let sawSuccessfulPoll = false;
     const controller = new AbortController();
     successNotified.current = false;
 
@@ -55,21 +73,50 @@ export default function STKPushWaiting({
       timer = setTimeout(fn, POLL_INTERVAL_MS);
     };
 
+    const notifySuccess = (status: HotspotPurchaseStatus) => {
+      if (successNotified.current) return;
+      successNotified.current = true;
+      onSuccessRef.current?.(status);
+    };
+
     const finish = (next: UiPhase, status?: HotspotPurchaseStatus) => {
       if (cancelled) return;
       setPhase(next);
       if (status) setLatest(status);
-      if (next === 'SUCCESS' && status && !successNotified.current) {
-        successNotified.current = true;
-        onSuccessRef.current?.(status);
+      if (next === 'SUCCESS' && status) {
+        notifySuccess(status);
       }
     };
+
+    const handOffAlreadySuccess = async () => {
+      try {
+        const status = await fetchHotspotPurchaseStatus(
+          { purchaseId: purchase.purchaseId },
+          controller.signal
+        );
+        if (cancelled) return;
+        finish('SUCCESS', status);
+      } catch {
+        if (cancelled) return;
+        finish('SUCCESS', statusFromPurchase(purchase));
+      }
+    };
+
+    if (purchase.status === 'SUCCESS') {
+      void handOffAlreadySuccess();
+      return () => {
+        cancelled = true;
+        controller.abort();
+      };
+    }
 
     const tick = async () => {
       if (cancelled) return;
 
       if (Date.now() - startedAt >= POLL_MAX_MS) {
-        finish('TIMEOUT');
+        // Distinguish: we talked to the API (payment may still be pending)
+        // vs never reached status (do not claim "payment timed out").
+        finish(sawSuccessfulPoll ? 'TIMEOUT' : 'UNREACHABLE');
         return;
       }
 
@@ -80,6 +127,7 @@ export default function STKPushWaiting({
         );
         if (cancelled) return;
 
+        sawSuccessfulPoll = true;
         setLatest(status);
 
         if (status.status === 'SUCCESS' || status.status === 'FAILED') {
@@ -101,9 +149,8 @@ export default function STKPushWaiting({
         if (cancelled || (err instanceof DOMException && err.name === 'AbortError')) {
           return;
         }
-        // Transient network/API errors: keep polling until cap
         if (Date.now() - startedAt >= POLL_MAX_MS) {
-          finish('TIMEOUT');
+          finish(sawSuccessfulPoll ? 'TIMEOUT' : 'UNREACHABLE');
           return;
         }
         schedule(() => {
@@ -119,9 +166,13 @@ export default function STKPushWaiting({
       controller.abort();
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, [purchase.purchaseId]);
+  }, [purchase.purchaseId, purchase.status, purchase.amount, purchase.currency, purchase.phoneNumber, purchase.macAddress]);
 
-  const isTerminal = phase === 'SUCCESS' || phase === 'FAILED' || phase === 'TIMEOUT';
+  const isTerminal =
+    phase === 'SUCCESS' ||
+    phase === 'FAILED' ||
+    phase === 'TIMEOUT' ||
+    phase === 'UNREACHABLE';
   const isWaiting = phase === 'PENDING' || phase === 'CONNECTING';
 
   return (
@@ -179,15 +230,21 @@ export default function STKPushWaiting({
         </div>
       )}
 
-      {(phase === 'FAILED' || phase === 'TIMEOUT') && (
+      {(phase === 'FAILED' || phase === 'TIMEOUT' || phase === 'UNREACHABLE') && (
         <div role="alert">
           <h2 className="text-lg font-semibold text-red-700 dark:text-red-400">
-            {phase === 'TIMEOUT' ? 'Payment timed out' : 'Payment didn’t complete'}
+            {phase === 'UNREACHABLE'
+              ? 'Can’t reach payment status'
+              : phase === 'TIMEOUT'
+                ? 'Payment timed out'
+                : 'Payment didn’t complete'}
           </h2>
           <p className="mt-2 text-sm opacity-75 leading-relaxed">
-            {phase === 'TIMEOUT'
-              ? 'We didn’t see a confirmed payment in time. If you were charged, wait a minute and try again — or pick a package once more.'
-              : 'The M-Pesa prompt was cancelled or failed. You can try again with the same or another package.'}
+            {phase === 'UNREACHABLE'
+              ? 'We couldn’t confirm status with the server. If you already entered your M-Pesa PIN, wait a minute and try again — do not pay twice.'
+              : phase === 'TIMEOUT'
+                ? 'We didn’t see a confirmed payment in time. If you were charged, wait a minute and try again — or pick a package once more.'
+                : 'The M-Pesa prompt was cancelled or failed. You can try again with the same or another package.'}
           </p>
         </div>
       )}
@@ -221,7 +278,7 @@ export default function STKPushWaiting({
         </button>
       )}
 
-      {(phase === 'FAILED' || phase === 'TIMEOUT') && (
+      {(phase === 'FAILED' || phase === 'TIMEOUT' || phase === 'UNREACHABLE') && (
         <button
           type="button"
           onClick={onRetry}

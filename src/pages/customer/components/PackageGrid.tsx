@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   fetchHotspotPackages,
   HotspotCustomerApiError,
@@ -22,15 +22,20 @@ export default function PackageGrid({
   onSelectPackage,
 }: PackageGridProps): React.JSX.Element {
   const [state, setState] = useState<PackagesState>({ status: 'loading' });
+  const abortRef = useRef<AbortController | null>(null);
 
-  const load = useCallback(async (signal?: AbortSignal) => {
+  const load = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setState({ status: 'loading' });
     try {
-      const packages = await fetchHotspotPackages(signal);
-      if (signal?.aborted) return;
+      const packages = await fetchHotspotPackages(controller.signal);
+      if (controller.signal.aborted) return;
       setState({ status: 'ok', packages });
     } catch (err) {
-      if (signal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
+      if (controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
         return;
       }
       const message =
@@ -44,9 +49,10 @@ export default function PackageGrid({
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
+    void load();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [load]);
 
   if (state.status === 'loading') {
