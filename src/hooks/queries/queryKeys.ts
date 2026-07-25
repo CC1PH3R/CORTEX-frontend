@@ -1,3 +1,5 @@
+import type { ListHotspotPurchasesFilters } from '@/services/admin/hotspot.service';
+
 export const queryKeys = {
   clients: {
     all: ['clients'] as const,
@@ -6,6 +8,13 @@ export const queryKeys = {
   packages: {
     all: ['packages'] as const,
     detail: (id: number) => ['packages', id] as const,
+  },
+  hotspot: {
+    all: ['hotspot'] as const,
+    packages: (includeInactive: boolean) =>
+      ['hotspot', 'packages', { includeInactive }] as const,
+    purchases: (filters: ListHotspotPurchasesFilters) =>
+      ['hotspot', 'purchases', filters] as const,
   },
   transactions: {
     all: ['transactions'] as const,

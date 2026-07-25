@@ -27,6 +27,8 @@ import Mikrotik from './pages/admin/mikrotik/Mikrotik';
 import SMS from './pages/admin/sms/SMS';
 import BulkSMS from './pages/admin/sms/BulkSMS';
 import CreditLedger from './pages/admin/creditLedger/CreditLedger';
+import HotspotPackages from './pages/admin/hotspot/HotspotPackages';
+import HotspotPurchases from './pages/admin/hotspot/HotspotPurchases';
 import Account from './pages/admin/account/Account';
 import ActivityLogs from './pages/admin/activityLogs/ActivityLogs';
 
@@ -69,6 +71,8 @@ function AdminApp(): React.JSX.Element {
                       <Route path="/sms" element={<SMS />} />
                       <Route path="/sms/bulk" element={<BulkSMS />} />
                       <Route path="/credit-ledger" element={<CreditLedger />} />
+                      <Route path="/hotspot/packages" element={<HotspotPackages />} />
+                      <Route path="/hotspot/purchases" element={<HotspotPurchases />} />
                       <Route path="/activity-logs" element={<ActivityLogs />} />
                       <Route path="/account" element={<Account />} />
 
