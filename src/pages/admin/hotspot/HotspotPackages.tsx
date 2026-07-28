@@ -1,12 +1,42 @@
-import { Wifi } from 'lucide-react';
-import { PageHeader, StatCard } from '@/components/ui';
-import { useHotspotPackagesQuery } from '@/hooks/queries';
+import { useState } from 'react';
+import { Plus, Wifi } from 'lucide-react';
+import { Button, PageHeader, StatCard } from '@/components/ui';
+import { useHotspotPackagesQuery, useInvalidateHotspot } from '@/hooks/queries';
+import useModal from '@/hooks/useModal';
+import type { HotspotAdminPackage } from '@/services/admin/hotspot.service';
+import HotspotPackageForm from './components/HotspotPackageForm';
+import HotspotPackagesTable from './components/HotspotPackagesTable';
 
 export default function HotspotPackages(): React.JSX.Element {
-  const { data: packages = [], isLoading, isError, error, refetch, isFetching } =
+  const [selectedPackage, setSelectedPackage] = useState<HotspotAdminPackage | null>(null);
+  const formModal = useModal();
+
+  const { data: packages = [], isLoading, isError, error, refetch } =
     useHotspotPackagesQuery(true);
+  const invalidateHotspot = useInvalidateHotspot();
 
   const activeCount = packages.filter((p) => p.isActive).length;
+
+  const handleCreateClick = () => {
+    setSelectedPackage(null);
+    formModal.open();
+  };
+
+  const handleEditClick = (pkg: HotspotAdminPackage) => {
+    setSelectedPackage(pkg);
+    formModal.open();
+  };
+
+  const handleFormSuccess = () => {
+    invalidateHotspot();
+    formModal.close();
+    setSelectedPackage(null);
+  };
+
+  const handleFormClose = () => {
+    formModal.close();
+    setSelectedPackage(null);
+  };
 
   return (
     <div className="space-y-6">
@@ -15,14 +45,33 @@ export default function HotspotPackages(): React.JSX.Element {
         subtitle="Plans sold on the captive portal (separate from PPPoE packages)"
         color="amber"
         icon={<Wifi size={20} />}
+        actions={
+          <Button variant="success" onClick={handleCreateClick}>
+            <Plus size={18} />
+            Create package
+          </Button>
+        }
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-        <StatCard label="Total plans" value={isLoading ? '…' : packages.length} />
-        <StatCard label="Active" value={isLoading ? '…' : activeCount} />
+        <StatCard
+          label="Total plans"
+          value={isLoading ? '…' : packages.length}
+          subLabel="Active + disabled"
+          color="amber"
+          icon={<Wifi className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Active"
+          value={isLoading ? '…' : activeCount}
+          subLabel="Visible on portal"
+          color="green"
+        />
         <StatCard
           label="Disabled"
           value={isLoading ? '…' : packages.length - activeCount}
+          subLabel="Hidden from sale"
+          color="gray"
         />
       </div>
 
@@ -48,21 +97,19 @@ export default function HotspotPackages(): React.JSX.Element {
       )}
 
       {!isError && (
-        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 px-5 py-10 text-center">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-            {isLoading || isFetching
-              ? 'Connecting to hotspot package API…'
-              : packages.length === 0
-                ? 'No hotspot packages yet'
-                : `${packages.length} package${packages.length === 1 ? '' : 's'} loaded from API`}
-          </p>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-            Create, edit, and soft-disable plans land in the next milestone. PPPoE
-            packages under <span className="font-medium">Packages</span> are
-            unchanged.
-          </p>
-        </div>
+        <HotspotPackagesTable
+          packages={packages}
+          loading={isLoading}
+          onEdit={handleEditClick}
+        />
       )}
+
+      <HotspotPackageForm
+        isOpen={formModal.isOpen}
+        pkg={selectedPackage}
+        onClose={handleFormClose}
+        onSuccess={handleFormSuccess}
+      />
     </div>
   );
 }
