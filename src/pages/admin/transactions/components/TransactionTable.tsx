@@ -27,6 +27,7 @@ export type TransactionRow = {
   phone: string | null;
   name: string;
   status: 'COMPLETED' | 'APPLIED_TO_CREDIT' | 'PENDING' | 'STUCK' | string;
+  paymentType?: 'PPPOE_SUBSCRIPTION' | 'HOTSPOT' | string | null;
   corrections?: unknown[];
 };
 
@@ -87,6 +88,17 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
     { key: 'phone', label: 'Phone', className: 'whitespace-nowrap text-gray-600 dark:text-slate-400', render: (txn) => txn.phone || 'N/A' },
     { key: 'name', label: 'Name', className: 'whitespace-nowrap' },
     {
+      key: 'paymentType',
+      label: 'Type',
+      className: 'whitespace-nowrap',
+      render: (txn) =>
+        txn.paymentType === 'HOTSPOT' ? (
+          <Badge variant="info">Hotspot</Badge>
+        ) : (
+          <Badge variant="default">PPPoE</Badge>
+        ),
+    },
+    {
       key: 'status',
       label: 'Status',
       sortable: true,
@@ -103,7 +115,7 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
       className: 'whitespace-nowrap',
       render: (txn) => (
         <div className="flex items-center gap-2">
-          {txn.status === 'STUCK' && (
+          {txn.status === 'STUCK' && txn.paymentType !== 'HOTSPOT' && (
             <Button size="sm" variant="primary" onClick={() => onFixPayment?.(txn)}>
               <Wrench size={14} />
               Fix
@@ -161,8 +173,8 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
         data={tabFiltered}
         loading={Boolean(loading)}
         searchable
-        searchFields={['mpesaCode', 'phone', 'billRefNumber', 'correctedBillRefNumber', 'name', 'status']}
-        searchPlaceholder="Search by M-Pesa code, phone, bill ref, name or status..."
+        searchFields={['mpesaCode', 'phone', 'billRefNumber', 'correctedBillRefNumber', 'name', 'status', 'paymentType']}
+        searchPlaceholder="Search by M-Pesa code, phone, bill ref, name, status or type..."
         pageSize={ITEMS_PER_PAGE}
         initialSort={{ key: 'createdAt', direction: 'desc' }}
         emptyState={(

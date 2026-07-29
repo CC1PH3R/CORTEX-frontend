@@ -185,15 +185,6 @@ const HotspotAdminService = {
       offset: data.offset ?? filters.offset ?? 0,
     };
   },
-
-  requeueAuthorize: async (purchaseId: number): Promise<unknown> => {
-    const response = await api.post(
-      `/admin/hotspot/purchases/${purchaseId}/requeue-authorize`,
-      {},
-      { headers: authHeaders() }
-    );
-    return assertSuccess(response.data, 'Failed to re-queue authorize');
-  },
 };
 
 export default HotspotAdminService;
