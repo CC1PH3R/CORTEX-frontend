@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Edit2, Wifi } from 'lucide-react';
+import { Edit2, Power, PowerOff, Wifi } from 'lucide-react';
 import { Badge, Button, EmptyState, SearchInput } from '@/components/ui';
 import { Pagination, SkeletonTableRows, TableHeaderCell } from '@/components/ui/Table';
 import usePagination from '@/hooks/usePagination';
@@ -11,7 +11,10 @@ import type { HotspotAdminPackage } from '@/services/admin/hotspot.service';
 interface HotspotPackagesTableProps {
   packages: HotspotAdminPackage[];
   loading: boolean;
+  actionLoadingId: number | null;
   onEdit: (pkg: HotspotAdminPackage) => void;
+  onDisable: (pkg: HotspotAdminPackage) => void;
+  onReactivate: (pkg: HotspotAdminPackage) => void;
 }
 
 function formatDuration(pkg: HotspotAdminPackage): string {
@@ -31,7 +34,10 @@ function formatDuration(pkg: HotspotAdminPackage): string {
 export default function HotspotPackagesTable({
   packages,
   loading,
+  actionLoadingId,
   onEdit,
+  onDisable,
+  onReactivate,
 }: HotspotPackagesTableProps): React.JSX.Element {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
 
@@ -175,54 +181,89 @@ export default function HotspotPackagesTable({
                 </td>
               </tr>
             ) : (
-              paginated.map((pkg) => (
-                <tr
-                  key={pkg.id}
-                  className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
-                >
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                      {pkg.name}
-                    </div>
-                    {pkg.description ? (
-                      <div className="text-xs text-gray-500 dark:text-slate-400 truncate max-w-[220px]">
-                        {pkg.description}
+              paginated.map((pkg) => {
+                const rowBusy = actionLoadingId === pkg.id;
+                const anyBusy = actionLoadingId !== null;
+                return (
+                  <tr
+                    key={pkg.id}
+                    className="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors"
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
+                        {pkg.name}
                       </div>
-                    ) : null}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-600 dark:text-slate-400 font-mono">
-                      {pkg.profileName}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-                      {pkg.speed}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-600 dark:text-slate-400">
-                      {formatDuration(pkg)}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
-                      {formatCurrency(pkg.price, pkg.currency || 'KES')}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <Badge variant={pkg.isActive ? 'success' : 'default'} size="sm">
-                      {pkg.isActive ? 'Active' : 'Disabled'}
-                    </Badge>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <Button variant="ghost" size="sm" onClick={() => onEdit(pkg)}>
-                      <Edit2 size={14} />
-                      Edit
-                    </Button>
-                  </td>
-                </tr>
-              ))
+                      {pkg.description ? (
+                        <div className="text-xs text-gray-500 dark:text-slate-400 truncate max-w-[220px]">
+                          {pkg.description}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-600 dark:text-slate-400 font-mono">
+                        {pkg.profileName}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                        {pkg.speed}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-600 dark:text-slate-400">
+                        {formatDuration(pkg)}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                        {formatCurrency(pkg.price, pkg.currency || 'KES')}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <Badge variant={pkg.isActive ? 'success' : 'default'} size="sm">
+                        {pkg.isActive ? 'Active' : 'Disabled'}
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-1">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => onEdit(pkg)}
+                          disabled={anyBusy}
+                        >
+                          <Edit2 size={14} />
+                          Edit
+                        </Button>
+                        {pkg.isActive ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onDisable(pkg)}
+                            disabled={anyBusy}
+                            className="text-amber-700 dark:text-amber-400"
+                          >
+                            <PowerOff size={14} />
+                            Disable
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onReactivate(pkg)}
+                            disabled={anyBusy}
+                            loading={rowBusy}
+                            className="text-green-700 dark:text-green-400"
+                          >
+                            <Power size={14} />
+                            Reactivate
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

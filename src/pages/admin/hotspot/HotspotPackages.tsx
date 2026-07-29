@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import { Plus, Wifi } from 'lucide-react';
-import { Button, PageHeader, StatCard } from '@/components/ui';
+import { Button, ConfirmDialog, PageHeader, StatCard } from '@/components/ui';
 import { useHotspotPackagesQuery, useInvalidateHotspot } from '@/hooks/queries';
 import useModal from '@/hooks/useModal';
-import type { HotspotAdminPackage } from '@/services/admin/hotspot.service';
+import useToast from '@/hooks/useToast';
+import HotspotAdminService, {
+  type HotspotAdminPackage,
+} from '@/services/admin/hotspot.service';
+import { extractApiError } from '@/services/utils';
 import HotspotPackageForm from './components/HotspotPackageForm';
 import HotspotPackagesTable from './components/HotspotPackagesTable';
 
 export default function HotspotPackages(): React.JSX.Element {
   const [selectedPackage, setSelectedPackage] = useState<HotspotAdminPackage | null>(null);
+  const [pendingDisable, setPendingDisable] = useState<HotspotAdminPackage | null>(null);
+  const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
+
   const formModal = useModal();
+  const disableModal = useModal();
+  const toast = useToast();
 
   const { data: packages = [], isLoading, isError, error, refetch } =
     useHotspotPackagesQuery(true);
@@ -36,6 +45,50 @@ export default function HotspotPackages(): React.JSX.Element {
   const handleFormClose = () => {
     formModal.close();
     setSelectedPackage(null);
+  };
+
+  const handleDisableClick = (pkg: HotspotAdminPackage) => {
+    setPendingDisable(pkg);
+    disableModal.open();
+  };
+
+  const handleDisableCancel = () => {
+    if (actionLoadingId !== null) return;
+    disableModal.close();
+    setPendingDisable(null);
+  };
+
+  const handleDisableConfirm = async () => {
+    if (!pendingDisable) return;
+    setActionLoadingId(pendingDisable.id);
+    try {
+      const result = await HotspotAdminService.disablePackage(pendingDisable.id);
+      invalidateHotspot();
+      toast.success(
+        result.alreadyDisabled
+          ? `"${pendingDisable.name}" is already disabled`
+          : `"${pendingDisable.name}" disabled — customers will no longer see this plan`
+      );
+      disableModal.close();
+      setPendingDisable(null);
+    } catch (err) {
+      toast.error(extractApiError(err, 'Failed to disable hotspot package'));
+    } finally {
+      setActionLoadingId(null);
+    }
+  };
+
+  const handleReactivate = async (pkg: HotspotAdminPackage) => {
+    setActionLoadingId(pkg.id);
+    try {
+      await HotspotAdminService.updatePackage(pkg.id, { isActive: true });
+      invalidateHotspot();
+      toast.success(`"${pkg.name}" reactivated — visible on the captive portal`);
+    } catch (err) {
+      toast.error(extractApiError(err, 'Failed to reactivate hotspot package'));
+    } finally {
+      setActionLoadingId(null);
+    }
   };
 
   return (
@@ -100,7 +153,10 @@ export default function HotspotPackages(): React.JSX.Element {
         <HotspotPackagesTable
           packages={packages}
           loading={isLoading}
+          actionLoadingId={actionLoadingId}
           onEdit={handleEditClick}
+          onDisable={handleDisableClick}
+          onReactivate={(pkg) => void handleReactivate(pkg)}
         />
       )}
 
@@ -109,6 +165,17 @@ export default function HotspotPackages(): React.JSX.Element {
         pkg={selectedPackage}
         onClose={handleFormClose}
         onSuccess={handleFormSuccess}
+      />
+
+      <ConfirmDialog
+        isOpen={disableModal.isOpen && pendingDisable !== null}
+        title="Disable hotspot package"
+        message={`Customers will no longer see “${pendingDisable?.name ?? 'this plan'}” on the captive portal.\n\nExisting purchases keep working; you can reactivate later.`}
+        confirmLabel="Disable"
+        variant="warning"
+        loading={actionLoadingId === pendingDisable?.id}
+        onConfirm={() => void handleDisableConfirm()}
+        onCancel={handleDisableCancel}
       />
     </div>
   );

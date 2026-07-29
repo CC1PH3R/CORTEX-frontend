@@ -1,13 +1,63 @@
+import { useMemo, useState } from 'react';
 import { Receipt } from 'lucide-react';
 import { PageHeader, StatCard } from '@/components/ui';
 import { useHotspotPurchasesQuery } from '@/hooks/queries';
+import type { HotspotAdminPurchase } from '@/services/admin/hotspot.service';
+import HotspotPurchaseDetailModal from './components/HotspotPurchaseDetailModal';
+import HotspotPurchasesTable, {
+  type HotspotPurchaseFilters,
+} from './components/HotspotPurchasesTable';
+
+const PAGE_SIZE = 25;
+
+const EMPTY_FILTERS: HotspotPurchaseFilters = {
+  status: '',
+  phone: '',
+  mac: '',
+  from: '',
+  to: '',
+};
+
+function toIsoStartOfDay(dateStr: string): string | undefined {
+  if (!dateStr) return undefined;
+  const d = new Date(`${dateStr}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
+
+function toIsoEndOfDay(dateStr: string): string | undefined {
+  if (!dateStr) return undefined;
+  const d = new Date(`${dateStr}T23:59:59.999`);
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+}
 
 export default function HotspotPurchases(): React.JSX.Element {
-  const { data, isLoading, isError, error, refetch, isFetching } =
-    useHotspotPurchasesQuery({ limit: 20, offset: 0 });
+  const [filters, setFilters] = useState<HotspotPurchaseFilters>(EMPTY_FILTERS);
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<HotspotAdminPurchase | null>(null);
+
+  const queryFilters = useMemo(
+    () => ({
+      status: filters.status || undefined,
+      phone: filters.phone || undefined,
+      mac: filters.mac || undefined,
+      from: toIsoStartOfDay(filters.from),
+      to: toIsoEndOfDay(filters.to),
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
+    }),
+    [filters, page]
+  );
+
+  const { data, isLoading, isError, error, refetch } =
+    useHotspotPurchasesQuery(queryFilters);
 
   const purchases = data?.purchases ?? [];
   const total = data?.total ?? 0;
+
+  const handleFiltersChange = (next: HotspotPurchaseFilters) => {
+    setFilters(next);
+    setPage(1);
+  };
 
   return (
     <div className="space-y-6">
@@ -19,10 +69,18 @@ export default function HotspotPurchases(): React.JSX.Element {
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-        <StatCard label="Total purchases" value={isLoading ? '…' : total} />
         <StatCard
-          label="Loaded page"
+          label="Matching purchases"
+          value={isLoading ? '…' : total}
+          subLabel={filters.status ? `Status: ${filters.status}` : 'Current filters'}
+          color="amber"
+          icon={<Receipt className="w-4 h-4" />}
+        />
+        <StatCard
+          label="This page"
           value={isLoading ? '…' : purchases.length}
+          subLabel={`${PAGE_SIZE} per page`}
+          color="gray"
         />
       </div>
 
@@ -48,20 +106,23 @@ export default function HotspotPurchases(): React.JSX.Element {
       )}
 
       {!isError && (
-        <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-600 px-5 py-10 text-center">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-            {isLoading || isFetching
-              ? 'Connecting to hotspot purchases API…'
-              : total === 0
-                ? 'No purchases yet'
-                : `${total} purchase${total === 1 ? '' : 's'} on record`}
-          </p>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-            Search, status filters, and re-queue authorize for stuck PAID rows
-            land in later milestones.
-          </p>
-        </div>
+        <HotspotPurchasesTable
+          purchases={purchases}
+          total={total}
+          loading={isLoading}
+          page={page}
+          pageSize={PAGE_SIZE}
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+          onPageChange={setPage}
+          onView={setSelected}
+        />
       )}
+
+      <HotspotPurchaseDetailModal
+        purchase={selected}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

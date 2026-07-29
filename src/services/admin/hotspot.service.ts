@@ -51,7 +51,8 @@ export interface HotspotAdminPurchase {
   status: HotspotPurchaseStatus | string;
   checkoutRequestId: string | null;
   merchantRequestId: string | null;
-  mpesaReceiptNumber?: string | null;
+  mpesaCode?: string | null;
+  resultCode?: number | null;
   activatedAt: string | null;
   expiresAt: string | null;
   createdAt: string;
