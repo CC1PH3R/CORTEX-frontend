@@ -1,4 +1,4 @@
-import { isPlausibleLoginUrl } from './captivePortalParams';
+import { isPlausibleLoginUrl, normalizeMacAddress } from './captivePortalParams';
 
 export interface MikrotikAutoLoginInput {
   /** Captive `link-login-only` only — never from the API. */
@@ -18,7 +18,7 @@ export interface MikrotikAutoLoginInput {
  */
 export function autoLoginToMikrotik(input: MikrotikAutoLoginInput): boolean {
   const linkLoginOnly = String(input.linkLoginOnly || '').trim();
-  const mac = String(input.mac || '').trim().toUpperCase();
+  const mac = normalizeMacAddress(input.mac);
   if (!mac || !isPlausibleLoginUrl(linkLoginOnly)) {
     return false;
   }

@@ -39,3 +39,28 @@ export function displayKenyanMsisdn(phone: string | null | undefined): string {
   if (!normalized) return String(phone || '').trim();
   return `0${normalized.slice(3)}`;
 }
+
+/**
+ * Normalize a phone filter for DB search (purchases store 254…).
+ * Full MSISDNs → 254…; partial local forms (07… / 7…) → 254… prefix for contains.
+ */
+export function normalizePhoneSearch(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const trimmed = String(phone).trim();
+  if (!trimmed) return null;
+
+  const full = formatKenyanMsisdn(trimmed);
+  if (full) return full;
+
+  let digits = trimmed.replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.startsWith('0')) digits = `254${digits.slice(1)}`;
+  else if (
+    !digits.startsWith('254') &&
+    digits.length >= 1 &&
+    (digits.startsWith('7') || digits.startsWith('1'))
+  ) {
+    digits = `254${digits}`;
+  }
+  return digits || null;
+}

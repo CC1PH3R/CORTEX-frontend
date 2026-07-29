@@ -120,8 +120,10 @@ export interface Payment {
   correctedAt: string | null;
   correctedBy: number | null;
   status: PaymentStatus;
+  paymentType?: 'PPPOE_SUBSCRIPTION' | 'HOTSPOT' | string;
   clientId: number | null;
   subscriptionId: number | null;
+  purchaseId?: number | null;
   appliedToCredit: boolean;
   isManualEntry: boolean;
   enteredBy: number | null;
