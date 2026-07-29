@@ -110,7 +110,9 @@ export default function useTransactions() {
     }
   };
 
-  const stuckCount = transactions.filter((t) => t.status === 'STUCK').length;
+  const stuckCount = transactions.filter(
+    (t) => t.status === 'STUCK' && t.paymentType !== 'HOTSPOT'
+  ).length;
   const pendingCount = transactions.filter((t) => t.status === 'PENDING').length;
 
   return {

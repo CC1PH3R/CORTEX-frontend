@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Receipt } from 'lucide-react';
 import { PageHeader, StatCard } from '@/components/ui';
 import { useHotspotPurchasesQuery } from '@/hooks/queries';
 import type { HotspotAdminPurchase } from '@/services/admin/hotspot.service';
+import { normalizeMacAddress } from '@/utils/captivePortalParams';
+import { normalizePhoneSearch } from '@/utils/phoneKe';
 import HotspotPurchaseDetailModal from './components/HotspotPurchaseDetailModal';
 import HotspotPurchasesTable, {
   type HotspotPurchaseFilters,
@@ -38,8 +40,8 @@ export default function HotspotPurchases(): React.JSX.Element {
   const queryFilters = useMemo(
     () => ({
       status: filters.status || undefined,
-      phone: filters.phone || undefined,
-      mac: filters.mac || undefined,
+      phone: normalizePhoneSearch(filters.phone) || undefined,
+      mac: normalizeMacAddress(filters.mac) || undefined,
       from: toIsoStartOfDay(filters.from),
       to: toIsoEndOfDay(filters.to),
       limit: PAGE_SIZE,
@@ -53,6 +55,13 @@ export default function HotspotPurchases(): React.JSX.Element {
 
   const purchases = data?.purchases ?? [];
   const total = data?.total ?? 0;
+
+  // Clamp page when filters shrink the result set (avoid empty page past the end).
+  useEffect(() => {
+    if (isLoading) return;
+    const maxPage = Math.max(1, Math.ceil(total / PAGE_SIZE) || 1);
+    if (page > maxPage) setPage(maxPage);
+  }, [total, page, isLoading]);
 
   const handleFiltersChange = (next: HotspotPurchaseFilters) => {
     setFilters(next);

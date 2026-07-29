@@ -40,19 +40,22 @@ export default function TransactionTable({ transactions = [], onFixPayment, onVi
     if (validTabs.has(initialFilter)) setActiveTab(initialFilter);
   }, [initialFilter]);
 
+  const isPppoeStuck = (t: TransactionRow) =>
+    t.status === 'STUCK' && t.paymentType !== 'HOTSPOT';
+
   const tabCounts = useMemo(() => ({
     all:       transactions.length,
     completed: transactions.filter((t) => t.status === 'COMPLETED').length,
     applied:   transactions.filter((t) => t.status === 'APPLIED_TO_CREDIT').length,
     pending:   transactions.filter((t) => t.status === 'PENDING').length,
-    stuck:     transactions.filter((t) => t.status === 'STUCK').length,
+    stuck:     transactions.filter(isPppoeStuck).length,
   }), [transactions]);
 
   const tabFiltered = useMemo(() => {
     switch (activeTab) {
       case 'completed': return transactions.filter((t) => t.status === 'COMPLETED' || t.status === 'APPLIED_TO_CREDIT');
       case 'pending':   return transactions.filter((t) => t.status === 'PENDING');
-      case 'stuck':     return transactions.filter((t) => t.status === 'STUCK');
+      case 'stuck':     return transactions.filter(isPppoeStuck);
       default:          return transactions;
     }
   }, [transactions, activeTab]);
