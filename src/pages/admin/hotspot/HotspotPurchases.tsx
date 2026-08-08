@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Receipt } from 'lucide-react';
+import { DollarSign, Receipt } from 'lucide-react';
 import { PageHeader, StatCard } from '@/components/ui';
 import { useHotspotPurchasesQuery } from '@/hooks/queries';
 import type { HotspotAdminPurchase } from '@/services/admin/hotspot.service';
+import { formatCurrency } from '@/utils';
 import { normalizeMacAddress } from '@/utils/captivePortalParams';
 import { normalizePhoneSearch } from '@/utils/phoneKe';
 import HotspotPurchaseDetailModal from './components/HotspotPurchaseDetailModal';
 import HotspotPurchasesTable, {
   type HotspotPurchaseFilters,
 } from './components/HotspotPurchasesTable';
+import { HOTSPOT_COLLECTED_STATUSES } from './components/hotspotPurchaseStatus';
 
 const PAGE_SIZE = 25;
 
@@ -55,6 +57,8 @@ export default function HotspotPurchases(): React.JSX.Element {
 
   const purchases = data?.purchases ?? [];
   const total = data?.total ?? 0;
+  const collectedAmount = data?.collected?.amount ?? 0;
+  const collectedCount = data?.collected?.count ?? 0;
 
   // Clamp page when filters shrink the result set (avoid empty page past the end).
   useEffect(() => {
@@ -78,6 +82,13 @@ export default function HotspotPurchases(): React.JSX.Element {
       />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
+        <StatCard
+          label="Money collected"
+          value={isLoading ? '…' : formatCurrency(collectedAmount)}
+          subLabel={`${collectedCount} paid · ${HOTSPOT_COLLECTED_STATUSES.join(' / ')}`}
+          color="green"
+          icon={<DollarSign className="w-4 h-4" />}
+        />
         <StatCard
           label="Matching purchases"
           value={isLoading ? '…' : total}

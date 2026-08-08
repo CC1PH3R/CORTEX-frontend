@@ -15,6 +15,7 @@ type TenantBasicData = {
   subdomain: string;
   subscriptionTier: string;
   pricePerClient: number;
+  hotspotCommissionPercent: number;
 };
 
 // Step 1: Collect basic tenant information
@@ -92,7 +93,10 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
     
     onChange({
       ...data,
-      [name]: name === 'pricePerClient' ? parseFloat(value) || 0 : value
+      [name]:
+        name === 'pricePerClient' || name === 'hotspotCommissionPercent'
+          ? parseFloat(value) || 0
+          : value
     });
 
     validateField(name, value);
@@ -188,7 +192,7 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
         label="Price per Client (KSH)"
         required
         error={errors.pricePerClient}
-        helperText={!errors.pricePerClient ? 'Monthly charge per active client (what tenant pays you)' : undefined}
+        helperText={!errors.pricePerClient ? 'Monthly charge per active PPPoE client (what tenant pays you)' : undefined}
       >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -203,6 +207,29 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
             step="0.01"
             placeholder="15.00"
             hasError={!!errors.pricePerClient}
+            className="pl-10"
+          />
+        </div>
+      </FormField>
+
+      {/* Hotspot commission */}
+      <FormField
+        label="Hotspot commission (%)"
+        helperText="Platform fee on Paid / Active / Expired hotspot STK collections (e.g. 5 = 5%)"
+      >
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
+          </div>
+          <Input
+            type="number"
+            name="hotspotCommissionPercent"
+            value={data.hotspotCommissionPercent}
+            onChange={handleChange}
+            min="0"
+            max="100"
+            step="0.1"
+            placeholder="5"
             className="pl-10"
           />
         </div>

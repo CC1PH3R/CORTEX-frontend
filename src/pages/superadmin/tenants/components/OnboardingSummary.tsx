@@ -4,7 +4,7 @@ import { Card, CardBody } from '@/components/ui/Card';
 import type { TenantCredentialsData } from '@/types/models';
 
 // Step 4: Review all information before creating tenant
-const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantData: { name: string; displayName: string; subdomain: string; subscriptionTier: string; pricePerClient: number }; adminData: { adminUsername: string; adminEmail: string }; credentialsData: TenantCredentialsData }) => {
+const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantData: { name: string; displayName: string; subdomain: string; subscriptionTier: string; pricePerClient: number; hotspotCommissionPercent: number }; adminData: { adminUsername: string; adminEmail: string }; credentialsData: TenantCredentialsData }) => {
   // Check which credentials are configured
   const hasCredentials = {
     mikrotik: !!credentialsData.mikrotik.routerId,
@@ -74,6 +74,12 @@ const OnboardingSummary = ({ tenantData, adminData, credentialsData }: { tenantD
             <p className="text-sm text-gray-600 dark:text-slate-400">Price per Client</p>
             <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
               {formatCurrency(tenantData.pricePerClient, 'KSH', 0)}
+            </p>
+          </div>
+          <div>
+            <p className="text-sm text-gray-600 dark:text-slate-400">Hotspot commission</p>
+            <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
+              {tenantData.hotspotCommissionPercent}%
             </p>
           </div>
         </div>

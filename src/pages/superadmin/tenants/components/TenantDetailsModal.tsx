@@ -34,7 +34,8 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
   const [formData, setFormData] = useState({
     displayName: '',
     subscriptionTier: 'basic',
-    pricePerClient: 0
+    pricePerClient: 0,
+    hotspotCommissionPercent: 5,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -44,7 +45,8 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
       setFormData({
         displayName: tenant.displayName,
         subscriptionTier: tenant.subscriptionTier,
-        pricePerClient: tenant.pricePerClient
+        pricePerClient: tenant.pricePerClient,
+        hotspotCommissionPercent: tenant.hotspotCommissionPercent ?? 5,
       });
     }
   }, [tenant]);
@@ -78,7 +80,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
   // Handle input change
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: name === 'pricePerClient' ? parseFloat(value) : value });
+    setFormData({ ...formData, [name]: name === 'pricePerClient' || name === 'hotspotCommissionPercent' ? parseFloat(value) : value });
 
     // Clear error for this field
     if (errors[name]) {
@@ -97,7 +99,8 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
     setFormData({
       displayName: tenant.displayName,
       subscriptionTier: tenant.subscriptionTier,
-      pricePerClient: tenant.pricePerClient
+      pricePerClient: tenant.pricePerClient,
+      hotspotCommissionPercent: tenant.hotspotCommissionPercent ?? 5,
     });
     setErrors({});
     setIsEditing(false);
@@ -127,7 +130,8 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
       const result = await tenantService.updateTenant(tenant.id, {
         displayName: formData.displayName.trim(),
         subscriptionTier: formData.subscriptionTier,
-        pricePerClient: Number(formData.pricePerClient)
+        pricePerClient: Number(formData.pricePerClient),
+        hotspotCommissionPercent: Number(formData.hotspotCommissionPercent),
       });
 
       if (result.success) {
@@ -210,6 +214,13 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
                     <label className="text-xs text-gray-500 dark:text-slate-400">Price per Client</label>
                     <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mt-1">
                       {formatCurrency(tenant.pricePerClient, 'KSH', 0)}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs text-gray-500 dark:text-slate-400">Hotspot commission</label>
+                    <p className="text-sm font-medium text-gray-800 dark:text-slate-200 mt-1">
+                      {tenant.hotspotCommissionPercent ?? 5}%
                     </p>
                   </div>
                 </div>
@@ -298,7 +309,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
                 label="Price per Client (KSH)"
                 required
                 error={errors.pricePerClient}
-                helperText="Amount charged per client managed by this tenant"
+                helperText="Monthly charge per active PPPoE client"
               >
                 <Input
                   type="number"
@@ -309,6 +320,23 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
                   min="0"
                   placeholder="e.g., 15.00"
                   hasError={!!errors.pricePerClient}
+                  disabled={saving}
+                />
+              </FormField>
+
+              <FormField
+                label="Hotspot commission (%)"
+                helperText="Platform fee on Paid / Active / Expired hotspot collections"
+              >
+                <Input
+                  type="number"
+                  name="hotspotCommissionPercent"
+                  value={formData.hotspotCommissionPercent}
+                  onChange={handleChange}
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  placeholder="5"
                   disabled={saving}
                 />
               </FormField>

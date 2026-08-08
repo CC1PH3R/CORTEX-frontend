@@ -3,7 +3,7 @@ import { Calendar, Users, ChevronRight } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@/components/tables';
 import { Modal, ModalHeader, ModalBody } from '@/components/ui/Modal';
 import EmptyState from '@/components/ui/EmptyState';
-import { formatCurrency, formatDate } from '@/utils';
+import { formatCurrency } from '@/utils';
 
 type HistoryItem = {
   id: number;
@@ -12,6 +12,8 @@ type HistoryItem = {
   endDate: string;
   activeClients: number;
   pricePerClient: number;
+  pppoeAmount?: number;
+  hotspotFee?: number;
   totalAmount: number;
   finalizedAt: string;
   paymentStatus?: 'PAID' | 'UNPAID';
@@ -21,20 +23,16 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
   <div className={`flex items-center justify-between gap-4 ${compact ? 'py-3' : 'py-3.5'} ${compact ? 'border-b border-gray-100 dark:border-slate-700/50 last:border-0' : ''}`}>
     <div className="flex items-center gap-2.5 min-w-0">
       <Calendar size={15} className="text-gray-400 dark:text-slate-500 flex-shrink-0" />
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">{cycle.period}</p>
-        <p className="text-xs text-gray-400 dark:text-slate-500">
-          {formatDate(cycle.startDate)} – {formatDate(cycle.endDate)}
-        </p>
-      </div>
+      <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">{cycle.period}</p>
     </div>
     <div className="flex items-center gap-4 flex-shrink-0">
       <div className="flex items-center gap-1 px-2 py-1 bg-blue-50 dark:bg-blue-900/30 rounded text-blue-700 dark:text-blue-300">
         <Users size={12} />
         <span className="text-xs font-medium">{cycle.activeClients}</span>
       </div>
-      <span className="text-xs text-gray-500 dark:text-slate-400">
-        {formatCurrency(cycle.pricePerClient)}/client
+      <span className="text-xs text-gray-500 dark:text-slate-400 hidden sm:inline">
+        PPPoE {formatCurrency(cycle.pppoeAmount ?? cycle.activeClients * cycle.pricePerClient)}
+        {(cycle.hotspotFee ?? 0) > 0 ? ` + HS ${formatCurrency(cycle.hotspotFee!)}` : ''}
       </span>
       {cycle.paymentStatus && (
         <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
@@ -45,8 +43,8 @@ const CycleRow = ({ cycle, compact = false }: { cycle: HistoryItem; compact?: bo
           {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
         </span>
       )}
-      <span className="text-xs text-gray-400 dark:text-slate-500 w-14 text-right">
-        {formatDate(cycle.finalizedAt, 'dayMonth')}
+      <span className="text-sm font-semibold tabular-nums text-gray-900 dark:text-slate-100 w-24 text-right">
+        {formatCurrency(cycle.totalAmount)}
       </span>
     </div>
   </div>
@@ -100,7 +98,7 @@ const BillingHistoryTable = ({ history, loading }: { history?: HistoryItem[]; lo
       </div>
 
       {/* Full history modal */}
-      <Modal isOpen={showAll} onClose={() => setShowAll(false)} size="md">
+      <Modal isOpen={showAll} onClose={() => setShowAll(false)} size="lg">
         <ModalHeader>
           <div className="flex items-center justify-between w-full">
             <div>
@@ -113,12 +111,52 @@ const BillingHistoryTable = ({ history, loading }: { history?: HistoryItem[]; lo
           <DataTable
             columns={[
               { key: 'period', label: 'Period', sortable: true, className: 'whitespace-nowrap font-medium' },
-              { key: 'startDate', label: 'Start', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatDate(cycle.startDate) },
-              { key: 'endDate', label: 'End', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatDate(cycle.endDate) },
               { key: 'activeClients', label: 'Clients', sortable: true, className: 'whitespace-nowrap' },
-              { key: 'pricePerClient', label: 'Price / Client', sortable: true, className: 'whitespace-nowrap', render: (cycle) => formatCurrency(cycle.pricePerClient) },
-              { key: 'totalAmount', label: 'Total', sortable: true, align: 'right', className: 'whitespace-nowrap font-semibold', render: (cycle) => formatCurrency(cycle.totalAmount) },
-              { key: 'paymentStatus', label: 'Status', sortable: true, className: 'whitespace-nowrap', render: (cycle) => cycle.paymentStatus ?? '—' },
+              {
+                key: 'pppoeAmount',
+                label: 'PPPoE',
+                sortable: true,
+                align: 'right',
+                className: 'whitespace-nowrap',
+                render: (cycle) =>
+                  formatCurrency(cycle.pppoeAmount ?? cycle.activeClients * cycle.pricePerClient),
+              },
+              {
+                key: 'hotspotFee',
+                label: 'Hotspot',
+                sortable: true,
+                align: 'right',
+                className: 'whitespace-nowrap',
+                render: (cycle) => formatCurrency(cycle.hotspotFee ?? 0),
+              },
+              {
+                key: 'totalAmount',
+                label: 'Total',
+                sortable: true,
+                align: 'right',
+                className: 'whitespace-nowrap font-semibold',
+                render: (cycle) => formatCurrency(cycle.totalAmount),
+              },
+              {
+                key: 'paymentStatus',
+                label: 'Status',
+                sortable: true,
+                className: 'whitespace-nowrap',
+                render: (cycle) =>
+                  cycle.paymentStatus ? (
+                    <span
+                      className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                        cycle.paymentStatus === 'PAID'
+                          ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                          : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                      }`}
+                    >
+                      {cycle.paymentStatus === 'PAID' ? 'Paid' : 'Unpaid'}
+                    </span>
+                  ) : (
+                    '—'
+                  ),
+              },
             ] satisfies DataTableColumn<HistoryItem>[]}
             data={history}
             searchable

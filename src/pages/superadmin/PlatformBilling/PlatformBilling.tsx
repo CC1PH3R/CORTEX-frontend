@@ -46,7 +46,7 @@ const PlatformBilling = () => {
     return (
       <EmptyState
         icon={<AlertCircle size={48} />}
-        title="No billing data available"
+        title="Failed to load billing data"
       />
     );
   }
@@ -60,32 +60,32 @@ const PlatformBilling = () => {
 
   const summaryCards: SummaryCard[] = [
     {
-      label: 'Total Monthly Revenue',
+      label: 'Total Monthly Due',
       value: formatCurrency(summary.totalRevenue, 'KSH', 0),
       icon: <DollarSign size={24} />,
       color: 'green',
-      subLabel: 'Expected revenue this month',
+      subLabel: 'PPPoE + hotspot fees',
+    },
+    {
+      label: 'PPPoE Fees',
+      value: formatCurrency(summary.totalPppoe ?? 0, 'KSH', 0),
+      icon: <Users size={24} />,
+      color: 'blue',
+      subLabel: 'Headcount × price/client',
+    },
+    {
+      label: 'Hotspot Fees',
+      value: formatCurrency(summary.totalHotspotFee ?? 0, 'KSH', 0),
+      icon: <TrendingUp size={24} />,
+      color: 'amber',
+      subLabel: `On ${formatCurrency(summary.totalHotspotCollections ?? 0, 'KSH', 0)} collected`,
     },
     {
       label: 'Active Tenants',
       value: summary.totalTenants,
       icon: <Users size={24} />,
-      color: 'blue',
-      subLabel: `${tenants.filter((t: { activeClients: number }) => t.activeClients > 0).length} with active clients`,
-    },
-    {
-      label: 'Total Active Clients',
-      value: formatNumber(summary.totalActiveClients),
-      icon: <TrendingUp size={24} />,
       color: 'purple',
-      subLabel: 'Across all tenants',
-    },
-    {
-      label: 'Avg Revenue/Tenant',
-      value: formatCurrency(Math.round(summary.averageRevenuePerTenant), 'KSH', 0),
-      icon: <DollarSign size={24} />,
-      color: 'amber',
-      subLabel: 'Average monthly billing',
+      subLabel: `${formatNumber(summary.totalActiveClients)} PPPoE clients`,
     },
     {
       label: 'Unpaid Cycles',
