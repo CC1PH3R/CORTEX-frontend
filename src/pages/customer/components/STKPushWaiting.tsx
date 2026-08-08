@@ -249,23 +249,11 @@ export default function STKPushWaiting({
         </div>
       )}
 
-      <dl className="text-xs font-mono opacity-45 space-y-1">
-        <div className="flex justify-center gap-2">
+      <dl className="sr-only">
+        <div>
           <dt>status</dt>
           <dd>{phase}</dd>
         </div>
-        <div className="flex justify-center gap-2">
-          <dt>purchase</dt>
-          <dd>{purchase.purchaseId}</dd>
-        </div>
-        {purchase.checkoutRequestId ? (
-          <div className="flex justify-center gap-2 min-w-0">
-            <dt>checkout</dt>
-            <dd className="truncate max-w-[14rem]" title={purchase.checkoutRequestId}>
-              {purchase.checkoutRequestId}
-            </dd>
-          </div>
-        ) : null}
       </dl>
 
       {!isTerminal && (

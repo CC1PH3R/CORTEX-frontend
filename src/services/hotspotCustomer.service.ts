@@ -57,15 +57,23 @@ async function customerFetch<T>(
 ): Promise<T> {
   const url = `${customerApiBaseUrl()}${path.startsWith('/') ? path : `/${path}`}`;
 
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      Accept: 'application/json',
-      ...(init.headers || {}),
-    },
-    credentials: 'omit',
-    signal,
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...init,
+      headers: {
+        Accept: 'application/json',
+        ...(init.headers || {}),
+      },
+      credentials: 'omit',
+      signal,
+    });
+  } catch (err: unknown) {
+    throw new HotspotCustomerApiError(
+      err instanceof Error ? err.message : 'Network request failed',
+      0
+    );
+  }
 
   const body = (await res.json().catch(() => null)) as
     | ({ success?: boolean; data?: T; error?: string } & HotspotApiErrorBody)
@@ -126,36 +134,70 @@ export interface CreateHotspotPurchaseInput {
 
 /**
  * Map API failures to short customer-facing copy.
- * Prefer status-based messaging for 429/503; keep server text when useful.
+ * Never surface hostnames, URLs, or raw browser/network strings.
  */
 export function mapHotspotPurchaseError(err: unknown): string {
   if (!(err instanceof HotspotCustomerApiError)) {
-    return err instanceof Error ? err.message : 'Purchase failed. Please try again.';
+    return customerSafeNetworkMessage(err);
   }
 
   switch (err.status) {
+    case 0:
+      return customerSafeNetworkMessage(err);
     case 400:
-      return err.message || 'Check your phone number and try again.';
+      return sanitizeCustomerError(err.message) || 'Check your phone number and try again.';
     case 404:
       return 'That package is no longer available. Pick another plan.';
     case 429:
       return (
-        err.message ||
+        sanitizeCustomerError(err.message) ||
         'Too many attempts. Please wait a moment and try again.'
       );
     case 503:
       return (
-        err.message ||
+        sanitizeCustomerError(err.message) ||
         'Payments aren’t set up for this network yet. Try again later.'
       );
     case 502:
       return (
-        err.message ||
+        sanitizeCustomerError(err.message) ||
         'Couldn’t start the payment prompt. If M-Pesa charged you, wait before retrying.'
       );
     default:
-      return err.message || `Purchase failed (${err.status}). Please try again.`;
+      return (
+        sanitizeCustomerError(err.message) ||
+        'Purchase failed. Please try again.'
+      );
   }
+}
+
+/** True when a string looks like infra leakage (host, URL, Failed to fetch…). */
+function looksLikeInfraLeak(message: string): boolean {
+  const m = message.trim();
+  if (!m) return true;
+  if (/failed to fetch/i.test(m)) return true;
+  if (/networkerror|load failed|err_network|econnrefused|enotfound/i.test(m)) {
+    return true;
+  }
+  if (/https?:\/\//i.test(m)) return true;
+  if (/\b[\w-]+\.(cortexautobill|vercel|railway|cloudflare|safaricom)\.[a-z]{2,}\b/i.test(m)) {
+    return true;
+  }
+  if (/\bapi\.[\w.-]+\b/i.test(m)) return true;
+  return false;
+}
+
+function sanitizeCustomerError(message: string | undefined): string | null {
+  if (!message?.trim()) return null;
+  if (looksLikeInfraLeak(message)) return null;
+  return message.trim();
+}
+
+function customerSafeNetworkMessage(err: unknown): string {
+  if (err instanceof Error && sanitizeCustomerError(err.message)) {
+    return err.message.trim();
+  }
+  return 'Couldn’t reach the payment service. Check Wi‑Fi and try again.';
 }
 
 /**
