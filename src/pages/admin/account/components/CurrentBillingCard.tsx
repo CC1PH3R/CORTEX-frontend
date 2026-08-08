@@ -43,7 +43,7 @@ const CurrentBillingCard = ({
     billing.pppoeAmount ?? billing.activeClients * billing.pricePerClient;
   const hotspotFee = billing.hotspotFee ?? 0;
   const hotspotCollections = billing.hotspotCollections ?? 0;
-  const hotspotPct = billing.hotspotCommissionPercent ?? 0;
+  const hotspotPct = billing.hotspotCommissionPercent ?? 5;
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-6">

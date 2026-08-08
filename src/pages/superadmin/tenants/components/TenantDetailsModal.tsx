@@ -72,6 +72,12 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
           validateNumber(value, { min: 0 }) ??
           null
         );
+      case 'hotspotCommissionPercent':
+        return (
+          validateRequired(value, 'Hotspot commission') ??
+          validateNumber(value, { min: 0, max: 100 }) ??
+          null
+        );
       default:
         return null;
     }
@@ -80,7 +86,23 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
   // Handle input change
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData({ ...formData, [name]: name === 'pricePerClient' || name === 'hotspotCommissionPercent' ? parseFloat(value) : value });
+    let nextValue: string | number = value;
+    if (name === 'pricePerClient' || name === 'hotspotCommissionPercent') {
+      if (value.trim() === '') {
+        nextValue =
+          name === 'hotspotCommissionPercent'
+            ? formData.hotspotCommissionPercent
+            : formData.pricePerClient;
+      } else {
+        const parsed = parseFloat(value);
+        nextValue = Number.isFinite(parsed)
+          ? parsed
+          : name === 'hotspotCommissionPercent'
+            ? formData.hotspotCommissionPercent
+            : formData.pricePerClient;
+      }
+    }
+    setFormData({ ...formData, [name]: nextValue });
 
     // Clear error for this field
     if (errors[name]) {
@@ -124,14 +146,28 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
       return;
     }
 
+    const pricePerClient = Number(formData.pricePerClient);
+    const hotspotCommissionPercent = Number(formData.hotspotCommissionPercent);
+    if (!Number.isFinite(pricePerClient) || pricePerClient < 0) {
+      setErrors((prev) => ({ ...prev, pricePerClient: 'Price per client must be a non-negative number' }));
+      return;
+    }
+    if (!Number.isFinite(hotspotCommissionPercent) || hotspotCommissionPercent < 0 || hotspotCommissionPercent > 100) {
+      setErrors((prev) => ({
+        ...prev,
+        hotspotCommissionPercent: 'Hotspot commission must be between 0 and 100',
+      }));
+      return;
+    }
+
     setSaving(true);
 
     try {
       const result = await tenantService.updateTenant(tenant.id, {
         displayName: formData.displayName.trim(),
         subscriptionTier: formData.subscriptionTier,
-        pricePerClient: Number(formData.pricePerClient),
-        hotspotCommissionPercent: Number(formData.hotspotCommissionPercent),
+        pricePerClient,
+        hotspotCommissionPercent,
       });
 
       if (result.success) {
@@ -326,6 +362,8 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
 
               <FormField
                 label="Hotspot commission (%)"
+                required
+                error={errors.hotspotCommissionPercent}
                 helperText="Platform fee on Paid / Active / Expired hotspot collections"
               >
                 <Input
@@ -337,6 +375,7 @@ const TenantDetailsModal = ({ tenant, onClose, onUpdate, onSuspend, onDelete, in
                   min="0"
                   max="100"
                   placeholder="5"
+                  hasError={!!errors.hotspotCommissionPercent}
                   disabled={saving}
                 />
               </FormField>

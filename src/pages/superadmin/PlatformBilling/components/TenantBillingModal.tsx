@@ -54,6 +54,7 @@ const TenantBillingModal = ({
   const queryClient = useQueryClient();
   const [detailedBilling, setDetailedBilling] = useState<TenantBillingDetails | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [markingId, setMarkingId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -63,12 +64,16 @@ const TenantBillingModal = ({
 
   const loadTenantBilling = async () => {
     setLoading(true);
+    setLoadError(null);
     const result = await billingService.getTenantBilling(tenant.tenantId);
 
     if (result.success) {
       setDetailedBilling((result.data as TenantBillingDetails) || null);
     } else {
-      toast.error(result.error || 'Failed to load tenant billing details');
+      setDetailedBilling(null);
+      const message = result.error || 'Failed to load tenant billing details';
+      setLoadError(message);
+      toast.error(message);
     }
     setLoading(false);
   };
@@ -243,6 +248,11 @@ const TenantBillingModal = ({
               )}
             </div>
           </div>
+        ) : loadError ? (
+          <EmptyState
+            title="Failed to load billing"
+            description={loadError}
+          />
         ) : (
           <EmptyState title="No billing data" />
         )}
