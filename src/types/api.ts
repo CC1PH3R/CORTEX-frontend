@@ -125,6 +125,7 @@ export interface CreateTenantRequest {
   subdomain: string;
   subscriptionTier?: string;
   pricePerClient: number;
+  hotspotCommissionPercent?: number;
 }
 
 export interface SetupTenantAdminRequest {
@@ -312,6 +313,10 @@ export interface TenantBillingItem {
   status: string;
   activeClients: number;
   pricePerClient: number;
+  pppoeAmount?: number;
+  hotspotCollections?: number;
+  hotspotCommissionPercent?: number;
+  hotspotFee?: number;
   monthlyAmount: number;
   previousMonthAmount?: number;
   unpaidCycles?: number;
@@ -326,6 +331,9 @@ export interface UnpaidBillingSummary {
 export interface BillingOverviewData {
   summary: {
     totalRevenue: number;
+    totalPppoe?: number;
+    totalHotspotFee?: number;
+    totalHotspotCollections?: number;
     totalTenants: number;
     totalActiveClients: number;
     averageRevenuePerTenant: number;

@@ -15,6 +15,7 @@ type TenantBasicData = {
   subdomain: string;
   subscriptionTier: string;
   pricePerClient: number;
+  hotspotCommissionPercent: number;
 };
 
 // Step 1: Collect basic tenant information
@@ -80,6 +81,17 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
         }
         break;
       }
+      case 'hotspotCommissionPercent': {
+        const numError = validateNumber(value, { min: 0, max: 100 });
+        if (!value && value !== '0') {
+          newErrors.hotspotCommissionPercent = 'Hotspot commission is required';
+        } else if (numError) {
+          newErrors.hotspotCommissionPercent = numError;
+        } else {
+          delete newErrors.hotspotCommissionPercent;
+        }
+        break;
+      }
       default:
         break;
     }
@@ -89,10 +101,26 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    
+
+    let nextValue: string | number = value;
+    if (name === 'pricePerClient' || name === 'hotspotCommissionPercent') {
+      if (value.trim() === '') {
+        // Keep prior value so clearing the input does not coerce commission to 0%.
+        nextValue =
+          name === 'hotspotCommissionPercent' ? data.hotspotCommissionPercent : data.pricePerClient;
+      } else {
+        const parsed = parseFloat(value);
+        nextValue = Number.isFinite(parsed)
+          ? parsed
+          : name === 'hotspotCommissionPercent'
+            ? data.hotspotCommissionPercent
+            : data.pricePerClient;
+      }
+    }
+
     onChange({
       ...data,
-      [name]: name === 'pricePerClient' ? parseFloat(value) || 0 : value
+      [name]: nextValue,
     });
 
     validateField(name, value);
@@ -188,7 +216,7 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
         label="Price per Client (KSH)"
         required
         error={errors.pricePerClient}
-        helperText={!errors.pricePerClient ? 'Monthly charge per active client (what tenant pays you)' : undefined}
+        helperText={!errors.pricePerClient ? 'Monthly charge per active PPPoE client (what tenant pays you)' : undefined}
       >
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -203,6 +231,31 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
             step="0.01"
             placeholder="15.00"
             hasError={!!errors.pricePerClient}
+            className="pl-10"
+          />
+        </div>
+      </FormField>
+
+      {/* Hotspot commission */}
+      <FormField
+        label="Hotspot commission (%)"
+        error={errors.hotspotCommissionPercent}
+        helperText="Platform fee on Paid / Active / Expired hotspot STK collections (e.g. 5 = 5%)"
+      >
+        <div className="relative">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
+          </div>
+          <Input
+            type="number"
+            name="hotspotCommissionPercent"
+            value={data.hotspotCommissionPercent}
+            onChange={handleChange}
+            min="0"
+            max="100"
+            step="0.1"
+            placeholder="5"
+            hasError={!!errors.hotspotCommissionPercent}
             className="pl-10"
           />
         </div>

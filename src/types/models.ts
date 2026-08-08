@@ -40,6 +40,7 @@ export interface Tenant {
   status: TenantStatus;
   subscriptionTier: string;
   pricePerClient: number;
+  hotspotCommissionPercent?: number;
   createdAt: string;
   updatedAt: string;
   _count?: { users: number; clients: number; packages: number };

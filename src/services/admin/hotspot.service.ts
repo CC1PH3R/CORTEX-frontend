@@ -80,6 +80,11 @@ export interface ListHotspotPurchasesResult {
   total: number;
   limit: number;
   offset: number;
+  collected?: {
+    amount: number;
+    count: number;
+    statuses: string[];
+  };
 }
 
 interface ApiSuccess<T> {
@@ -183,6 +188,7 @@ const HotspotAdminService = {
       total: data.total ?? 0,
       limit: data.limit ?? filters.limit ?? 50,
       offset: data.offset ?? filters.offset ?? 0,
+      collected: data.collected ?? { amount: 0, count: 0, statuses: [] },
     };
   },
 };

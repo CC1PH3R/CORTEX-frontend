@@ -28,15 +28,22 @@ export const HOTSPOT_PURCHASE_STATUS_MAP = {
     icon: <CheckCircle size={14} />,
     label: 'Active',
   },
+  EXPIRED: {
+    variant: 'default',
+    icon: <Clock size={14} />,
+    label: 'Expired',
+  },
 };
+
+export const HOTSPOT_COLLECTED_STATUSES = ['PAID', 'ACTIVE', 'EXPIRED'] as const;
 
 export const HOTSPOT_PURCHASE_STATUS_OPTIONS = [
   { value: '', label: 'All statuses' },
   { value: 'PENDING', label: 'Pending' },
   { value: 'PAID', label: 'Paid' },
   { value: 'ACTIVE', label: 'Active' },
+  { value: 'EXPIRED', label: 'Expired' },
   { value: 'FAILED', label: 'Failed' },
   { value: 'TIMEOUT', label: 'Timeout' },
-  { value: 'EXPIRED', label: 'Expired' },
   { value: 'REVOKED', label: 'Revoked' },
 ] as const;

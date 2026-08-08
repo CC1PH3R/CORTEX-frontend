@@ -29,7 +29,8 @@ const TenantOnboarding = () => {
     displayName: '',
     subdomain: '',
     subscriptionTier: 'basic',
-    pricePerClient: 15.0
+    pricePerClient: 15.0,
+    hotspotCommissionPercent: 5,
   });
 
   const [adminData, setAdminData] = useState({

@@ -6,9 +6,12 @@ import { formatCurrency, formatDate } from '@/utils';
 import { displayKenyanMsisdn } from '@/utils/phoneKe';
 import type { HotspotAdminPurchase } from '@/services/admin/hotspot.service';
 import {
+  HOTSPOT_COLLECTED_STATUSES,
   HOTSPOT_PURCHASE_STATUS_MAP,
   HOTSPOT_PURCHASE_STATUS_OPTIONS,
 } from './hotspotPurchaseStatus';
+
+const COLLECTED_SET = new Set<string>(HOTSPOT_COLLECTED_STATUSES);
 
 export interface HotspotPurchaseFilters {
   status: string;
@@ -236,7 +239,13 @@ export default function HotspotPurchasesTable({
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-600 dark:text-slate-400">
                     {row.macAddress}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-slate-100">
+                  <td
+                    className={`px-6 py-4 whitespace-nowrap text-sm font-semibold ${
+                      COLLECTED_SET.has(String(row.status).toUpperCase())
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-gray-500 dark:text-slate-500'
+                    }`}
+                  >
                     {formatCurrency(row.amount, 'KES')}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-slate-100">
