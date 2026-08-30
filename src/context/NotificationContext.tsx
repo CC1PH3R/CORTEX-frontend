@@ -28,7 +28,7 @@ interface NotificationContextValue {
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(undefined);
 
-const URGENT_NOTIFICATION_TYPES = new Set([
+export const URGENT_NOTIFICATION_TYPES = new Set([
   'SMS_CREDIT_EXHAUSTED',
   'STUCK_PAYMENT',
   'RECONCILIATION_FAILED',

@@ -5,7 +5,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { useEventStream } from './EventStreamContext';
-import { useNotifications } from './NotificationContext';
+import { URGENT_NOTIFICATION_TYPES, useNotifications } from './NotificationContext';
 import { useAuth } from './AuthContext';
 import type { RealtimeEventEnvelope, RealtimeEventHandler } from '../lib/eventStream';
 import type { EventStreamStatus } from '../lib/eventStreamTypes';
@@ -30,6 +30,13 @@ function unreadFromPayload(data: RealtimeEventEnvelope | Record<string, unknown>
   return typeof raw === 'number' && Number.isFinite(raw) ? raw : undefined;
 }
 
+function toastOnCreated(data: RealtimeEventEnvelope | Record<string, unknown>): boolean {
+  const payload = payloadRecord(data);
+  const type = payload?.type;
+  // Urgent types already open the blocking modal — skip the extra toast.
+  return !(typeof type === 'string' && URGENT_NOTIFICATION_TYPES.has(type));
+}
+
 export function NotificationRealtimeBridge() {
   const { user } = useAuth();
   const { subscribe, status } = useEventStream();
@@ -41,11 +48,12 @@ export function NotificationRealtimeBridge() {
 
     const onCreated: RealtimeEventHandler = (_event, data) => {
       const count = unreadFromPayload(data);
+      const shouldToast = toastOnCreated(data);
       if (count !== undefined) {
-        applyUnreadCount(count, true);
+        applyUnreadCount(count, shouldToast);
         void resyncBell({ skipUnread: true, refreshList: true });
       } else {
-        void resyncBell({ toastOnNew: true, refreshList: true });
+        void resyncBell({ toastOnNew: shouldToast, refreshList: true });
       }
     };
 
