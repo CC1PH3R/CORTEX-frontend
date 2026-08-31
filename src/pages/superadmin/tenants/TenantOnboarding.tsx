@@ -228,66 +228,58 @@ const TenantOnboarding = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+    <div className="max-w-6xl mx-auto space-y-4">
+      {/* Header + compact stepper */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-3">
           <Button variant="ghost" onClick={() => navigate('/superadmin/tenants')}>
             <ArrowLeft size={20} />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-200">Add New Tenant</h1>
-            <p className="text-gray-600 dark:text-slate-400 mt-1">
+            <h1 className="text-xl font-bold text-gray-800 dark:text-slate-200">Add New Tenant</h1>
+            <p className="text-sm text-gray-600 dark:text-slate-400">
               Complete the setup wizard to onboard a new ISP tenant
             </p>
           </div>
         </div>
-      </div>
 
-      {/* Progress Steps */}
-      <Card>
-        <CardBody>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center flex-1 max-w-xl lg:ml-8">
           {steps.map((step, index) => {
             const StepIcon = step.icon;
             const isActive = currentStep === step.number;
             const isCompleted = currentStep > step.number;
 
             return (
-              <div key={step.number} className="flex items-center flex-1">
-                {/* Step Circle */}
-                <div className="flex flex-col items-center">
+              <div key={step.number} className="flex items-center flex-1 last:flex-none">
+                <div className="flex items-center gap-2">
                   <div
-                    className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-colors ${
+                    className={`w-8 h-8 rounded-full flex items-center justify-center border-2 shrink-0 transition-colors ${
                       isCompleted
                         ? 'bg-green-600 border-green-600 text-white'
                         : isActive
-                        ? 'bg-green-50 border-green-600 text-green-600'
+                        ? 'bg-green-50 dark:bg-green-900/30 border-green-600 text-green-600'
                         : 'bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-gray-400 dark:text-slate-500'
                     }`}
                   >
-                    {isCompleted ? (
-                      <Check size={20} />
-                    ) : (
-                      <StepIcon size={20} />
-                    )}
+                    {isCompleted ? <Check size={14} /> : <StepIcon size={14} />}
                   </div>
-                  <div className="mt-2 text-center">
+                  <div className="hidden sm:block">
                     <p
-                      className={`text-sm font-medium ${
+                      className={`text-xs font-medium leading-tight ${
                         isActive ? 'text-green-600' : 'text-gray-600 dark:text-slate-400'
                       }`}
                     >
                       {step.title}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-slate-400">{step.description}</p>
+                    <p className="text-[11px] text-gray-500 dark:text-slate-500 leading-tight">
+                      {step.description}
+                    </p>
                   </div>
                 </div>
 
-                {/* Connector Line */}
                 {index < steps.length - 1 && (
                   <div
-                    className={`flex-1 h-0.5 mx-4 transition-colors ${
+                    className={`flex-1 h-0.5 mx-2 min-w-4 transition-colors ${
                       currentStep > step.number ? 'bg-green-600' : 'bg-gray-300 dark:bg-slate-600'
                     }`}
                   />
@@ -296,12 +288,11 @@ const TenantOnboarding = () => {
             );
           })}
         </div>
-        </CardBody>
-      </Card>
+      </div>
 
-      {/* Step Content */}
+      {/* Step Content + actions */}
       <Card>
-        <CardBody>
+        <CardBody className="space-y-4">
         {currentStep === 1 && (
           <TenantBasicForm data={tenantData} onChange={setTenantData} />
         )}
@@ -324,39 +315,38 @@ const TenantOnboarding = () => {
             credentialsData={credentialsData}
           />
         )}
+
+        <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-slate-700">
+          <Button
+            variant="outline"
+            onClick={handleBack}
+            disabled={currentStep === 1 || loading}
+          >
+            <ArrowLeft size={18} />
+            Back
+          </Button>
+
+          <Button
+            variant="success"
+            onClick={handleNext}
+            disabled={!isStepValid()}
+            loading={loading}
+          >
+            {currentStep === 4 ? (
+              <>
+                Complete
+                <Check size={18} />
+              </>
+            ) : (
+              <>
+                Next
+                <ArrowRight size={18} />
+              </>
+            )}
+          </Button>
+        </div>
         </CardBody>
       </Card>
-
-      {/* Navigation Buttons */}
-      <div className="flex items-center justify-between">
-        <Button
-          variant="outline"
-          onClick={handleBack}
-          disabled={currentStep === 1 || loading}
-        >
-          <ArrowLeft size={18} />
-          Back
-        </Button>
-
-        <Button
-          variant="success"
-          onClick={handleNext}
-          disabled={!isStepValid()}
-          loading={loading}
-        >
-          {currentStep === 4 ? (
-            <>
-              Complete
-              <Check size={18} />
-            </>
-          ) : (
-            <>
-              Next
-              <ArrowRight size={18} />
-            </>
-          )}
-        </Button>
-      </div>
     </div>
   );
 };

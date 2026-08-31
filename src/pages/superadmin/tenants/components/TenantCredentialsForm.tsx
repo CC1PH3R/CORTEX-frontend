@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Server, Smartphone, MessageSquare, AlertCircle, Eye, EyeOff } from 'lucide-react';
-import { Card, CardBody } from '@/components/ui/Card';
 import { FormField, Input, Select } from '@/components/ui/Form';
 import Button from '@/components/ui/Button/Button';
 import type { TenantCredentialsData } from '@/types/models';
@@ -34,211 +33,196 @@ const TenantCredentialsForm = ({ data, onChange }: { data: TenantCredentialsData
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200">
           Integration Credentials
         </h2>
         <p className="text-sm text-gray-600 dark:text-slate-400">
-          Configure third-party integrations (all optional - can be set up later)
+          All optional — can be configured later from tenant details
         </p>
       </div>
 
-      {/* MikroTik Section */}
-      <Card>
-        <CardBody>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-blue-50 rounded-lg">
-            <Server size={24} className="text-blue-600" />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">MikroTik Router</h3>
-            <p className="text-sm text-gray-600 dark:text-slate-400">Connect to tenant's MikroTik router</p>
-          </div>
-        </div>
-
-          <FormField label="Router ID" helperText="ID of the router configured in the system">
-            <Input
-              name="routerId"
-              value={data.mikrotik.routerId}
-              onChange={(e) => handleChange('mikrotik', 'routerId', e.target.value)}
-              placeholder="e.g., starlight"
-            />
-          </FormField>
-        </CardBody>
-      </Card>
-
-      {/* M-Pesa Section */}
-      <Card>
-        <CardBody>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-green-50 rounded-lg">
-            <Smartphone size={24} className="text-green-600" />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">M-Pesa Payment Gateway</h3>
-            <p className="text-sm text-gray-600 dark:text-slate-400">Enable M-Pesa payments for clients</p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-            <FormField label="Environment">
-              <Select
-                name="env"
-                value={data.mpesa.env}
-                onChange={(e) => handleChange('mpesa', 'env', e.target.value)}
-                options={MPESA_ENV_OPTIONS}
-                placeholder=""
-              />
-            </FormField>
-
-            <FormField label="Consumer Key">
-              <div className="relative">
-                <Input
-                  type={showSecrets.mpesaConsumerKey ? 'text' : 'password'}
-                  value={data.mpesa.consumerKey}
-                  onChange={(e) => handleChange('mpesa', 'consumerKey', e.target.value)}
-                  placeholder="Enter consumer key"
-                  className="pr-10"
-                />
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => toggleSecret('mpesaConsumerKey')}
-                  className="absolute inset-y-0 right-0 px-3"
-                  aria-label="Toggle visibility"
-                >
-                  {showSecrets.mpesaConsumerKey ? <EyeOff size={18} /> : <Eye size={18} />}
-                </Button>
+      <div className="space-y-3">
+        {/* MikroTik — single compact row */}
+        <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-3">
+          <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+            <div className="flex items-center gap-2 sm:w-56 shrink-0">
+              <div className="p-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-md">
+                <Server size={16} className="text-blue-600" />
               </div>
-            </FormField>
-
-            <FormField label="Consumer Secret">
-              <div className="relative">
-                <Input
-                  type={showSecrets.mpesaConsumerSecret ? 'text' : 'password'}
-                  value={data.mpesa.consumerSecret}
-                  onChange={(e) => handleChange('mpesa', 'consumerSecret', e.target.value)}
-                  placeholder="Enter consumer secret"
-                  className="pr-10"
-                />
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => toggleSecret('mpesaConsumerSecret')}
-                  className="absolute inset-y-0 right-0 px-3"
-                  aria-label="Toggle visibility"
-                >
-                  {showSecrets.mpesaConsumerSecret ? <EyeOff size={18} /> : <Eye size={18} />}
-                </Button>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-200">MikroTik Router</h3>
+                <p className="text-xs text-gray-500 dark:text-slate-400">Connect to tenant's router</p>
               </div>
-            </FormField>
-
-            <FormField label="Business Shortcode" helperText="Your M-Pesa till/paybill number">
+            </div>
+            <FormField label="Router ID" helperText="ID of the router configured in the system" className="flex-1">
               <Input
-                name="shortcode"
-                value={data.mpesa.shortcode}
-                onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
-                placeholder="e.g., 174379"
+                name="routerId"
+                value={data.mikrotik.routerId}
+                onChange={(e) => handleChange('mikrotik', 'routerId', e.target.value)}
+                placeholder="e.g., starlight"
               />
             </FormField>
+          </div>
+        </div>
 
-            <FormField
-              label="Lipa Na M-Pesa Passkey"
-              helperText="Optional for PPPoE C2B. Required later for hotspot STK Push."
-            >
-              <div className="relative">
-                <Input
-                  type={showSecrets.mpesaPasskey ? 'text' : 'password'}
-                  value={data.mpesa.passkey || ''}
-                  onChange={(e) => handleChange('mpesa', 'passkey', e.target.value)}
-                  placeholder="Enter Lipa Na M-Pesa Online passkey"
-                  className="pr-10"
-                  autoComplete="new-password"
-                />
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => toggleSecret('mpesaPasskey')}
-                  className="absolute inset-y-0 right-0 px-3"
-                  aria-label="Toggle visibility"
-                >
-                  {showSecrets.mpesaPasskey ? <EyeOff size={18} /> : <Eye size={18} />}
-                </Button>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+          {/* M-Pesa */}
+          <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-3 lg:col-span-2">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="p-1.5 bg-green-50 dark:bg-green-900/30 rounded-md">
+                <Smartphone size={16} className="text-green-600" />
               </div>
-            </FormField>
-        </div>
-        </CardBody>
-      </Card>
-
-      {/* Africa's Talking Section */}
-      <Card>
-        <CardBody>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2 bg-purple-50 rounded-lg">
-            <MessageSquare size={24} className="text-purple-600" />
-          </div>
-          <div>
-            <h3 className="text-base font-semibold text-gray-800 dark:text-slate-200">Africa's Talking SMS</h3>
-            <p className="text-sm text-gray-600 dark:text-slate-400">Enable SMS notifications for clients</p>
-          </div>
-        </div>
-
-        <div className="space-y-4">
-            <FormField label="API Key">
-              <div className="relative">
-                <Input
-                  type={showSecrets.atApiKey ? 'text' : 'password'}
-                  value={data.africastalking.apiKey}
-                  onChange={(e) => handleChange('africastalking', 'apiKey', e.target.value)}
-                  placeholder="Enter API key"
-                  className="pr-10"
-                />
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => toggleSecret('atApiKey')}
-                  className="absolute inset-y-0 right-0 px-3"
-                  aria-label="Toggle visibility"
-                >
-                  {showSecrets.atApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
-                </Button>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-200">M-Pesa Payment Gateway</h3>
+                <p className="text-xs text-gray-500 dark:text-slate-400">Enable M-Pesa payments for clients</p>
               </div>
-            </FormField>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FormField label="Environment">
+                <Select
+                  name="env"
+                  value={data.mpesa.env}
+                  onChange={(e) => handleChange('mpesa', 'env', e.target.value)}
+                  options={MPESA_ENV_OPTIONS}
+                  placeholder=""
+                />
+              </FormField>
+              <FormField label="Business Shortcode" helperText="Till / paybill number">
+                <Input
+                  name="shortcode"
+                  value={data.mpesa.shortcode}
+                  onChange={(e) => handleChange('mpesa', 'shortcode', e.target.value)}
+                  placeholder="e.g., 174379"
+                />
+              </FormField>
+              <FormField label="Consumer Key">
+                <div className="relative">
+                  <Input
+                    type={showSecrets.mpesaConsumerKey ? 'text' : 'password'}
+                    value={data.mpesa.consumerKey}
+                    onChange={(e) => handleChange('mpesa', 'consumerKey', e.target.value)}
+                    placeholder="Enter consumer key"
+                    className="pr-10"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => toggleSecret('mpesaConsumerKey')}
+                    className="absolute inset-y-0 right-0 px-3"
+                    aria-label="Toggle visibility"
+                  >
+                    {showSecrets.mpesaConsumerKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
+              </FormField>
+              <FormField label="Consumer Secret">
+                <div className="relative">
+                  <Input
+                    type={showSecrets.mpesaConsumerSecret ? 'text' : 'password'}
+                    value={data.mpesa.consumerSecret}
+                    onChange={(e) => handleChange('mpesa', 'consumerSecret', e.target.value)}
+                    placeholder="Enter consumer secret"
+                    className="pr-10"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => toggleSecret('mpesaConsumerSecret')}
+                    className="absolute inset-y-0 right-0 px-3"
+                    aria-label="Toggle visibility"
+                  >
+                    {showSecrets.mpesaConsumerSecret ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
+              </FormField>
+              <FormField
+                label="Lipa Na M-Pesa Passkey"
+                helperText="Optional for PPPoE C2B. Required for hotspot STK Push."
+                className="sm:col-span-2"
+              >
+                <div className="relative">
+                  <Input
+                    type={showSecrets.mpesaPasskey ? 'text' : 'password'}
+                    value={data.mpesa.passkey || ''}
+                    onChange={(e) => handleChange('mpesa', 'passkey', e.target.value)}
+                    placeholder="Enter Lipa Na M-Pesa Online passkey"
+                    className="pr-10"
+                    autoComplete="new-password"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => toggleSecret('mpesaPasskey')}
+                    className="absolute inset-y-0 right-0 px-3"
+                    aria-label="Toggle visibility"
+                  >
+                    {showSecrets.mpesaPasskey ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
+              </FormField>
+            </div>
+          </div>
 
-            <FormField label="Username">
-              <Input
-                name="username"
-                value={data.africastalking.username}
-                onChange={(e) => handleChange('africastalking', 'username', e.target.value)}
-                placeholder="e.g., sandbox"
-              />
-            </FormField>
-
-            <FormField label="Sender ID" helperText="The name that appears as sender (11 characters max)">
-              <Input
-                name="senderId"
-                value={data.africastalking.senderId}
-                onChange={(e) => handleChange('africastalking', 'senderId', e.target.value)}
-                placeholder="e.g., CORTEX"
-              />
-            </FormField>
-        </div>
-        </CardBody>
-      </Card>
-
-      {/* Info Box */}
-      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-        <div className="flex gap-3">
-          <AlertCircle className="text-amber-600 flex-shrink-0" size={20} />
-          <div>
-            <p className="text-sm font-medium text-amber-800">Optional Configuration</p>
-            <p className="text-sm text-amber-700 mt-1">
-              All credentials are optional and can be configured later from the tenant details page.
-              You can skip this step and set up integrations when the tenant is ready.
-            </p>
+          {/* Africa's Talking */}
+          <div className="rounded-lg border border-gray-200 dark:border-slate-700 p-3">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="p-1.5 bg-purple-50 dark:bg-purple-900/30 rounded-md">
+                <MessageSquare size={16} className="text-purple-600" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-200">Africa's Talking SMS</h3>
+                <p className="text-xs text-gray-500 dark:text-slate-400">SMS notifications for clients</p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3">
+              <FormField label="API Key">
+                <div className="relative">
+                  <Input
+                    type={showSecrets.atApiKey ? 'text' : 'password'}
+                    value={data.africastalking.apiKey}
+                    onChange={(e) => handleChange('africastalking', 'apiKey', e.target.value)}
+                    placeholder="Enter API key"
+                    className="pr-10"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => toggleSecret('atApiKey')}
+                    className="absolute inset-y-0 right-0 px-3"
+                    aria-label="Toggle visibility"
+                  >
+                    {showSecrets.atApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </Button>
+                </div>
+              </FormField>
+              <FormField label="Username">
+                <Input
+                  name="username"
+                  value={data.africastalking.username}
+                  onChange={(e) => handleChange('africastalking', 'username', e.target.value)}
+                  placeholder="e.g., sandbox"
+                />
+              </FormField>
+              <FormField label="Sender ID" helperText="Appears as sender (11 chars max)">
+                <Input
+                  name="senderId"
+                  value={data.africastalking.senderId}
+                  onChange={(e) => handleChange('africastalking', 'senderId', e.target.value)}
+                  placeholder="e.g., CORTEX"
+                />
+              </FormField>
+            </div>
           </div>
         </div>
+      </div>
+
+      <div className="flex items-center gap-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
+        <AlertCircle className="text-amber-600 dark:text-amber-400 flex-shrink-0" size={16} />
+        <p className="text-sm text-amber-800 dark:text-amber-300">
+          Skip any integration and configure it later from the tenant details page.
+        </p>
       </div>
     </div>
   );

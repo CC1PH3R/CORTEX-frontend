@@ -127,9 +127,9 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200 mb-2">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-slate-200">
           Basic Information
         </h2>
         <p className="text-sm text-gray-600 dark:text-slate-400">
@@ -137,142 +137,131 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
         </p>
       </div>
 
-      {/* Tenant Name */}
-      <FormField
-        label="Tenant Name"
-        required
-        error={errors.name}
-        helperText={!errors.name ? 'Unique identifier (lowercase, alphanumeric, hyphens, underscores only)' : undefined}
-      >
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Building2 size={18} className="text-gray-400 dark:text-slate-500" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <FormField
+          label="Tenant Name"
+          required
+          error={errors.name}
+          helperText={!errors.name ? 'Lowercase, alphanumeric, hyphens, and underscores only' : undefined}
+        >
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Building2 size={18} className="text-gray-400 dark:text-slate-500" />
+            </div>
+            <Input
+              type="text"
+              name="name"
+              value={data.name}
+              onChange={handleChange}
+              placeholder="e.g., starlight_isp"
+              hasError={!!errors.name}
+              className="pl-10"
+            />
           </div>
+        </FormField>
+
+        <FormField
+          label="Display Name"
+          required
+          error={errors.displayName}
+          helperText={!errors.displayName ? 'Human-readable name shown in the interface' : undefined}
+        >
           <Input
             type="text"
-            name="name"
-            value={data.name}
+            name="displayName"
+            value={data.displayName}
             onChange={handleChange}
-            placeholder="e.g., starlight_isp"
-            hasError={!!errors.name}
-            className="pl-10"
+            placeholder="e.g., Starlight ISP Ltd"
+            hasError={!!errors.displayName}
           />
-        </div>
-      </FormField>
+        </FormField>
 
-      {/* Display Name */}
-      <FormField
-        label="Display Name"
-        required
-        error={errors.displayName}
-        helperText={!errors.displayName ? 'Human-readable name shown in the interface' : undefined}
-      >
-        <Input
-          type="text"
-          name="displayName"
-          value={data.displayName}
-          onChange={handleChange}
-          placeholder="e.g., Starlight ISP Ltd"
-          hasError={!!errors.displayName}
-        />
-      </FormField>
-
-      {/* Subdomain */}
-      <FormField
-        label="Subdomain"
-        required
-        error={errors.subdomain}
-        helperText={!errors.subdomain ? `Will be used for webhooks: ${data.subdomain || 'subdomain'}.cortexautobill.com` : undefined}
-      >
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Globe size={18} className="text-gray-400 dark:text-slate-500" />
+        <FormField
+          label="Subdomain"
+          required
+          error={errors.subdomain}
+          helperText={!errors.subdomain ? `Webhooks: ${data.subdomain || 'subdomain'}.cortexautobill.com` : undefined}
+        >
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Globe size={18} className="text-gray-400 dark:text-slate-500" />
+            </div>
+            <Input
+              type="text"
+              name="subdomain"
+              value={data.subdomain}
+              onChange={handleChange}
+              placeholder="e.g., starlight"
+              hasError={!!errors.subdomain}
+              className="pl-10"
+            />
           </div>
-          <Input
-            type="text"
-            name="subdomain"
-            value={data.subdomain}
+        </FormField>
+
+        <FormField label="Subscription Tier" helperText="Determines available features and limits">
+          <Select
+            name="subscriptionTier"
+            value={data.subscriptionTier}
             onChange={handleChange}
-            placeholder="e.g., starlight"
-            hasError={!!errors.subdomain}
-            className="pl-10"
+            options={SUBSCRIPTION_TIER_OPTIONS}
+            placeholder=""
           />
-        </div>
-      </FormField>
+        </FormField>
 
-      {/* Subscription Tier */}
-      <FormField label="Subscription Tier" helperText="Determines available features and limits">
-        <Select
-          name="subscriptionTier"
-          value={data.subscriptionTier}
-          onChange={handleChange}
-          options={SUBSCRIPTION_TIER_OPTIONS}
-          placeholder=""
-        />
-      </FormField>
-
-      {/* Price Per Client */}
-      <FormField
-        label="Price per Client (KSH)"
-        required
-        error={errors.pricePerClient}
-        helperText={!errors.pricePerClient ? 'Monthly charge per active PPPoE client (what tenant pays you)' : undefined}
-      >
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
+        <FormField
+          label="Price per Client (KSH)"
+          required
+          error={errors.pricePerClient}
+          helperText={!errors.pricePerClient ? 'Monthly charge per active PPPoE client' : undefined}
+        >
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
+            </div>
+            <Input
+              type="number"
+              name="pricePerClient"
+              value={data.pricePerClient}
+              onChange={handleChange}
+              min="0"
+              step="0.01"
+              placeholder="15.00"
+              hasError={!!errors.pricePerClient}
+              className="pl-10"
+            />
           </div>
-          <Input
-            type="number"
-            name="pricePerClient"
-            value={data.pricePerClient}
-            onChange={handleChange}
-            min="0"
-            step="0.01"
-            placeholder="15.00"
-            hasError={!!errors.pricePerClient}
-            className="pl-10"
-          />
-        </div>
-      </FormField>
+        </FormField>
 
-      {/* Hotspot commission */}
-      <FormField
-        label="Hotspot commission (%)"
-        error={errors.hotspotCommissionPercent}
-        helperText="Platform fee on Paid / Active / Expired hotspot STK collections (e.g. 5 = 5%)"
-      >
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
+        <FormField
+          label="Hotspot commission (%)"
+          error={errors.hotspotCommissionPercent}
+          helperText="Platform fee on hotspot STK collections (e.g. 5 = 5%)"
+        >
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <DollarSign size={18} className="text-gray-400 dark:text-slate-500" />
+            </div>
+            <Input
+              type="number"
+              name="hotspotCommissionPercent"
+              value={data.hotspotCommissionPercent}
+              onChange={handleChange}
+              min="0"
+              max="100"
+              step="0.1"
+              placeholder="5"
+              hasError={!!errors.hotspotCommissionPercent}
+              className="pl-10"
+            />
           </div>
-          <Input
-            type="number"
-            name="hotspotCommissionPercent"
-            value={data.hotspotCommissionPercent}
-            onChange={handleChange}
-            min="0"
-            max="100"
-            step="0.1"
-            placeholder="5"
-            hasError={!!errors.hotspotCommissionPercent}
-            className="pl-10"
-          />
-        </div>
-      </FormField>
+        </FormField>
+      </div>
 
-      {/* Info Box */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <div className="flex gap-3">
-          <Building2 className="text-blue-600 flex-shrink-0" size={20} />
-          <div>
-            <p className="text-sm font-medium text-blue-800">Next Steps</p>
-            <p className="text-sm text-blue-700 mt-1">
-              After creating the tenant, you'll set up their admin user and configure
-              integrations (MikroTik, M-Pesa, SMS).
-            </p>
-          </div>
-        </div>
+      <div className="flex items-center gap-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-3 py-2">
+        <Building2 className="text-blue-600 dark:text-blue-400 flex-shrink-0" size={16} />
+        <p className="text-sm text-blue-800 dark:text-blue-300">
+          Next: admin user setup, then MikroTik, M-Pesa, and SMS integrations.
+        </p>
       </div>
     </div>
   );
