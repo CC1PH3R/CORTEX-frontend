@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLayout } from '../context/LayoutContext';
 import { useTheme } from '../context/ThemeContext';
 import { Link } from 'react-router-dom';
-import { Menu, Shield, User, LogOut, Settings, FileText, Sun, Moon } from 'lucide-react';
+import { Menu, Shield, User, LogOut, Settings, FileText, Sun, Moon, Monitor } from 'lucide-react';
 import Logo from '../components/ui/Logo';
 import NotificationBell from '../components/NotificationBell';
 
@@ -30,7 +30,7 @@ interface NavbarProps {
 const Navbar = ({ theme = 'admin' }: NavbarProps) => {
   const { user, logout, isSuperAdmin } = useAuth();
   const { toggleSidebar } = useLayout();
-  const { isDark, toggleTheme } = useTheme();
+  const { theme: colorMode, toggleTheme } = useTheme();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
@@ -105,13 +105,32 @@ const Navbar = ({ theme = 'admin' }: NavbarProps) => {
         </div>
         
         <div className="flex items-center gap-2">
-          {/* Theme Toggle */}
+          {/* Theme: Light → Dark → System (follows OS) */}
           <button
             onClick={toggleTheme}
             className={`p-2 rounded-md transition-colors ${styles.menuButton}`}
-            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={
+              colorMode === 'system'
+                ? 'Theme: System (matches your device)'
+                : colorMode === 'dark'
+                ? 'Theme: Dark'
+                : 'Theme: Light'
+            }
+            aria-label={
+              colorMode === 'system'
+                ? 'Theme is System. Click to switch to Light'
+                : colorMode === 'dark'
+                ? 'Theme is Dark. Click to switch to System'
+                : 'Theme is Light. Click to switch to Dark'
+            }
           >
-            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            {colorMode === 'system' ? (
+              <Monitor size={18} />
+            ) : colorMode === 'dark' ? (
+              <Moon size={18} />
+            ) : (
+              <Sun size={18} />
+            )}
           </button>
 
           {/* Notification Bell (admin only) */}
