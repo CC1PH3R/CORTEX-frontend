@@ -127,7 +127,7 @@ export default function FeedbackInbox() {
         <div className="flex items-center justify-center py-12">
           <LoadingSpinner size="lg" text="Loading feedback..." />
         </div>
-      ) : listQuery.isError ? (
+      ) : listQuery.isError && items.length === 0 ? (
         <EmptyState
           icon={<AlertCircle size={48} />}
           title="Failed to load feedback"
@@ -150,7 +150,6 @@ export default function FeedbackInbox() {
             <DataTable
               columns={columns}
               data={items}
-              loading={listQuery.isFetching}
               pageSize={limit}
               onRowClick={setSelected}
               getRowKey={(row) => row.id}
