@@ -76,4 +76,9 @@ export const queryKeys = {
       ['audit', 'activity', filters] as const,
     activityStats: (days: number) => ['audit', 'activity', 'stats', days] as const,
   },
+  feedback: {
+    all: ['feedback'] as const,
+    list: (filters: Record<string, string | number | null | undefined>) =>
+      ['feedback', 'list', filters] as const,
+  },
 };

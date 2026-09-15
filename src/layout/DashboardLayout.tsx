@@ -9,6 +9,7 @@ import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import UrgentNotificationCenter from '../components/UrgentNotificationCenter';
 import UnpaidBillingBanner from '../components/UnpaidBillingBanner';
+import FeedbackWidget from '../components/FeedbackWidget';
 
 function RealtimeQueryBridge() {
   useRealtimeQueryInvalidation();
@@ -43,6 +44,7 @@ const DashboardLayout = () => {
             <Outlet />
           </div>
         </main>
+        {isAdmin?.() && <FeedbackWidget />}
       </div>
     </EventStreamProvider>
   );
