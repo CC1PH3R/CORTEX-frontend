@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useLayout } from '../context/LayoutContext';
 import { useAuth } from '../context/AuthContext';
-import { LayoutDashboard, User, Users, Package, CreditCard, DollarSign, Router, MessageSquareMore, Wallet, Shield, Building2, Activity, Settings, BarChart3, Wifi, Receipt } from 'lucide-react';
+import { LayoutDashboard, User, Users, Package, CreditCard, DollarSign, Router, MessageSquareMore, Wallet, Shield, Building2, Activity, Settings, BarChart3, Wifi, Receipt, MessageCircle } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 type SidebarTheme = 'admin' | 'super';
@@ -56,6 +56,7 @@ const Sidebar = ({ theme = 'admin' }: SidebarProps) => {
     { path: '/superadmin/billing', icon: DollarSign, label: 'Platform Billing' },
     { path: '/superadmin/analytics', icon: BarChart3, label: 'Analytics' },
     { path: '/superadmin/queues', icon: Activity, label: 'Job Queues' },
+    { path: '/superadmin/feedback', icon: MessageCircle, label: 'Feedback' },
     { path: '/superadmin/audit', icon: Shield, label: 'Audit Logs' }
   ];
 

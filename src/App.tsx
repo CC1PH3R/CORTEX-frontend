@@ -41,6 +41,7 @@ import PlatformBilling from './pages/superadmin/PlatformBilling/PlatformBilling'
 import PlatformAnalytics from './pages/superadmin/PlatformAnalytics/PlatformAnalytics';
 import JobQueues from './pages/superadmin/JobQueues/JobQueues';
 import AuditLogs from './pages/superadmin/AuditLogs/AuditLogs';
+import FeedbackInbox from './pages/superadmin/feedback/FeedbackInbox';
 
 function AdminApp(): React.JSX.Element {
   return (
@@ -88,6 +89,7 @@ function AdminApp(): React.JSX.Element {
                         <Route path="/superadmin/billing" element={<PlatformBilling />} />
                         <Route path="/superadmin/analytics" element={<PlatformAnalytics />} />
                         <Route path="/superadmin/queues" element={<JobQueues />} />
+                        <Route path="/superadmin/feedback" element={<FeedbackInbox />} />
                         <Route path="/superadmin/audit" element={<AuditLogs />} />
                       </Route>
                     </Route>
