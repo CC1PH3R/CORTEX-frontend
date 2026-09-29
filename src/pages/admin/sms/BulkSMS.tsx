@@ -8,7 +8,7 @@ import useToast from '@/hooks/useToast';
 import { Button, FormField, LoadingSpinner, PageHeader } from '@/components/ui';
 import { formatCurrency } from '@/utils';
 import type { SMSTemplate } from '@/types/models';
-import { useSmsCampaignQuery } from '@/hooks/queries/useSms';
+import { useSmsCampaignQuery, useSmsCapabilityQuery } from '@/hooks/queries/useSms';
 
 type CampaignSummary = {
   id: number;
@@ -48,6 +48,9 @@ export default function BulkSMS() {
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const toast = useToast();
+  const capabilityQuery = useSmsCapabilityQuery();
+  const smsState = capabilityQuery.data;
+  const smsClosed = smsState != null && smsState !== 'ready';
 
   const canProceedToStep2 = selectedIds.length > 0;
   const canProceedToStep3 = message.trim().length > 0 && campaignName.trim().length > 0;
@@ -91,6 +94,8 @@ export default function BulkSMS() {
   };
 
   const handleSend = async () => {
+    if (smsClosed) return;
+
     // Confirmation for large batches
     if (selectedIds.length > 100) {
       const confirmed = window.confirm(
@@ -183,8 +188,17 @@ export default function BulkSMS() {
     );
   }
 
+  const smsClosedNote = smsState === 'exhausted'
+    ? 'SMS is paused until the Africa\'s Talking balance is topped up. Confirm on the SMS page after you pay.'
+    : 'SMS is not set up for this network.';
+
   return (
     <div className="space-y-6">
+        {smsClosed && (
+          <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-900 dark:text-amber-100">
+            {smsClosedNote}
+          </div>
+        )}
         {/* Header */}
         <div>
           <button
@@ -363,7 +377,7 @@ export default function BulkSMS() {
               variant="success"
               size="lg"
               onClick={handleSend}
-              disabled={loadingPreview}
+              disabled={loadingPreview || smsClosed}
               loading={sending}
             >
               {!sending && <Send size={18} />}
