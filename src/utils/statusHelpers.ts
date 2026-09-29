@@ -48,7 +48,8 @@ export const getPaymentStatusProps = (status: string): { variant: string; label:
     PENDING: { variant: 'warning', label: 'Pending' },
     FAILED: { variant: 'danger', label: 'Failed' },
     STUCK: { variant: 'danger', label: 'Stuck' },
-    APPLIED_TO_CREDIT: { variant: 'info', label: 'Applied to Credit' }
+    APPLIED_TO_CREDIT: { variant: 'info', label: 'Applied to Credit' },
+    CLEARED: { variant: 'default', label: 'Cleared' }
   };
   
   return statusMap[status] || { variant: 'default', label: status };

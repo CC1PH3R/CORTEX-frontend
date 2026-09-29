@@ -11,7 +11,7 @@ import type { Client, Payment } from '@/types/models';
 type PaymentForFix = Pick<Payment, 'id' | 'mpesaCode' | 'amount' | 'name' | 'billRefNumber' | 'phone'>;
 type PreviewClient = Client & { package?: { displayName?: string | null; profileName?: string } | null };
 
-export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: { isOpen: boolean; payment?: PaymentForFix | null; onClose: () => void; onSubmit: (billRef: string, reason: string) => Promise<void> }) {
+export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit, onClear }: { isOpen: boolean; payment?: PaymentForFix | null; onClose: () => void; onSubmit: (billRef: string, reason: string) => Promise<void>; onClear: (reason: string) => Promise<void> }) {
   const [correctedBillRef, setCorrectedBillRef] = useState('');
   const [reason, setReason] = useState('');
   const [clientPreview, setClientPreview] = useState<PreviewClient | null>(null);
@@ -88,6 +88,17 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
 
     onSubmit(correctedBillRef.trim().toUpperCase(), reason.trim());
   };
+
+  const handleClear = () => {
+    if (!reason.trim() || reason.length < 10) {
+      setError('Please provide a reason (at least 10 characters)');
+      return;
+    }
+
+    onClear(reason.trim());
+  };
+
+  const reasonReady = reason.trim().length >= 10;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md">
@@ -217,7 +228,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
           <FormField
             label="Reason for Correction"
             required
-            helperText="Minimum 10 characters. This will be logged for audit purposes."
+            helperText="Minimum 10 characters. This will be logged for audit purposes. Clear stuck leaves this payment on file and does not apply it to an account."
           >
             <textarea
               value={reason}
@@ -232,9 +243,16 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit }: 
       <ModalFooter>
         <Button variant="outline" onClick={onClose}>Cancel</Button>
         <Button
+          variant="secondary"
+          onClick={handleClear}
+          disabled={!reasonReady}
+        >
+          Clear stuck
+        </Button>
+        <Button
           variant="primary"
           onClick={handleSubmit}
-          disabled={!clientPreview || !reason.trim() || reason.length < 10}
+          disabled={!clientPreview || !reasonReady}
         >
           Confirm Correction
         </Button>

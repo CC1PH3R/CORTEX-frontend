@@ -37,6 +37,15 @@ const TransactionService = {
     return response.data;
   },
 
+  clearPayment: async (paymentId: number, reason: string) => {
+    const response = await api.post(`/payments/${paymentId}/clear`, {
+      reason
+    }, {
+      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+    });
+    return response.data;
+  },
+
   // Get correction history
   getCorrectionHistory: async (paymentId: number) => {
     const response = await api.get(`/payments/${paymentId}/corrections`, {
