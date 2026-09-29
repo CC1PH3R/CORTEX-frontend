@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import SMSService from '@/services/admin/sms.service';
+import SMSService, { type SmsCapabilityState } from '@/services/admin/sms.service';
 import BulkSMSService from '@/services/admin/bulkSms.service';
 import { queryKeys } from './queryKeys';
 
@@ -21,6 +21,16 @@ export type SmsCampaignProgress = {
   estimatedCost?: number;
   progress?: number;
 };
+
+export function useSmsCapabilityQuery() {
+  return useQuery({
+    queryKey: queryKeys.sms.capability,
+    queryFn: async (): Promise<SmsCapabilityState> => {
+      const response = await SMSService.getCapability();
+      return response.state;
+    },
+  });
+}
 
 export function useSmsHistoryQuery() {
   return useQuery({

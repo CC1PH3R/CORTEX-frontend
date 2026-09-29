@@ -42,6 +42,7 @@ export const queryKeys = {
   sms: {
     all: ['sms'] as const,
     history: ['sms', 'history'] as const,
+    capability: ['sms', 'capability'] as const,
     campaign: (id: number) => ['sms', 'campaign', id] as const,
   },
   account: {
