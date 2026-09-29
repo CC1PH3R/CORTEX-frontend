@@ -17,6 +17,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit, on
   const [clientPreview, setClientPreview] = useState<PreviewClient | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState<'clear' | 'correct' | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -24,6 +25,7 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit, on
       setReason('');
       setClientPreview(null);
       setError('');
+      setBusy(null);
     }
   }, [isOpen, payment?.id]);
 
@@ -70,7 +72,9 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit, on
 
   if (!isOpen || !payment) return null;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (busy) return;
+
     if (!correctedBillRef.trim()) {
       setError('Please enter the correct bill reference');
       return;
@@ -86,16 +90,28 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit, on
       return;
     }
 
-    onSubmit(correctedBillRef.trim().toUpperCase(), reason.trim());
+    setBusy('correct');
+    try {
+      await onSubmit(correctedBillRef.trim().toUpperCase(), reason.trim());
+    } finally {
+      setBusy(null);
+    }
   };
 
-  const handleClear = () => {
+  const handleClear = async () => {
+    if (busy) return;
+
     if (!reason.trim() || reason.length < 10) {
       setError('Please provide a reason (at least 10 characters)');
       return;
     }
 
-    onClear(reason.trim());
+    setBusy('clear');
+    try {
+      await onClear(reason.trim());
+    } finally {
+      setBusy(null);
+    }
   };
 
   const reasonReady = reason.trim().length >= 10;
@@ -241,18 +257,20 @@ export default function FixPaymentModal({ isOpen, payment, onClose, onSubmit, on
         </div>
       </ModalBody>
       <ModalFooter>
-        <Button variant="outline" onClick={onClose}>Cancel</Button>
+        <Button variant="outline" onClick={onClose} disabled={busy !== null}>Cancel</Button>
         <Button
           variant="secondary"
           onClick={handleClear}
-          disabled={!reasonReady}
+          disabled={!reasonReady || busy !== null}
+          loading={busy === 'clear'}
         >
           Clear stuck
         </Button>
         <Button
           variant="primary"
           onClick={handleSubmit}
-          disabled={!clientPreview || !reasonReady}
+          disabled={!clientPreview || !reasonReady || busy !== null}
+          loading={busy === 'correct'}
         >
           Confirm Correction
         </Button>
