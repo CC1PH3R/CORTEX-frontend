@@ -2,6 +2,24 @@ import api from '../../api/axios';
 import { extractApiError } from '../utils';
 import type { CreateTenantRequest, SetupTenantAdminRequest, TenantCredentialsRequest, TenantStatus } from '../../types';
 
+export type TenantReferral = {
+  id: number;
+  status: 'PROVISIONED' | 'QUALIFIED' | 'CREDITED' | 'REJECTED';
+  code: string;
+  creditAmount: number;
+  creditApplied: number;
+  referrer: { id: number; displayName: string; subdomain: string; status: string };
+};
+
+export type PendingReferral = {
+  id: number;
+  status: 'PROVISIONED' | 'QUALIFIED';
+  creditRemaining: number;
+  createdAt: string;
+  referrer: { id: number; displayName: string; subdomain: string; status: string };
+  referred: { id: number; displayName: string; subdomain: string; status: string };
+};
+
 class TenantService {
   // Get all tenants with filtering and pagination
   async getAllTenants(params: Record<string, string | number> = {}) {
@@ -417,6 +435,51 @@ class TenantService {
         success: false as const,
         error: extractApiError(error, 'Failed to fetch billing info')
       };
+    }
+  }
+
+  async listReferrals() {
+    try {
+      const response = await api.get('/superadmin/referrals');
+      return { success: true as const, data: response.data.data as PendingReferral[] };
+    } catch (error) {
+      return { success: false as const, error: extractApiError(error, 'Failed to fetch referrals') };
+    }
+  }
+
+  async getTenantReferral(tenantId: number) {
+    try {
+      const response = await api.get(`/superadmin/tenants/${tenantId}/referral`);
+      return { success: true as const, data: response.data.data as TenantReferral | null };
+    } catch (error) {
+      return { success: false as const, error: extractApiError(error, 'Failed to fetch referral') };
+    }
+  }
+
+  async setTenantReferral(tenantId: number, referralCode: string) {
+    try {
+      const response = await api.put(`/superadmin/tenants/${tenantId}/referral`, { referralCode });
+      return { success: true as const, data: response.data.data };
+    } catch (error) {
+      return { success: false as const, error: extractApiError(error, 'Failed to update referral') };
+    }
+  }
+
+  async qualifyReferral(referralId: number) {
+    try {
+      const response = await api.post(`/superadmin/referrals/${referralId}/qualify`);
+      return { success: true as const, data: response.data.data };
+    } catch (error) {
+      return { success: false as const, error: extractApiError(error, 'Failed to confirm referral') };
+    }
+  }
+
+  async rejectReferral(referralId: number) {
+    try {
+      const response = await api.post(`/superadmin/referrals/${referralId}/reject`);
+      return { success: true as const, data: response.data.data };
+    } catch (error) {
+      return { success: false as const, error: extractApiError(error, 'Failed to reject referral') };
     }
   }
 }

@@ -4,16 +4,19 @@ import AccountInfoCard from './components/AccountInfoCard';
 import CurrentBillingCard from './components/CurrentBillingCard';
 import BillingHistoryTable from './components/BillingHistoryTable';
 import PlanCard from './components/PlanCard';
+import ReferralCard from './components/ReferralCard';
 import {
   useAccountBillingHistoryQuery,
   useAccountCurrentBillingQuery,
   useAccountInfoQuery,
+  useAccountReferralQuery,
 } from '@/hooks/queries/useAccount';
 
 const Account = () => {
   const infoQuery = useAccountInfoQuery();
   const billingQuery = useAccountCurrentBillingQuery();
   const historyQuery = useAccountBillingHistoryQuery(12);
+  const referralQuery = useAccountReferralQuery();
 
   const loading = infoQuery.isLoading || billingQuery.isLoading || historyQuery.isLoading;
   const accountInfo = infoQuery.data ?? null;
@@ -33,6 +36,8 @@ const Account = () => {
         <AccountInfoCard accountInfo={accountInfo ?? undefined} loading={loading} />
         <PlanCard subscriptionTier={accountInfo?.tenant?.subscriptionTier} loading={loading} />
       </div>
+
+      <ReferralCard referral={referralQuery.data} loading={referralQuery.isLoading} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CurrentBillingCard billing={currentBilling ?? undefined} loading={loading} />

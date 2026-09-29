@@ -16,6 +16,7 @@ type TenantBasicData = {
   subscriptionTier: string;
   pricePerClient: number;
   hotspotCommissionPercent: number;
+  referralCode: string;
 };
 
 // Step 1: Collect basic tenant information
@@ -89,6 +90,14 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
           newErrors.hotspotCommissionPercent = numError;
         } else {
           delete newErrors.hotspotCommissionPercent;
+        }
+        break;
+      }
+      case 'referralCode': {
+        if (value && !/^[a-z0-9-]+$/.test(value)) {
+          newErrors.referralCode = 'Lowercase letters, numbers, and hyphens only';
+        } else {
+          delete newErrors.referralCode;
         }
         break;
       }
@@ -256,6 +265,21 @@ const TenantBasicForm = ({ data, onChange }: { data: TenantBasicData; onChange: 
           </div>
         </FormField>
       </div>
+
+      <FormField
+        label="Referral code"
+        error={errors.referralCode}
+        helperText={!errors.referralCode ? 'Optional. The referring ISP’s subdomain.' : undefined}
+      >
+        <Input
+          type="text"
+          name="referralCode"
+          value={data.referralCode}
+          onChange={handleChange}
+          placeholder="e.g., starlight"
+          hasError={!!errors.referralCode}
+        />
+      </FormField>
 
       <div className="flex items-center gap-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-3 py-2">
         <Building2 className="text-blue-600 dark:text-blue-400 flex-shrink-0" size={16} />

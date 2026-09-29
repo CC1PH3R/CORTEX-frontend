@@ -26,6 +26,11 @@ const BillingService = {
   async getUnpaidSummary() {
     const response = await api.get('/account/billing/unpaid');
     return response.data;
+  },
+
+  async getReferral() {
+    const response = await api.get('/account/referral');
+    return response.data;
   }
 };
 

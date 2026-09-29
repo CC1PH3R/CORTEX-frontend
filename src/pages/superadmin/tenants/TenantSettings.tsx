@@ -10,6 +10,7 @@ import { Card, CardHeader, CardBody } from '@/components/ui/Card';
 import Button from '@/components/ui/Button/Button';
 import { FormField, Input, Select } from '@/components/ui/Form';
 import TierPanel from './components/TierPanel';
+import TenantReferralPanel from './components/TenantReferralPanel';
 import type { MikrotikCredentials } from '@/types/models';
 import { useTenantCredentialsQuery, useTenantDetailQuery } from '@/hooks/queries/useTenants';
 import { queryKeys } from '@/hooks/queries/queryKeys';
@@ -286,6 +287,7 @@ const [testResults, setTestResults] = useState<Record<string, { success: boolean
             currentPrice={tenant?.pricePerClient ?? 15}
             onSaved={() => invalidateTenantSettings()}
           />
+          <TenantReferralPanel tenantId={parseInt(tenantId)} />
 
           {/* MikroTik Router Settings */}
           <Card>

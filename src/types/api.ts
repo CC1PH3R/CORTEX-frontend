@@ -126,6 +126,7 @@ export interface CreateTenantRequest {
   subscriptionTier?: string;
   pricePerClient: number;
   hotspotCommissionPercent?: number;
+  referralCode?: string;
 }
 
 export interface SetupTenantAdminRequest {
