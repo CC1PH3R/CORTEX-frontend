@@ -70,6 +70,23 @@ export default function useTransactions() {
     }
   };
 
+  const handleClearStuck = async (reason: string): Promise<boolean> => {
+    const loadingToast = toast.loading('Clearing stuck payment...');
+
+    try {
+      await TransactionService.clearPayment(selectedPayment!.id, reason);
+      toast.success('Stuck payment cleared. It was not applied to an account.', { id: loadingToast });
+      clearSelectedPayment();
+      await invalidateTransactions();
+      return true;
+    } catch (error) {
+      console.error('Clear stuck payment error:', error);
+      const apiError = error as { response?: { data?: { error?: string } } };
+      toast.error(apiError.response?.data?.error || 'Failed to clear stuck payment', { id: loadingToast });
+      return false;
+    }
+  };
+
   const handleViewHistory = async (payment: TransactionRow) => {
     setSelectedPayment(payment);
 
@@ -126,6 +143,7 @@ export default function useTransactions() {
     handleReconcile,
     handleFixPayment,
     handleSubmitCorrection,
+    handleClearStuck,
     handleViewHistory,
     handleManualPayment,
     clearSelectedPayment,

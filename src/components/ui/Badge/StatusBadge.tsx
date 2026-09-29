@@ -36,6 +36,7 @@ export default function StatusBadge({ status, customMapping = {}, size = 'md' }:
     'REJECTED': { variant: 'danger', icon: <XCircle size={14} />, label: 'Rejected' },
     
     'APPLIED_TO_CREDIT': { variant: 'info', icon: <Info size={14} />, label: 'Applied to Credit' },
+    'CLEARED': { variant: 'default', icon: <Info size={14} />, label: 'Cleared' },
     'DRAFT': { variant: 'info', icon: <Info size={14} />, label: 'Draft' },
     
     'DEFAULT': { variant: 'default', icon: null, label: 'Unknown' }

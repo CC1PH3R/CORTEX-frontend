@@ -25,6 +25,7 @@ export default function Transactions() {
     handleReconcile,
     handleFixPayment,
     handleSubmitCorrection,
+    handleClearStuck,
     handleViewHistory,
     handleManualPayment,
     clearSelectedPayment,
@@ -44,6 +45,11 @@ export default function Transactions() {
   const onSubmitCorrection = async (correctedBillRef: string, reason: string) => {
     await handleSubmitCorrection(correctedBillRef, reason);
     fixModal.close();
+  };
+
+  const onClearStuck = async (reason: string) => {
+    const cleared = await handleClearStuck(reason);
+    if (cleared) fixModal.close();
   };
 
   const onManualPayment = async (paymentData: Parameters<typeof handleManualPayment>[0]) => {
@@ -105,6 +111,7 @@ export default function Transactions() {
         payment={selectedPayment}
         onClose={() => { fixModal.close(); clearSelectedPayment(); }}
         onSubmit={onSubmitCorrection}
+        onClear={onClearStuck}
       />
 
       <CorrectionHistoryModal

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { CheckCircle, Clock, Wallet, AlertCircle, Wrench, History } from 'lucide-react';
+import { CheckCircle, Clock, Wallet, AlertCircle, Wrench, History, Info } from 'lucide-react';
 import { DataTable, type DataTableColumn } from '@/components/tables';
 import { Badge, Button, EmptyState } from '@/components/ui';
 import { formatDate, formatCurrency } from '@/utils/formatters';
@@ -13,6 +13,7 @@ const STATUS_CONFIG = {
   APPLIED_TO_CREDIT: { variant: 'info',    icon: <Wallet size={12} />,      label: 'Applied to Credit' },
   PENDING:           { variant: 'warning', icon: <Clock size={12} />,        label: 'Pending' },
   STUCK:             { variant: 'danger',  icon: <AlertCircle size={12} />,  label: 'Stuck' },
+  CLEARED:           { variant: 'secondary', icon: <Info size={12} />,       label: 'Cleared' },
 } as const satisfies Record<string, { variant: BadgeVariant; icon: ReactNode; label: string }>;
 
 const _statusConfigTypeGuard: Record<string, { variant: BadgeVariant; icon: ReactNode; label: string }> = STATUS_CONFIG;
