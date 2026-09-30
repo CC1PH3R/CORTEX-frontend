@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Package } from 'lucide-react';
 import PackageForm from './components/PackageForm';
 import PackageProfileModal from './components/PackageProfileModal';
@@ -18,6 +18,10 @@ export default function Packages() {
 
   const { data: packages = [], isLoading: loading } = usePackagesQuery();
   const packageRows = packages as PackageRow[];
+  const existingProfileNames = useMemo(
+    () => packageRows.map((pkg) => pkg.profileName),
+    [packageRows]
+  );
   const invalidatePackages = useInvalidatePackages();
 
   const {
@@ -129,6 +133,7 @@ export default function Packages() {
       <SyncPreviewModal
         isOpen={syncModal.isOpen}
         profiles={previewProfiles}
+        existingProfileNames={existingProfileNames}
         onClose={closeSyncModal}
         onConfirm={handleConfirmSync}
         loading={syncing}
