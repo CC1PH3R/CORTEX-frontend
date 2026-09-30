@@ -38,11 +38,16 @@ export default function usePackageSync(onSyncComplete: () => Promise<void> | voi
     }
   };
 
-  const handleConfirmSync = async () => {
+  const handleConfirmSync = async (profileNames: string[]) => {
+    if (profileNames.length === 0) {
+      toast.error('Please select at least one profile to import');
+      return;
+    }
+
     setSyncing(true);
     const toastId = toast.loading('Syncing profiles from router...');
     try {
-      const result = await SyncService.syncProfiles();
+      const result = await SyncService.syncProfiles(profileNames);
       if (result.success) {
         toast.success(`Successfully imported ${result.count} package(s)`, { id: toastId });
         syncModal.close();

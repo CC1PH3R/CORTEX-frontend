@@ -13,8 +13,8 @@ const SyncService = {
   },
 
   // Sync endpoints - actually import data
-  syncProfiles: async () => {
-    const response = await api.post('/sync/profiles');
+  syncProfiles: async (profileNames: string[]) => {
+    const response = await api.post('/sync/profiles', { profileNames });
     return response.data;
   },
 
