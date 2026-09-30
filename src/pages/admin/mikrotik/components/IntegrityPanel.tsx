@@ -28,6 +28,24 @@ function scoreLabel(score: number) {
   return 'Critical Issues';
 }
 
+function filterByAccount<T extends { account: string }>(items: T[], query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return items;
+  return items.filter((item) => item.account.toLowerCase().includes(needle));
+}
+
+function AccountFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  return (
+    <input
+      type="search"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder="Filter accounts"
+      className="mb-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-900 placeholder:text-gray-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+    />
+  );
+}
+
 
 function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAll, resolving }: { title: string; count: number; icon: React.ReactNode; colorTheme: string; type: string; items: IntegrityIssue[]; onResolveAll: (type: string, accounts: string[]) => void; resolving: boolean }) {
   const [expanded, setExpanded] = useState(false);
@@ -76,10 +94,12 @@ function CategoryCard({ title, count, icon, colorTheme, type, items, onResolveAl
       </div>
 
       {expanded && count > 0 && (
-        <div className="space-y-2 border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
-          {items.map((item) => (
-            <IssueRow key={item.account} item={item} />
-          ))}
+        <div className="border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
+          <div className="max-h-80 space-y-2 overflow-y-auto">
+            {items.map((item) => (
+              <IssueRow key={item.account} item={item} />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -122,6 +142,8 @@ function NotOnRouterCard({
   activeDeleteAccount: string | null;
 }) {
   const [expanded, setExpanded] = useState(count > 0);
+  const [accountQuery, setAccountQuery] = useState('');
+  const visibleItems = filterByAccount(items, accountQuery);
 
   return (
     <div>
@@ -164,30 +186,39 @@ function NotOnRouterCard({
       )}
 
       {expanded && count > 0 && (
-        <div className="space-y-2 border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
-          {items.map((item) => (
-            <div key={item.account} className="flex items-center justify-between bg-white dark:bg-slate-800/70 rounded-lg px-3 py-2 text-xs">
-              <div className="min-w-0 flex-1">
-                <p className="font-mono font-semibold text-gray-900 dark:text-slate-100 truncate">{item.account}</p>
-                <div className="flex items-center gap-3 mt-0.5 text-gray-500 dark:text-slate-400 flex-wrap">
-                  <span>DB: <span className="font-medium">{item.dbStatus}</span></span>
-                  {item.package && <span>Profile: <span className="font-medium">{item.package}</span></span>}
-                  {item.subscription && <span>Sub: <span className="font-medium">{item.subscription.status}</span></span>}
+        <div className="border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
+          {count > 8 && (
+            <AccountFilter value={accountQuery} onChange={setAccountQuery} />
+          )}
+          <div className="max-h-80 space-y-2 overflow-y-auto">
+            {visibleItems.length === 0 ? (
+              <p className="py-3 text-center text-xs text-gray-400 dark:text-slate-500">No accounts match</p>
+            ) : (
+              visibleItems.map((item) => (
+                <div key={item.account} className="flex items-center justify-between bg-white dark:bg-slate-800/70 rounded-lg px-3 py-2 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono font-semibold text-gray-900 dark:text-slate-100 truncate">{item.account}</p>
+                    <div className="flex items-center gap-3 mt-0.5 text-gray-500 dark:text-slate-400 flex-wrap">
+                      <span>DB: <span className="font-medium">{item.dbStatus}</span></span>
+                      {item.package && <span>Profile: <span className="font-medium">{item.package}</span></span>}
+                      {item.subscription && <span>Sub: <span className="font-medium">{item.subscription.status}</span></span>}
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onDelete(item)}
+                    disabled={deleteBusy}
+                    loading={deleteBusy && activeDeleteAccount === item.account}
+                    className="ml-3 flex-shrink-0 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800/40 dark:hover:bg-red-900/20"
+                  >
+                    {!(deleteBusy && activeDeleteAccount === item.account) && <Trash2 size={12} />}
+                    Delete
+                  </Button>
                 </div>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onDelete(item)}
-                disabled={deleteBusy}
-                loading={deleteBusy && activeDeleteAccount === item.account}
-                className="ml-3 flex-shrink-0 text-red-600 border-red-200 hover:bg-red-50 dark:border-red-800/40 dark:hover:bg-red-900/20"
-              >
-                {!(deleteBusy && activeDeleteAccount === item.account) && <Trash2 size={12} />}
-                Delete
-              </Button>
-            </div>
-          ))}
+              ))
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -212,6 +243,8 @@ function PhantomAccountsCard({
   openingImport: boolean;
 }) {
   const [expanded, setExpanded] = useState(count > 0);
+  const [accountQuery, setAccountQuery] = useState('');
+  const visibleItems = filterByAccount(items, accountQuery);
 
   return (
     <div>
@@ -266,25 +299,34 @@ function PhantomAccountsCard({
       )}
 
       {expanded && count > 0 && (
-        <div className="space-y-2 border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
-          {items.map((item) => (
-            <div key={item.account} className="flex items-center justify-between bg-white dark:bg-slate-800/70 rounded-lg px-3 py-2 text-xs">
-              <div className="min-w-0 flex-1">
-                <p className="font-mono font-semibold text-gray-900 dark:text-slate-100 truncate">{item.account}</p>
-                <span className="text-gray-500 dark:text-slate-400">Router: <span className="font-medium">{item.routerState}</span></span>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onOnboard(item.account)}
-                disabled={openingImport}
-                className="ml-3 flex-shrink-0 text-purple-600 border-purple-200 hover:bg-purple-50 dark:border-purple-800/40 dark:hover:bg-purple-900/20"
-              >
-                <Zap size={12} />
-                Onboard
-              </Button>
-            </div>
-          ))}
+        <div className="border-t border-gray-200 dark:border-slate-700/60 px-4 pb-4 pt-3">
+          {count > 8 && (
+            <AccountFilter value={accountQuery} onChange={setAccountQuery} />
+          )}
+          <div className="max-h-80 space-y-2 overflow-y-auto">
+            {visibleItems.length === 0 ? (
+              <p className="py-3 text-center text-xs text-gray-400 dark:text-slate-500">No accounts match</p>
+            ) : (
+              visibleItems.map((item) => (
+                <div key={item.account} className="flex items-center justify-between bg-white dark:bg-slate-800/70 rounded-lg px-3 py-2 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-mono font-semibold text-gray-900 dark:text-slate-100 truncate">{item.account}</p>
+                    <span className="text-gray-500 dark:text-slate-400">Router: <span className="font-medium">{item.routerState}</span></span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onOnboard(item.account)}
+                    disabled={openingImport}
+                    className="ml-3 flex-shrink-0 text-purple-600 border-purple-200 hover:bg-purple-50 dark:border-purple-800/40 dark:hover:bg-purple-900/20"
+                  >
+                    <Zap size={12} />
+                    Onboard
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       )}
     </div>

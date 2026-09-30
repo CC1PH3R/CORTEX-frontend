@@ -48,7 +48,7 @@ const FinancialTable = ({ data }: { data?: { date: string; totalPayments: number
         columns={columns}
         data={sorted}
         searchable={false}
-        pageSize={Math.max(sorted.length, 1)}
+        pageSize={8}
         initialSort={{ key: 'date', direction: 'desc' }}
         getRowKey={(row, index) => row.date || index}
         wrapperClassName="border-0 rounded-none"
