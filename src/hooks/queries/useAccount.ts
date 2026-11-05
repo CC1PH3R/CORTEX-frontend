@@ -32,3 +32,27 @@ export function useAccountBillingHistoryQuery(limit = 12) {
     },
   });
 }
+
+export type AccountReferral = {
+  code: string;
+  link: string;
+  creditAmount: number;
+  creditWaiting: number;
+  referrals: {
+    id: number;
+    ispName: string;
+    status: 'PROVISIONED' | 'QUALIFIED' | 'CREDITED' | 'REJECTED';
+    creditRemaining: number;
+    createdAt: string;
+  }[];
+};
+
+export function useAccountReferralQuery() {
+  return useQuery({
+    queryKey: queryKeys.account.referral,
+    queryFn: async (): Promise<AccountReferral> => {
+      const response = await billingService.getReferral();
+      return response.data as AccountReferral;
+    },
+  });
+}

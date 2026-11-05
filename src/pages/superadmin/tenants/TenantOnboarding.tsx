@@ -31,6 +31,7 @@ const TenantOnboarding = () => {
     subscriptionTier: 'basic',
     pricePerClient: 15.0,
     hotspotCommissionPercent: 5,
+    referralCode: '',
   });
 
   const [adminData, setAdminData] = useState({
@@ -226,7 +227,7 @@ const TenantOnboarding = () => {
         return false;
     }
   };
-
+  
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       {/* Header + compact stepper */}

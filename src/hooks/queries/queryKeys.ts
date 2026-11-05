@@ -50,6 +50,7 @@ export const queryKeys = {
     info: ['account', 'info'] as const,
     currentBilling: ['account', 'currentBilling'] as const,
     history: ['account', 'history'] as const,
+    referral: ['account', 'referral'] as const,
   },
   tenants: {
     all: ['tenants'] as const,

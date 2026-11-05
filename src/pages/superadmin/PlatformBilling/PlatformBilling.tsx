@@ -5,6 +5,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import BillingSummaryCard from './components/BillingSummaryCard';
 import TenantRevenueTable from './components/TenantRevenueTable';
 import TenantBillingModal from './components/TenantBillingModal';
+import PendingReferrals from './components/PendingReferrals';
 import { DollarSign, TrendingUp, Users, AlertCircle, AlertTriangle } from 'lucide-react';
 import type { TenantBillingItem } from '@/types/api';
 import { formatCurrency, formatNumber } from '@/utils/formatters';
@@ -110,6 +111,8 @@ const PlatformBilling = () => {
           <BillingSummaryCard key={index} {...card} />
         ))}
       </div>
+
+      <PendingReferrals />
 
       <TenantRevenueTable tenants={tenants} onViewDetails={handleViewTenantBilling} />
 
