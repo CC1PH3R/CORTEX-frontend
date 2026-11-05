@@ -37,12 +37,12 @@ const Account = () => {
         <PlanCard subscriptionTier={accountInfo?.tenant?.subscriptionTier} loading={loading} />
       </div>
 
-      <ReferralCard referral={referralQuery.data} loading={referralQuery.isLoading} />
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <CurrentBillingCard billing={currentBilling ?? undefined} loading={loading} />
         <BillingHistoryTable history={billingHistory} loading={loading} />
       </div>
+
+      <ReferralCard referral={referralQuery.data} loading={referralQuery.isLoading} />
     </div>
   );
 };
