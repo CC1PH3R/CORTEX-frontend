@@ -27,6 +27,7 @@ const TenantReferralPanel = ({ tenantId }: { tenantId: number }) => {
   };
 
   const saveCode = async () => {
+    if (!query.isSuccess || query.data) return;
     setBusy(true);
     const result = await tenantService.setTenantReferral(tenantId, code.trim().toLowerCase());
     setBusy(false);
@@ -59,7 +60,18 @@ const TenantReferralPanel = ({ tenantId }: { tenantId: number }) => {
   return (
     <div className="bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 p-4">
       <h2 className="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-2">Referral</h2>
-      {referral ? (
+      {query.isPending ? (
+        <p className="text-sm text-gray-500 dark:text-slate-400">Loading referral…</p>
+      ) : query.isError ? (
+        <div className="space-y-3">
+          <p className="text-sm text-gray-600 dark:text-slate-300">
+            Could not load the referral for this ISP.
+          </p>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => void query.refetch()}>
+            Retry
+          </Button>
+        </div>
+      ) : referral ? (
         <div className="space-y-3">
           <p className="text-sm text-gray-600 dark:text-slate-300">
             Referred by {referral.referrer.displayName} ({referral.code}). Status: {referral.status.toLowerCase()}.
