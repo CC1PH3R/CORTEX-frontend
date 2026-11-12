@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { Upload, AlertCircle, CheckCircle } from 'lucide-react';
 import { Button, LoadingSpinner, Modal, ModalBody, ModalFooter, ModalHeader, SearchInput } from '@/components/ui';
 import { useToast } from '@/hooks';
+import { usePackagesQuery } from '@/hooks/queries';
 import SyncService from '@/services/admin/sync.service';
 import { extractApiError } from '@/services/utils';
 import { accountsMatch } from '@/utils';
@@ -13,17 +14,37 @@ type RouterClient = {
   disabled?: boolean;
 };
 
+type SkippedDetail = { account: string; reason: string };
+
+type SyncClientsResponse = {
+  success?: boolean;
+  imported?: number;
+  skipped?: number;
+  errors?: number;
+  skippedDetails?: SkippedDetail[];
+};
+
 function isExistingAccount(name: string, existingClients: { account: string }[]) {
   return existingClients.some((c) => accountsMatch(c.account, name));
+}
+
+function isPackageMissing(profile: string | undefined, knownProfiles: Set<string> | null) {
+  if (!knownProfiles) return false;
+  return !knownProfiles.has(profile ?? '');
+}
+
+function canSelect(client: RouterClient, knownProfiles: Set<string> | null) {
+  return !client.alreadyExists && !isPackageMissing(client.profile, knownProfiles);
 }
 
 function buildPreselection(
   clients: RouterClient[],
   accounts: string[],
-  searchTerm: string
+  searchTerm: string,
+  knownProfiles: Set<string> | null
 ): { selected: Set<string>; search: string } {
   const toSelect = clients
-    .filter((c) => !c.alreadyExists && accounts.some((a) => accountsMatch(c.name, a)))
+    .filter((c) => canSelect(c, knownProfiles) && accounts.some((a) => accountsMatch(c.name, a)))
     .map((c) => c.name);
 
   let search = searchTerm;
@@ -52,6 +73,13 @@ export default function BulkImportModal({
   const toast = useToast();
   const toastRef = useRef(toast);
   toastRef.current = toast;
+  const packagesQuery = usePackagesQuery();
+  const knownProfiles = useMemo(() => {
+    if (!packagesQuery.data) return null;
+    return new Set(packagesQuery.data.map((pkg) => pkg.profileName));
+  }, [packagesQuery.data]);
+  const knownProfilesRef = useRef(knownProfiles);
+  knownProfilesRef.current = knownProfiles;
 
   const existingClientsRef = useRef(existingClients);
   existingClientsRef.current = existingClients;
@@ -101,7 +129,8 @@ export default function BulkImportModal({
           const { selected, search } = buildPreselection(
             clientsWithStatus,
             accountsToPreselect,
-            searchTerm
+            searchTerm,
+            knownProfilesRef.current
           );
 
           setRouterClients(clientsWithStatus);
@@ -145,11 +174,14 @@ export default function BulkImportModal({
 
     setSelectedClients((prev) => {
       const next = new Set(
-        [...prev].filter((name) => !isExistingAccount(name, existingClients))
+        [...prev].filter((name) => {
+          const client = routerClients.find((c) => c.name === name);
+          return client ? canSelect(client, knownProfiles) : !isExistingAccount(name, existingClients);
+        })
       );
       return next.size === prev.size ? prev : next;
     });
-  }, [existingClients, isOpen, hasFetched]);
+  }, [existingClients, isOpen, hasFetched, knownProfiles, routerClients]);
 
   const handleClose = () => {
     onClose();
@@ -166,7 +198,7 @@ export default function BulkImportModal({
   };
 
   const handleSelectAll = () => {
-    const availableClients = routerClients.filter(c => !c.alreadyExists);
+    const availableClients = routerClients.filter((c) => canSelect(c, knownProfiles));
     if (selectedClients.size === availableClients.length) {
       setSelectedClients(new Set());
     } else {
@@ -184,20 +216,39 @@ export default function BulkImportModal({
 
     try {
       const clientNames = Array.from(selectedClients) as string[];
-      const response = await SyncService.syncClients(clientNames);
+      const response = await SyncService.syncClients(clientNames) as SyncClientsResponse;
 
-      if (response.success) {
-        toast.success(
-          `Successfully imported ${response.imported} client(s). ` +
-          (response.skipped > 0 ? `${response.skipped} skipped. ` : '') +
-          (response.errors > 0 ? `${response.errors} failed.` : '')
-        );
-
-        await onImportSuccess();
-        handleClose();
-      } else {
+      if (!response.success) {
         toast.error('Import failed');
+        return;
       }
+
+      const imported = response.imported ?? 0;
+      const skipped = response.skipped ?? 0;
+      const failed = response.errors ?? 0;
+      const missingPackage = (response.skippedDetails ?? []).some((detail) =>
+        detail.reason.includes('not found')
+      );
+
+      if (imported === 0) {
+        const reason = missingPackage && skipped > 0
+          ? `${skipped} skipped because the package is not in Cortex.`
+          : [
+              skipped > 0 ? `${skipped} skipped.` : '',
+              failed > 0 ? `${failed} failed.` : '',
+            ].filter(Boolean).join(' ');
+        toast.error(`Imported 0 clients.${reason ? ` ${reason}` : ''}`);
+        return;
+      }
+
+      toast.success(
+        `Successfully imported ${imported} client(s). ` +
+        (skipped > 0 ? `${skipped} skipped. ` : '') +
+        (failed > 0 ? `${failed} failed.` : '')
+      );
+
+      await onImportSuccess();
+      handleClose();
     } catch (error: unknown) {
       console.error('Import error:', error);
       toast.error(extractApiError(error, 'Failed to import clients'));
@@ -211,8 +262,11 @@ export default function BulkImportModal({
     (client.profile && String(client.profile).toLowerCase().includes(importSearchTerm.toLowerCase()))
   );
 
-  const availableToImport = routerClients.filter(c => !c.alreadyExists).length;
-  const alreadyImported = routerClients.length - availableToImport;
+  const availableToImport = routerClients.filter((c) => canSelect(c, knownProfiles)).length;
+  const alreadyImported = routerClients.filter((c) => c.alreadyExists).length;
+  const packageUnavailable = routerClients.filter(
+    (c) => !c.alreadyExists && isPackageMissing(c.profile, knownProfiles)
+  ).length;
 
   const stickyThClass =
     'sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700';
@@ -236,6 +290,11 @@ export default function BulkImportModal({
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300">
                 {alreadyImported} already imported
               </span>
+              {packageUnavailable > 0 && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300">
+                  {packageUnavailable} package not imported
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -295,15 +354,18 @@ export default function BulkImportModal({
                       </td>
                     </tr>
                   ) : (
-                    filteredRouterClients.map((client) => (
+                    filteredRouterClients.map((client) => {
+                      const packageMissing = !client.alreadyExists && isPackageMissing(client.profile, knownProfiles);
+                      const blocked = client.alreadyExists || packageMissing;
+                      return (
                       <tr
                         key={client.name}
                         className={`hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
-                          client.alreadyExists ? 'opacity-50' : ''
+                          blocked ? 'opacity-50' : ''
                         }`}
                       >
                         <td className="px-4 py-3">
-                          {!client.alreadyExists && (
+                          {!blocked && (
                             <input
                               type="checkbox"
                               checked={selectedClients.has(client.name)}
@@ -327,6 +389,10 @@ export default function BulkImportModal({
                             <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
                               Already Imported
                             </span>
+                          ) : packageMissing ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
+                              Package not imported
+                            </span>
                           ) : client.disabled ? (
                             <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-red-100 text-red-800">
                               <AlertCircle size={12} />
@@ -340,7 +406,8 @@ export default function BulkImportModal({
                           )}
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   )}
                 </tbody>
               </table>
