@@ -5,13 +5,14 @@ import { useToast } from '@/hooks';
 import { usePackagesQuery } from '@/hooks/queries';
 import SyncService from '@/services/admin/sync.service';
 import { extractApiError } from '@/services/utils';
-import { accountsMatch } from '@/utils';
+import { accountsMatch, asAccountText } from '@/utils';
 
 type RouterClient = {
   name: string;
   profile?: string;
   alreadyExists?: boolean;
   disabled?: boolean;
+  invalidAccount?: boolean;
 };
 
 type SkippedDetail = { account: string; reason: string };
@@ -34,7 +35,7 @@ function isPackageMissing(profile: string | undefined, knownProfiles: Set<string
 }
 
 function canSelect(client: RouterClient, knownProfiles: Set<string> | null) {
-  return !client.alreadyExists && !isPackageMissing(client.profile, knownProfiles);
+  return !client.invalidAccount && !client.alreadyExists && !isPackageMissing(client.profile, knownProfiles);
 }
 
 function buildPreselection(
@@ -121,10 +122,19 @@ export default function BulkImportModal({
         if (cancelled) return;
 
         if (response.success && response.clients) {
-          const clientsWithStatus = (response.clients as RouterClient[]).map((client) => ({
-            ...client,
-            alreadyExists: isExistingAccount(client.name, knownClients),
-          }));
+          const clientsWithStatus = (response.clients as unknown[]).map((raw) => {
+            const client = raw as { name?: unknown; profile?: unknown; disabled?: boolean };
+            const name = asAccountText(client.name);
+            const profile = asAccountText(client.profile);
+            const invalidAccount = !name.trim();
+            return {
+              name,
+              profile: profile || undefined,
+              disabled: client.disabled,
+              invalidAccount,
+              alreadyExists: invalidAccount ? false : isExistingAccount(name, knownClients),
+            };
+          });
 
           const { selected, search } = buildPreselection(
             clientsWithStatus,
@@ -265,8 +275,9 @@ export default function BulkImportModal({
   const availableToImport = routerClients.filter((c) => canSelect(c, knownProfiles)).length;
   const alreadyImported = routerClients.filter((c) => c.alreadyExists).length;
   const packageUnavailable = routerClients.filter(
-    (c) => !c.alreadyExists && isPackageMissing(c.profile, knownProfiles)
+    (c) => !c.invalidAccount && !c.alreadyExists && isPackageMissing(c.profile, knownProfiles)
   ).length;
+  const invalidAccounts = routerClients.filter((c) => c.invalidAccount).length;
 
   const stickyThClass =
     'sticky top-0 z-10 bg-gray-50 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700';
@@ -290,6 +301,11 @@ export default function BulkImportModal({
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300">
                 {alreadyImported} already imported
               </span>
+              {invalidAccounts > 0 && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300">
+                  {invalidAccounts} invalid account{invalidAccounts === 1 ? '' : 's'}
+                </span>
+              )}
               {packageUnavailable > 0 && (
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300">
                   {packageUnavailable} package not imported
@@ -354,12 +370,12 @@ export default function BulkImportModal({
                       </td>
                     </tr>
                   ) : (
-                    filteredRouterClients.map((client) => {
-                      const packageMissing = !client.alreadyExists && isPackageMissing(client.profile, knownProfiles);
-                      const blocked = client.alreadyExists || packageMissing;
+                    filteredRouterClients.map((client, index) => {
+                      const packageMissing = !client.invalidAccount && !client.alreadyExists && isPackageMissing(client.profile, knownProfiles);
+                      const blocked = client.invalidAccount || client.alreadyExists || packageMissing;
                       return (
                       <tr
-                        key={client.name}
+                        key={client.name || `invalid-${index}`}
                         className={`hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors ${
                           blocked ? 'opacity-50' : ''
                         }`}
@@ -376,7 +392,7 @@ export default function BulkImportModal({
                         </td>
                         <td className="px-4 py-3">
                           <div className="text-sm font-medium text-gray-900 dark:text-slate-100">
-                            {client.name}
+                            {client.invalidAccount ? '—' : client.name}
                           </div>
                         </td>
                         <td className="px-4 py-3">
@@ -385,7 +401,11 @@ export default function BulkImportModal({
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          {client.alreadyExists ? (
+                          {client.invalidAccount ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
+                              Invalid account
+                            </span>
+                          ) : client.alreadyExists ? (
                             <span className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-slate-400">
                               Already Imported
                             </span>

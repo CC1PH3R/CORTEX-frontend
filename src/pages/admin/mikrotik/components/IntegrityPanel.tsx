@@ -12,7 +12,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import BulkImportModal from '../../clients/components/BulkImportModal';
 import { Button } from '@/components/ui/Button';
 import { extractApiError } from '@/services/utils';
-import { accountsMatch, formatDate } from '@/utils';
+import { accountsMatch, asAccountText, formatDate } from '@/utils';
 import { useInvalidateMikrotik, useMikrotikIntegrityQuery } from '@/hooks/queries/useMikrotik';
 import type { IntegrityIssue, IntegrityReport, PhantomIssue } from '../types';
 
@@ -31,7 +31,7 @@ function scoreLabel(score: number) {
 function filterByAccount<T extends { account: string }>(items: T[], query: string) {
   const needle = query.trim().toLowerCase();
   if (!needle) return items;
-  return items.filter((item) => item.account.toLowerCase().includes(needle));
+  return items.filter((item) => asAccountText(item.account).toLowerCase().includes(needle));
 }
 
 function AccountFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {

@@ -191,5 +191,16 @@ export const formatBalance = (balance: number | string | null | undefined): stri
   return parsed.toFixed(2);
 };
 
-export const accountsMatch = (a: string, b: string): boolean =>
-  a.toLowerCase() === b.toLowerCase();
+/** Router and API account fields are not always strings. Numbers are real names; anything else is not comparable. */
+export function asAccountText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return '';
+}
+
+export const accountsMatch = (a: unknown, b: unknown): boolean => {
+  const left = asAccountText(a);
+  const right = asAccountText(b);
+  if (!left.trim() || !right.trim()) return false;
+  return left.toLowerCase() === right.toLowerCase();
+};
