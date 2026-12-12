@@ -1,10 +1,26 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { Clock, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { Button, FormField, LoadingSpinner, Modal, ModalBody } from '@/components/ui';
 import { useToast } from '@/hooks';
 import GraceService from '@/services/admin/grace.service';
+import { extractApiError } from '@/services/utils';
 import type { GraceLog, Subscription } from '@/types/models';
 import { formatDate } from '@/utils';
+
+function grantFailure(error: unknown): { message: string; retriable: boolean; code?: string } {
+  const message = extractApiError(error, 'Failed to grant grace period');
+  if (!axios.isAxiosError(error)) {
+    return { message, retriable: true };
+  }
+  const data = error.response?.data as { retriable?: unknown; code?: unknown } | undefined;
+  return {
+    message,
+    retriable: typeof data?.retriable === 'boolean' ? data.retriable : true,
+    code: typeof data?.code === 'string' ? data.code : undefined,
+  };
+}
 
 const GraceTab = ({ client, onUpdate }: {
   client: {
@@ -27,6 +43,7 @@ const GraceTab = ({ client, onUpdate }: {
   const [showRevokeConfirm, setShowRevokeConfirm] = useState(false);
   const [revokeReason, setRevokeReason] = useState('');
   const [showGrantConfirm, setShowGrantConfirm] = useState(false);
+  const [grantBlock, setGrantBlock] = useState<{ message: string; code?: string } | null>(null);
 
   // Check grace status
   const hasActiveGrace = client.graceUntil && new Date(client.graceUntil) > new Date();
@@ -79,13 +96,16 @@ const GraceTab = ({ client, onUpdate }: {
       
       setDays(3);
       setReason('');
+      setGrantBlock(null);
       
       await fetchGraceHistory();
       if (onUpdate) await onUpdate();
       
     } catch (error: unknown) {
+      const failure = grantFailure(error);
       console.error('Failed to grant grace:', error);
-      toast.error('Failed to grant grace period');
+      toast.error(failure.message);
+      setGrantBlock(failure.retriable ? null : { message: failure.message, code: failure.code });
     } finally {
       setActionLoading(false);
     }
@@ -107,7 +127,7 @@ const GraceTab = ({ client, onUpdate }: {
       
     } catch (error: unknown) {
       console.error('Failed to revoke grace:', error);
-      toast.error('Failed to revoke grace period');
+      toast.error(extractApiError(error, 'Failed to revoke grace period'));
     } finally {
       setActionLoading(false);
     }
@@ -156,6 +176,22 @@ const GraceTab = ({ client, onUpdate }: {
           <p className="text-sm text-gray-600 dark:text-slate-400 mb-4">
             Grant temporary access (1–31 days per grant).
           </p>
+
+          {grantBlock && (
+            <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg" role="alert">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" size={18} />
+                <div>
+                  <p className="text-sm text-red-900 dark:text-red-200">{grantBlock.message}</p>
+                  {grantBlock.code === 'ROUTER_ACCOUNT_NOT_FOUND' && (
+                    <Link to="/mikrotik" className="text-xs font-medium text-red-800 dark:text-red-300 underline mt-1 inline-block">
+                      Check router integrity
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
           
           <form onSubmit={handleGrantGraceRequest} className="space-y-4">
             <FormField label="Days (1-31)" required>
@@ -165,7 +201,10 @@ const GraceTab = ({ client, onUpdate }: {
                   min="1"
                   max="31"
                   value={days}
-                  onChange={(e) => setDays(parseInt(e.target.value))}
+                  onChange={(e) => {
+                    setDays(parseInt(e.target.value));
+                    setGrantBlock(null);
+                  }}
                   required
                   className="bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 w-20 px-3 py-2 border border-gray-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-center"
                 />
@@ -174,7 +213,10 @@ const GraceTab = ({ client, onUpdate }: {
                     <button
                       key={v}
                       type="button"
-                      onClick={() => setDays(v)}
+                      onClick={() => {
+                        setDays(v);
+                        setGrantBlock(null);
+                      }}
                       className={`flex-1 px-3 py-2 text-xs font-medium rounded-lg border transition-colors ${
                         days === v
                           ? 'bg-blue-600 text-white border-blue-600'
@@ -196,7 +238,10 @@ const GraceTab = ({ client, onUpdate }: {
             >
               <textarea
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={(e) => {
+                  setReason(e.target.value);
+                  setGrantBlock(null);
+                }}
                 placeholder="Provide a clear, specific reason. e.g., 'Client's salary delayed by 2 weeks, good payment history' or 'Router issue causing billing delay'"
                 rows={3}
                 required
