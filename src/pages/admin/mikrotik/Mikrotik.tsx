@@ -43,9 +43,12 @@ const MikroTikPage = () => {
       toast.error('Allow pop-ups to open the router');
       return;
     }
+    // Keep the handle. noopener would make window.open return null.
+    popup.opener = null;
     setOpening(true);
     try {
       const response = await MikroTikService.openRouterUi();
+      if (popup.closed) return;
       if (!response.url) {
         popup.close();
         toast.error('Could not open the router');
@@ -53,6 +56,7 @@ const MikroTikPage = () => {
       }
       popup.location.href = response.url;
     } catch (error) {
+      if (popup.closed) return;
       popup.close();
       toast.error((error as Error)?.message || 'Could not open the router');
     } finally {
