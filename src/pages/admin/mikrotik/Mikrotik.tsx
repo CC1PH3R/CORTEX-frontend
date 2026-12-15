@@ -1,4 +1,4 @@
-import { Wifi, WifiOff, Router, Activity, Clock, Server } from 'lucide-react';
+import { Wifi, WifiOff, Router, Activity, Clock, Server, ExternalLink } from 'lucide-react';
 import MikroTikService from '@/services/admin/mikrotik.service';
 import StatusCard from './components/StatusCard';
 import IntegrityPanel from './components/IntegrityPanel';
@@ -28,13 +28,41 @@ const MikroTikPage = () => {
   const healthQuery = useMikrotikHealthQuery();
   const { invalidateHealth } = useInvalidateMikrotik();
   const [testing, setTesting] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   const health = healthQuery.data ?? DISCONNECTED;
   const isConnected = health.status === 'Connected';
   const lastError = healthQuery.isError
     ? (healthQuery.error as Error)?.message || 'Connection failed'
     : null;
-  const isBusy = testing || healthQuery.isFetching;
+  const isBusy = testing || opening || healthQuery.isFetching;
+
+  const openRouter = async () => {
+    const popup = window.open('about:blank', '_blank');
+    if (!popup) {
+      toast.error('Allow pop-ups to open the router');
+      return;
+    }
+    // Keep the handle. noopener would make window.open return null.
+    popup.opener = null;
+    setOpening(true);
+    try {
+      const response = await MikroTikService.openRouterUi();
+      if (popup.closed) return;
+      if (!response.url) {
+        popup.close();
+        toast.error('Could not open the router');
+        return;
+      }
+      popup.location.href = response.url;
+    } catch (error) {
+      if (popup.closed) return;
+      popup.close();
+      toast.error((error as Error)?.message || 'Could not open the router');
+    } finally {
+      setOpening(false);
+    }
+  };
 
   const testConnection = async () => {
     setTesting(true);
@@ -63,6 +91,14 @@ const MikroTikPage = () => {
             icon={<Router size={20} />}
             actions={
               <div className="flex gap-3">
+                <button
+                  onClick={openRouter}
+                  disabled={opening}
+                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-white shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-sm bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800"
+                >
+                  <ExternalLink size={16} />
+                  {opening ? 'Opening' : 'Open router'}
+                </button>
                 <button
                   onClick={testConnection}
                   disabled={isBusy}

@@ -11,6 +11,15 @@ const MikroTikService = {
     }
   },
 
+  openRouterUi: async () => {
+    try {
+      const response = await api.post('/mikrotik/ui-session');
+      return response.data as { success: boolean; url: string };
+    } catch (error) {
+      throw new Error(extractApiError(error, 'Could not open the router'));
+    }
+  },
+
   testConnection: async () => {
     try {
       const response = await api.post('/mikrotik/test');
